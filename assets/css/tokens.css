@@ -1,82 +1,98 @@
 /* ==========================================================================
-   HaKING WEB (web.haking.tr) v2.0 — Design Tokens
-   Executive Obsidian Carbon (Default) + Warm Architectural Ivory (Light Mode)
-   Palette Harmony: Obsidian · Crimson-Terracotta · Champagne Gold · Emerald Live
+   HaKING WEB Studio (web.haking.tr) — Precision Blueprint IDE Design Tokens
+   Completely distinct from haking.tr: Steel-Carbon Slate · Blueprint Cyan · Emerald Run
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
-  --bg: #0b0d0f;
-  --bg-elevated: #121519;
-  --surface: #15191e;
-  --surface-2: #1c2127;
-  --surface-3: #242a32;
+  --bg: #0a0f14;
+  --bg-panel: #101720;
+  --bg-surface: #151f2b;
+  --bg-elevated: #1c2837;
+  --bg-editor: #0c1219;
 
-  --ink: #f3efe6;
-  --ink-2: #c5bfb4;
-  --ink-muted: #8b877f;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --ink-muted: #7e92a8;
 
-  --border: rgba(243, 239, 230, 0.1);
-  --border-strong: rgba(243, 239, 230, 0.2);
+  --border: rgba(148, 184, 218, 0.14);
+  --border-strong: rgba(148, 184, 218, 0.26);
 
-  --accent: #e04f33;
-  --accent-hover: #f06548;
-  --accent-soft: rgba(224, 79, 51, 0.15);
-  --accent-ink: #ffffff;
+  --cyan: #22d3ee;
+  --cyan-hover: #38bdf8;
+  --cyan-soft: rgba(34, 211, 238, 0.14);
+  --cyan-ink: #04131c;
 
-  --gold: #e6ba63;
-  --gold-soft: rgba(230, 186, 99, 0.14);
+  --run: #10b981;
+  --run-hover: #34d399;
+  --run-soft: rgba(16, 185, 129, 0.15);
 
-  --live: #34c78a;
-  --live-soft: rgba(52, 199, 138, 0.14);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.15);
 
-  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.32);
-  --shadow-md: 0 18px 44px rgba(0, 0, 0, 0.48);
-  --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.65);
+  --danger: #f43f5e;
+  --danger-soft: rgba(244, 63, 94, 0.15);
 
-  --font-display: 'Clash Display', 'Fraunces', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Syntax highlighting palette (zero purple!) */
+  --syn-tag: #38bdf8;
+  --syn-attr: #f59e0b;
+  --syn-str: #34d399;
+  --syn-kw: #fb7185;
+  --syn-num: #fbbf24;
+  --syn-comm: #64748b;
+  --syn-prop: #22d3ee;
+
+  --font-ui: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
+  --topbar-h: 54px;
+  --statusbar-h: 30px;
   --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-
-  --container: 1240px;
-  --header-h: 72px;
+  --radius-sm: 9px;
+  --radius-md: 14px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.58);
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f5f2ea;
-  --bg-elevated: #fbf9f4;
-  --surface: #ffffff;
-  --surface-2: #ede8dc;
-  --surface-3: #e2dbcb;
+  --bg: #eef3f8;
+  --bg-panel: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e2eaf2;
+  --bg-editor: #ffffff;
 
-  --ink: #14171a;
-  --ink-2: #3b4046;
-  --ink-muted: #646a72;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-muted: #64748b;
 
-  --border: rgba(20, 23, 26, 0.11);
-  --border-strong: rgba(20, 23, 26, 0.22);
+  --border: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.22);
 
-  --accent: #bf391e;
-  --accent-hover: #9e2c15;
-  --accent-soft: rgba(191, 57, 30, 0.11);
-  --accent-ink: #ffffff;
+  --cyan: #0284c7;
+  --cyan-hover: #0369a1;
+  --cyan-soft: rgba(2, 132, 199, 0.12);
+  --cyan-ink: #ffffff;
 
-  --gold: #9a6912;
-  --gold-soft: rgba(154, 105, 18, 0.12);
+  --run: #059669;
+  --run-hover: #047857;
+  --run-soft: rgba(5, 150, 105, 0.12);
 
-  --live: #15734d;
-  --live-soft: rgba(21, 115, 77, 0.12);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.12);
 
-  --shadow-sm: 0 4px 14px rgba(20, 23, 26, 0.06);
-  --shadow-md: 0 14px 36px rgba(20, 23, 26, 0.1);
-  --shadow-lg: 0 24px 64px rgba(20, 23, 26, 0.16);
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.12);
+
+  --syn-tag: #0369a1;
+  --syn-attr: #b45309;
+  --syn-str: #047857;
+  --syn-kw: #be123c;
+  --syn-num: #c2410c;
+  --syn-comm: #94a3b8;
+  --syn-prop: #0284c7;
+
+  --shadow-lg: 0 20px 54px rgba(15, 23, 42, 0.18);
 }

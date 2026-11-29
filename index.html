@@ -3,468 +3,267 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HaKING WEB — Halit Güneş | Açık Kaynak Web Mimarisi &amp; Canlı Portfolyo</title>
-  <meta name="description" content="Halit Güneş (HaKING06) açık kaynak web mimarisi ve canlı ürün portfolyosu: 15 public GitHub projesi, 14 aktif *.haking.tr web servisi, mimari vitrin ve anlık durum doğrulama.">
+  <title>HaKING WEB Studio — Canlı HTML / CSS / JS Kod &amp; UI Laboratuvarı</title>
+  <meta name="description" content="Tarayıcı içinde sıfır kayıtla çalışan Türkçe canlı HTML, CSS ve JavaScript kod stüdyosu: responsive kırılım testçisi, 12 hazır UI bileşeni, görsel CSS Lab, konsol ve tek dosya .html dışa aktarma.">
   <meta name="author" content="Halit Güneş">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <meta name="theme-color" content="#0b0d0f">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0a0f14">
   <link rel="canonical" href="https://web.haking.tr/">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="favicon.ico?v=20261127-2" sizes="any">
-  <link rel="icon" type="image/png" href="assets/images/brand/logo-64.png?v=20261127-2" sizes="64x64">
-  <link rel="icon" type="image/png" href="assets/images/brand/logo-192.png?v=20261127-2" sizes="192x192">
-  <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png?v=20261127-2">
+  <link rel="icon" href="favicon.ico?v=20261129-3" sizes="any">
+  <link rel="icon" type="image/png" href="assets/images/brand/logo-64.png?v=20261129-3" sizes="64x64">
+  <link rel="icon" type="image/png" href="assets/images/brand/logo-192.png?v=20261129-3" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png?v=20261129-3">
 
-  <!-- Open Graph & Twitter Card -->
-  <meta property="og:site_name" content="HaKING WEB">
+  <meta property="og:site_name" content="HaKING WEB Studio">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://web.haking.tr/">
-  <meta property="og:title" content="HaKING WEB — Halit Güneş | Açık Kaynak Web Mimarisi &amp; Canlı Portfolyo">
-  <meta property="og:description" content="15 açık kaynak GitHub projesi, 14 aktif *.haking.tr web servisi ve modüler modern web mimarisi vitrini.">
+  <meta property="og:title" content="HaKING WEB Studio — Canlı HTML / CSS / JS Kod &amp; UI Laboratuvarı">
+  <meta property="og:description" content="Canlı HTML/CSS/JS editörü, mobil/tablet/masaüstü kırılım testçisi, 12 hazır UI bileşeni, görsel CSS Lab ve paylaşımlı sandbox.">
   <meta property="og:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HaKING WEB — Halit Güneş | Açık Kaynak Portfolyo">
-  <meta name="twitter:description" content="15 public GitHub projesi, 14 canlı *.haking.tr servisi ve modüler web mimarisi.">
+  <meta name="twitter:title" content="HaKING WEB Studio — Canlı Frontend Kod &amp; UI Stüdyosu">
+  <meta name="twitter:description" content="Tarayıcı içinde canlı HTML/CSS/JS editörü, responsive testçi, CSS Lab ve hazır UI bileşen kütüphanesi.">
   <meta name="twitter:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap&subset=latin,latin-ext" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap&subset=latin,latin-ext" rel="stylesheet">
 
-  <!-- Instant theme hydration (prevents flash) -->
-  <script>(function(){try{var t=localStorage.getItem('haking_web_theme_v2');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+  <script>(function(){try{if(localStorage.getItem('haking_web_studio_theme_v3')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
 
-  <!-- Modular CSS Architecture -->
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261127-2">
-  <link rel="stylesheet" href="assets/css/base.css?v=20261127-2">
-  <link rel="stylesheet" href="assets/css/components.css?v=20261127-2">
-  <script type="module" src="assets/js/main.js?v=20261127-2"></script>
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261129-3">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261129-3">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261129-3">
+  <script type="module" src="assets/js/main.js?v=20261129-3"></script>
 
-  <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": "https://web.haking.tr/#website",
-        "name": "HaKING WEB",
-        "url": "https://web.haking.tr/",
-        "inLanguage": "tr-TR",
-        "description": "Halit Güneş (HaKING06) açık kaynak web mimarisi, 15 public GitHub projesi ve 14 canlı *.haking.tr servisi lansman portfolyosu.",
-        "publisher": { "@id": "https://web.haking.tr/#person" }
-      },
-      {
-        "@type": "Person",
-        "@id": "https://web.haking.tr/#person",
-        "name": "Halit Güneş",
-        "alternateName": "HaKING06",
-        "url": "https://haking.tr/hakkimda.html",
-        "image": "https://web.haking.tr/assets/images/brand/logo-512.png",
-        "jobTitle": "Bağımsız Yazılım Geliştirici & Web Mimarı",
-        "email": "mailto:merhaba@haking.tr",
-        "sameAs": [
-          "https://haking.tr/",
-          "https://ai.haking.tr/",
-          "https://github.com/HaKING06",
-          "https://www.youtube.com/@gunshalit"
-        ]
-      }
-    ]
+    "@type": "WebApplication",
+    "name": "HaKING WEB Studio",
+    "url": "https://web.haking.tr/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "tr-TR",
+    "description": "Tarayıcı içinde canlı HTML, CSS ve JavaScript kod stüdyosu, responsive kırılım testçisi, 12 hazır UI bileşeni ve görsel CSS laboratuvarı.",
+    "author": {
+      "@type": "Person",
+      "name": "Halit Güneş",
+      "url": "https://haking.tr/hakkimda.html"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "TRY"
+    }
   }
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#icerik">İçeriğe geç</a>
-  <div class="ambient-grid" aria-hidden="true"></div>
-  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
-
-  <!-- Navigation Header -->
-  <header class="site-header">
-    <nav class="nav wrap" aria-label="Ana gezinme">
-      <a class="brand" href="#ust" aria-label="HaKING WEB ana sayfa">
-        <img class="brand-mark" src="assets/images/brand/logo-64.png?v=20261127-2" alt="HaKING HK taç amblemi" width="40" height="40">
-        <span class="brand-text">
-          <span class="brand-name">HaKING <span>WEB</span></span>
-          <span class="brand-sub">Halit Güneş · web.haking.tr</span>
-        </span>
-      </a>
-
-      <div class="nav-links" id="nav-links">
-        <a href="#ust" class="is-active">Vitrin</a>
-        <a href="#projeler">Projeler (15)</a>
-        <a href="#mimari">Mimari &amp; Durum</a>
-        <a href="#profil">Geliştirici</a>
-        <a href="#iletisim">İletişim</a>
-        <a class="nav-ext" href="https://ai.haking.tr/" target="_blank" rel="noopener noreferrer">HaKING AI ↗</a>
-        <a class="nav-ext" href="https://haking.tr/" target="_blank" rel="noopener noreferrer">haking.tr ↗</a>
+  <div class="studio-shell">
+    <!-- Top IDE Toolbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="studio-brand" href="https://web.haking.tr/" aria-label="HaKING WEB Studio">
+          <img src="assets/images/brand/logo-64.png?v=20261129-3" alt="HaKING WEB Studio amblemi" width="32" height="32">
+          <div class="studio-brand-title">HaKING WEB <span>LIVE STUDIO</span></div>
+        </a>
+        <div class="topbar-sep"></div>
+        <label for="project-name" class="sr-only">Çalışma adı</label>
+        <input id="project-name" class="project-name-input" type="text" maxlength="48" value="Canlı KPI &amp; Görev Panosu">
+        <label for="starter-select" class="sr-only">Başlangıç şablonu</label>
+        <select id="starter-select" class="starter-select hide-sm" title="Hazır başlangıç şablonu seç"></select>
       </div>
 
-      <div class="nav-tools">
-        <button type="button" class="icon-btn" data-open-cmd aria-label="Hızlı başlatıcıyı aç (Ctrl+K)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span class="search-lbl">Ara</span>
-          <kbd>Ctrl K</kbd>
-        </button>
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">
+      <div class="topbar-center">
+        <button type="button" class="tbtn tbtn-run" id="run-btn" title="Çalıştır (Ctrl+Enter)">▶ <span class="mobile-btn-text">Çalıştır</span></button>
+        <button type="button" class="tbtn" data-open-drawer="library" title="Hazır UI Bileşenleri (Ctrl+B)">◫ <span class="mobile-btn-text">Bileşenler</span></button>
+        <button type="button" class="tbtn" data-open-drawer="csslab" title="Görsel CSS Üretici">◈ <span class="mobile-btn-text">CSS Lab</span></button>
+        <button type="button" class="tbtn hide-sm" data-open-drawer="saved" title="Kayıtlı Çalışmalarım (Ctrl+S)">★ Kayıtlar</button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="tbtn hide-md" id="share-btn" title="Canlı kod linkini kopyala">Paylaş</button>
+        <button type="button" class="tbtn tbtn-cyan hide-sm" id="export-btn" title="Tek dosya index.html indir">↓ .HTML</button>
+        <button type="button" class="tbtn tbtn-icon hide-md" data-open-drawer="shortcuts" title="Klavye kısayolları" aria-label="Klavye kısayolları">?</button>
+        <button type="button" class="tbtn tbtn-icon" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">
           <span data-theme-icon aria-hidden="true">☀</span>
         </button>
-        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menü</button>
       </div>
-    </nav>
-  </header>
+    </header>
 
-  <main id="icerik">
-    <!-- Hero Command Deck -->
-    <section class="hero" id="ust">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> HALİT GÜNEŞ · MODÜLER WEB MİMARİSİ V2.0</div>
-          <h1>Açık kaynak ürünler,<br><span class="hero-title-accent">canlı ekosistem</span> ve<br>modern web mimarisi.</h1>
-          <p class="lead">Bağımsız yapay zekâ platformu (<a href="https://ai.haking.tr/" target="_blank" rel="noopener noreferrer"><strong>ai.haking.tr</strong></a>), CS2 nicel arbitraj terminalleri, 3D WebGL deneyimleri ve çoklu tarayıcı uzantıları — <strong>15 public GitHub ürünü</strong> tek merkezde.</p>
-          <div class="actions">
-            <a class="btn btn-accent" href="#projeler">15 Projeyi Keşfet ↓</a>
-            <a class="btn btn-secondary" href="https://ai.haking.tr/" target="_blank" rel="noopener noreferrer">HaKING AI ↗</a>
-            <a class="btn btn-secondary" href="https://haking.tr/" target="_blank" rel="noopener noreferrer">haking.tr ↗</a>
+    <!-- Mobile Pane Switcher (<= 900px) -->
+    <div class="mobile-mode-bar" role="tablist" aria-label="Mobil görünüm seçici">
+      <button type="button" class="mobile-mode-btn is-active" data-mobile-view="editor">Kod Editörü</button>
+      <button type="button" class="mobile-mode-btn" data-mobile-view="preview">Canlı Önizleme</button>
+    </div>
+
+    <!-- Main Split IDE Workspace -->
+    <main class="workspace" id="workspace" data-mobile-pane="editor">
+      <!-- Left: Syntax-Highlighted Code Editor -->
+      <section class="pane-editor" id="pane-editor" aria-label="Kod editörü">
+        <div class="editor-tabs-bar">
+          <div class="lang-tabs" role="tablist" aria-label="Dil sekmeleri">
+            <button type="button" class="lang-tab is-active" data-lang="html" role="tab" aria-selected="true"><i class="lang-dot dot-html"></i>index.html</button>
+            <button type="button" class="lang-tab" data-lang="css" role="tab" aria-selected="false"><i class="lang-dot dot-css"></i>style.css</button>
+            <button type="button" class="lang-tab" data-lang="js" role="tab" aria-selected="false"><i class="lang-dot dot-js"></i>app.js</button>
           </div>
-
-          <div class="stats-strip" aria-label="Ekosistem özet metrikleri">
-            <div class="stat-cell">
-              <span class="stat-val">15</span>
-              <span class="stat-lbl">Public GitHub Ürünü</span>
-            </div>
-            <div class="stat-cell">
-              <span class="stat-val">14</span>
-              <span class="stat-lbl">Canlı *.haking.tr</span>
-            </div>
-            <div class="stat-cell">
-              <span class="stat-val">ES6</span>
-              <span class="stat-lbl">Sıfır Bağımlılık Mimari</span>
-            </div>
-            <div class="stat-cell">
-              <span class="stat-val">MIT</span>
-              <span class="stat-lbl">Şeffaf Açık Kaynak</span>
-            </div>
+          <div class="editor-actions">
+            <button type="button" class="tbtn" id="format-btn" style="height:26px;padding:0 9px;font-size:0.73rem;">Biçimlendir</button>
+            <button type="button" class="tbtn" id="copy-active-btn" style="height:26px;padding:0 9px;font-size:0.73rem;">Kopyala</button>
           </div>
         </div>
 
-        <!-- Interactive Spotlight Stage -->
-        <div class="spotlight-stage" data-hero-stage>
-          <div class="stage-bar">
-            <div class="stage-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <span class="stage-url" data-stage-url>web.haking.tr · v2.0 mimari vitrin</span>
-            <span class="live-pill" data-stage-status>14 Servis Aktif</span>
+        <div class="code-stage">
+          <pre class="code-gutter" id="code-gutter" aria-hidden="true">1</pre>
+          <div class="code-editor-wrap">
+            <pre class="code-highlight" id="code-highlight" aria-hidden="true"></pre>
+            <label for="code-input" class="sr-only">Canlı kod alanı</label>
+            <textarea id="code-input" class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
           </div>
-          <div class="stage-media">
-            <img src="assets/images/brand/poster-web.webp?v=20261127-2" alt="HaKING WEB v2.0 resmi tanıtım afişi" width="1280" height="720" fetchpriority="high" data-stage-img>
-          </div>
-          <div class="stage-meta">
-            <div>
-              <div class="actions" style="gap:6px;">
-                <span class="tag tag-accent" data-stage-cat>AÇIK KAYNAK PORTFOLYO</span>
-                <span class="mono" style="font-size:0.73rem;color:var(--ink-muted);" data-stage-ver>v2.0</span>
-              </div>
-              <strong class="stage-title" data-stage-title>HaKING WEB Ekosistemi</strong>
-              <p class="stage-desc" data-stage-desc>15 public GitHub ürünü, sıfır bağımlılıklı modüler ES6 arayüz ve canlı servis başlatıcı.</p>
-            </div>
-            <div class="actions">
-              <a class="btn btn-accent btn-sm" href="#projeler" data-stage-live>15 Projeyi Keşfet ↓</a>
-              <a class="btn btn-secondary btn-sm" href="https://haking.tr/" target="_blank" rel="noopener noreferrer" data-stage-detail>haking.tr ↗</a>
-            </div>
-          </div>
-          <div class="stage-tabs" id="stage-tabs" role="tablist" aria-label="Öne çıkan proje vitrin sekmeleri"></div>
         </div>
+      </section>
+
+      <!-- Resizable Vertical Split Handle -->
+      <div class="split-handle" id="split-handle" role="separator" aria-orientation="vertical" aria-label="Panel genişliğini ayarla"></div>
+
+      <!-- Right: Responsive Live Preview + DevTools Console -->
+      <section class="pane-preview" aria-label="Canlı önizleme ve konsol">
+        <div class="preview-toolbar">
+          <div class="vp-group" role="group" aria-label="Responsive kırılım seçimi">
+            <button type="button" class="vp-btn is-active" data-vp="fluid">Esnek</button>
+            <button type="button" class="vp-btn" data-vp="desktop">1280px</button>
+            <button type="button" class="vp-btn" data-vp="tablet">768px</button>
+            <button type="button" class="vp-btn" data-vp="mobile">390px</button>
+          </div>
+          <div class="vp-meta">
+            <button type="button" class="tbtn" id="vp-rotate-btn" style="height:26px;padding:0 8px;font-size:0.73rem;" title="Yatay/Dikey çevir" disabled>↻ Döndür</button>
+            <span class="vp-dim" id="vp-dimensions">-- × -- px</span>
+            <span class="run-time" id="run-time">⚡ -- ms</span>
+          </div>
+        </div>
+
+        <div class="preview-canvas" id="preview-canvas">
+          <div class="device-frame" id="device-frame">
+            <iframe id="preview-iframe" title="Canlı Kod Önizleme" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+          </div>
+        </div>
+
+        <!-- Collapsible DevTools Console -->
+        <div class="console-panel" id="console-panel">
+          <div class="console-head">
+            <div class="console-head-left">
+              <span>Konsol (DevTools)</span>
+              <span class="console-badge" id="console-badge">0</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="tbtn" id="console-clear-btn" style="height:24px;padding:0 8px;font-size:0.7rem;">Temizle</button>
+              <button type="button" class="tbtn" id="console-toggle-btn" style="height:24px;padding:0 8px;font-size:0.7rem;">Aç / Kapat</button>
+            </div>
+          </div>
+          <div class="console-body" id="console-body" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom IDE Status Bar -->
+    <footer class="statusbar">
+      <div class="status-group">
+        <span id="cursor-pos">Satır 1, Sütun 1</span>
+        <span class="hide-sm" id="char-count">HTML · 1 satır</span>
+        <label class="auto-toggle"><input id="auto-run-chk" type="checkbox" checked> Otomatik Çalıştır</label>
       </div>
-    </section>
-
-    <!-- Curated 15 Public Projects Portfolio -->
-    <section class="section wrap" id="projeler">
-      <div class="section-head">
-        <div class="section-head-copy">
-          <div class="eyebrow">01 / AÇIK KAYNAK ÜRÜN KATALOĞU</div>
-          <h2>15 Public GitHub Projesi &amp; Canlı Dağıtımlar.</h2>
-          <p>Eski otomatik depo yığını yerine yalnızca belgelenmiş, aktif sürdürülen ve gerçek kullanım sunan büyük açık kaynak ürünler. Afişten canlı siteyi açın veya <strong>Mimari &amp; Detay</strong> ile teknik özeti inceleyin.</p>
-        </div>
-        <span class="mono" id="catalog-count" style="font-size:0.82rem;color:var(--ink-muted);">15 / 15 açık kaynak proje</span>
+      <div class="status-group">
+        <span class="hide-md">HaKING WEB Studio · %100 Cihaz İçi Sandbox</span>
+        <a class="status-link" href="https://haking.tr/" target="_blank" rel="noopener noreferrer">haking.tr ↗</a>
+        <a class="status-link" href="https://ai.haking.tr/" target="_blank" rel="noopener noreferrer">ai.haking.tr ↗</a>
+        <a class="status-link hide-sm" href="https://github.com/HaKING06/WEB" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
+    </footer>
+  </div>
 
-      <div class="catalog-toolbar">
-        <div class="filter-pills" id="filter-pills" role="group" aria-label="Kategori filtresi"></div>
-        <div class="toolbar-controls">
-          <div class="search-input-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <label for="catalog-search" class="sr-only">Projelerde ara</label>
-            <input id="catalog-search" type="search" placeholder="Proje veya teknoloji ara...">
-          </div>
-          <label for="catalog-sort" class="sr-only">Sıralama</label>
-          <select id="catalog-sort" class="toolbar-select">
-            <option value="featured">Öne Çıkanlar</option>
-            <option value="recent">En Güncel</option>
-            <option value="alpha">Alfabetik (A–Z)</option>
-          </select>
-          <div class="view-toggle" role="group" aria-label="Görünüm modu">
-            <button type="button" class="view-btn is-active" data-view-mode="grid" aria-label="Izgara görünümü">Izgara</button>
-            <button type="button" class="view-btn" data-view-mode="list" aria-label="Liste görünümü">Liste</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="project-grid" id="projects-grid"></div>
-      <p id="catalog-empty" hidden style="text-align:center;padding:36px;color:var(--ink-muted);">Aramanızla eşleşen proje bulunamadı. Farklı bir teknoloji veya kategori seçin.</p>
-    </section>
-
-    <!-- Architecture & Live Telemetry -->
-    <section class="section section-band" id="mimari">
-      <div class="wrap">
-        <div class="section-head">
-          <div class="section-head-copy">
-            <div class="eyebrow">02 / MÜHENDİSLİK MİMARİSİ &amp; CANLI SERVİS TELEMETRİSİ</div>
-            <h2>Ayrık servis disiplini ve kenar (edge) hızı.</h2>
-            <p>HaKING ekosisteminde her ürün kendi alt alan adında izole çalışır. Yapay zekâ asistanı gömülü bir pencere yerine bağımsız <a href="https://ai.haking.tr/" target="_blank" rel="noopener noreferrer"><strong>ai.haking.tr</strong></a> platformunda hizmet verir.</p>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="https://haking.tr/durum.html" target="_blank" rel="noopener noreferrer">Ayrıntılı Durum Panosu ↗</a>
-        </div>
-
-        <div class="grid-4" style="margin-bottom:28px;">
-          <div class="panel">
-            <span class="tag tag-accent">FRONTEND</span>
-            <h3 style="margin:12px 0 8px;">Modüler ES6 &amp; Sıfır Şişkinlik</h3>
-            <p style="font-size:0.88rem;">Semantik HTML5, token tabanlı CSS mimarisi, Astro, React/Vite ve harici kütüphane yükü olmadan milisaniyelik açılış.</p>
-          </div>
-          <div class="panel">
-            <span class="tag tag-gold">BACKEND &amp; AI</span>
-            <h3 style="margin:12px 0 8px;">FastAPI, Node.js &amp; Neon</h3>
-            <p style="font-size:0.88rem;">SSE akışlı yapay zekâ yönlendirme (<code>ai.haking.tr</code>), Socket.IO yetkili oyun sunucuları ve havuzlu Neon PostgreSQL.</p>
-          </div>
-          <div class="panel">
-            <span class="tag tag-live">3D &amp; EKLENTİ</span>
-            <h3 style="margin:12px 0 8px;">Three.js WebGL &amp; MV3</h3>
-            <p style="font-size:0.88rem;">Talep odaklı Three.js 3D donanım/müze sahneleri, 60 FPS Canvas oyunları ve minimum izinli Manifest V3 uzantıları.</p>
-          </div>
-          <div class="panel">
-            <span class="tag">GÜVENLİK &amp; CI</span>
-            <h3 style="margin:12px 0 8px;">Cloudflare Edge &amp; Actions</h3>
-            <p style="font-size:0.88rem;">Sıfır istemci API anahtarı sızıntısı, otomatik GitHub Actions doğrulaması, <code>_headers</code> güvenlik politikaları ve HTTP/3.</p>
-          </div>
-        </div>
-
-        <div class="telemetry-bar">
-          <div>
-            <span class="live-pill">TARAYICI İÇİ ANLIK ERİŞİM TESTİ (15 UÇ NOKTA)</span>
-            <p id="telemetry-summary" style="font-size:0.86rem;margin:5px 0 0;">Düğmeye bastığınızda tüm aktif <code>*.haking.tr</code> servislerine paralel <code>no-cors</code> erişim süresi (RTT) ölçülür.</p>
-          </div>
-          <button type="button" class="btn btn-accent btn-sm" id="telemetry-run-btn">Tüm Servisleri Test Et</button>
-        </div>
-
-        <div class="telemetry-grid" id="telemetry-grid"></div>
-      </div>
-    </section>
-
-    <!-- Developer Profile & Live GitHub Sync -->
-    <section class="section wrap" id="profil">
-      <div class="section-head">
-        <div class="section-head-copy">
-          <div class="eyebrow">03 / GELİŞTİRİCİ PROFİLİ &amp; GITHUB</div>
-          <h2>Halit Güneş (HaKING06)</h2>
-          <p>İstanbul Kültür Üniversitesi Bilgisayar Programcılığı öğrencisi, açık kaynak geliştirici ve <strong>haking.tr</strong> teknoloji yayınının kurucusu.</p>
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="gh-sync-btn">GitHub API ile Canlı Senkronize Et</button>
-      </div>
-
-      <div class="grid-2" style="align-items:start;">
-        <div class="panel">
-          <div class="profile-card">
-            <img class="profile-avatar" id="gh-avatar" src="assets/images/brand/logo-192.png" alt="Halit Güneş — HaKING06" width="72" height="72" loading="lazy">
-            <div>
-              <h3 style="margin-bottom:4px;">Halit Güneş</h3>
-              <span class="mono" style="font-size:0.82rem;color:var(--gold);">@HaKING06 · İstanbul, Türkiye</span>
-            </div>
-          </div>
-          <p style="font-size:0.94rem;">Günlük hayatta ve geliştirici iş akışlarında somut sürtünmeleri çözen, yüksek performanslı, veri gizliliğine saygılı açık kaynak web uygulamaları geliştiriyorum. Her büyük ürünün arkasındaki teknik kararları, performans ölçümlerini ve canlı araçları <a href="https://haking.tr/" target="_blank" rel="noopener noreferrer"><strong>haking.tr</strong></a> üzerinde belgeliyorum.</p>
-          <p id="gh-sync-status" class="mono" style="font-size:0.78rem;color:var(--ink-muted);margin-top:12px;">Gömülü güncel depo verileri yüklü (27 Kasım 2026). İsterseniz üstteki düğmeyle canlı GitHub API verisini çekebilirsiniz.</p>
-          <div class="actions" style="margin-top:18px;">
-            <a class="btn btn-primary btn-sm" href="https://github.com/HaKING06" target="_blank" rel="noopener noreferrer">github.com/HaKING06 ↗</a>
-            <a class="btn btn-secondary btn-sm" href="https://haking.tr/hakkimda.html" target="_blank" rel="noopener noreferrer">Detaylı Biyografi ↗</a>
-            <a class="btn btn-secondary btn-sm" href="https://haking.tr/araclar.html" target="_blank" rel="noopener noreferrer">5 Online Araç ↗</a>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="panel">
-            <span class="tag tag-accent">PUBLIC DEPO</span>
-            <div class="stat-val" id="gh-stat-repos" style="margin-top:10px;font-size:2rem;">15+</div>
-            <p style="font-size:0.84rem;margin:6px 0 0;">Öne çıkan açık kaynak web ve masaüstü ürünü</p>
-          </div>
-          <div class="panel">
-            <span class="tag tag-live">CANLI ALAN ADI</span>
-            <div class="stat-val" style="margin-top:10px;font-size:2rem;">14</div>
-            <p style="font-size:0.84rem;margin:6px 0 0;">Aktif *.haking.tr üretim servisi</p>
-          </div>
-          <div class="panel">
-            <span class="tag tag-gold">TOPLULUK</span>
-            <div class="stat-val" id="gh-stat-followers" style="margin-top:10px;font-size:2rem;">HaKING06</div>
-            <p style="font-size:0.84rem;margin:6px 0 0;">GitHub · YouTube · Steam · Discord</p>
-          </div>
-          <div class="panel">
-            <span class="tag">ANA YAYIN</span>
-            <div class="stat-val" style="margin-top:10px;font-size:2rem;">64</div>
-            <p style="font-size:0.84rem;margin:6px 0 0;">haking.tr üzerinde makale, haber ve proje dosyası</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact & Project Commission -->
-    <section class="section section-band" id="iletisim">
-      <div class="wrap">
-        <div class="section-head">
-          <div class="section-head-copy">
-            <div class="eyebrow">04 / İLETİŞİM &amp; PROJE İŞ BİRLİĞİ</div>
-            <h2>Yeni bir web ürünü veya teknik iş birliği mi planlıyorsun?</h2>
-            <p>Form verileri hiçbir harici sunucuya kaydedilmez; doğrudan kendi e-posta uygulamanızda <strong>merhaba@haking.tr</strong> adresine hazır taslak açar.</p>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="https://haking.tr/proje-yaptir.html" target="_blank" rel="noopener noreferrer">Ayrıntılı Proje Brief Oluşturucu ↗</a>
-        </div>
-
-        <div class="grid-2" style="align-items:start;">
-          <div class="panel" style="display:flex;flex-direction:column;gap:16px;">
-            <div>
-              <span class="tag tag-gold">DOĞRUDAN İLETİŞİM</span>
-              <h3 style="margin-top:10px;">merhaba@haking.tr</h3>
-              <p style="font-size:0.9rem;margin-top:6px;">Özel web uygulaması, AI arayüzü, tarayıcı eklentisi, Three.js 3D vitrin veya performans/SEO dönüşümü için doğrudan yazabilirsiniz.</p>
-            </div>
-            <div class="actions">
-              <a class="btn btn-accent btn-sm" href="mailto:merhaba@haking.tr">E-posta Gönder ↗</a>
-              <button type="button" class="btn btn-secondary btn-sm" id="copy-email-btn">E-postayı Kopyala</button>
-            </div>
-            <div style="padding-top:14px;border-top:1px solid var(--border);">
-              <div class="eyebrow" style="margin-bottom:10px;">EKOSİSTEM BAĞLANTILARI</div>
-              <div class="actions">
-                <a class="btn btn-secondary btn-sm" href="https://haking.tr/" target="_blank" rel="noopener noreferrer">haking.tr ↗</a>
-                <a class="btn btn-secondary btn-sm" href="https://ai.haking.tr/" target="_blank" rel="noopener noreferrer">ai.haking.tr ↗</a>
-                <a class="btn btn-secondary btn-sm" href="https://github.com/HaKING06" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                <a class="btn btn-secondary btn-sm" href="https://www.youtube.com/@gunshalit" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
-                <a class="btn btn-secondary btn-sm" href="https://buymeacoffee.com/haking" target="_blank" rel="noopener noreferrer">Destek ↗</a>
-              </div>
-            </div>
-          </div>
-
-          <form class="panel form-grid" id="contact-form">
-            <div class="grid-2" style="gap:12px;">
-              <div class="form-row">
-                <label for="c-name">Ad Soyad / Kurum</label>
-                <input id="c-name" name="name" type="text" required maxlength="100" placeholder="Örn. Ahmet Yılmaz">
-              </div>
-              <div class="form-row">
-                <label for="c-email">E-posta Adresiniz</label>
-                <input id="c-email" name="email" type="email" required maxlength="160" placeholder="ornek@alanadi.com">
-              </div>
-            </div>
-            <div class="form-row">
-              <label for="c-topic">Konu</label>
-              <select id="c-topic" name="topic">
-                <option>Özel Web Uygulaması / Proje Talebi</option>
-                <option>Açık Kaynak Proje Geri Bildirimi</option>
-                <option>Teknik İş Birliği / Sponsorluk</option>
-                <option>Genel Soru</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="c-msg">Mesajınız</label>
-              <textarea id="c-msg" name="message" required minlength="10" maxlength="3000" placeholder="Proje kapsamını, hedefinizi veya sorunuzu kısaca yazın..."></textarea>
-            </div>
-            <div class="actions">
-              <button type="submit" class="btn btn-accent">E-posta Taslağını Aç ↗</button>
-              <span id="contact-status" class="mono" style="font-size:0.78rem;color:var(--ink-muted);" role="status" aria-live="polite"></span>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer-grid">
+  <!-- Drawer 1: UI Component Library -->
+  <div class="drawer-backdrop" id="drawer-library" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Hazır UI Bileşen Kütüphanesi">
+      <div class="drawer-head">
         <div>
-          <a class="brand" href="#ust">
-            <img class="brand-mark" src="assets/images/brand/logo-64.png?v=20261127-2" alt="HaKING HK taç amblemi" width="38" height="38" loading="lazy">
-            <span class="brand-text">
-              <span class="brand-name">HaKING <span>WEB</span></span>
-              <span class="brand-sub">web.haking.tr · v2.0</span>
-            </span>
-          </a>
-          <p style="font-size:0.88rem;margin-top:12px;max-width:34ch;">Halit Güneş'in açık kaynak web projeleri, canlı servis başlatıcısı ve modern arayüz mimarisi portfolyosu.</p>
+          <h2>UI Bileşen Kütüphanesi (12 Bileşen)</h2>
+          <p>Tek tıkla mevcut editöre ekleyin veya saf HTML/CSS kodunu kopyalayın.</p>
         </div>
-
-        <div class="footer-col">
-          <h4>Amiral Gemisi Ürünler</h4>
-          <ul>
-            <li><a href="https://ai.haking.tr/" target="_blank" rel="noopener noreferrer">HaKING AI (ai.haking.tr) ↗</a></li>
-            <li><a href="https://spread.haking.tr/" target="_blank" rel="noopener noreferrer">SPREAD V11.1 ↗</a></li>
-            <li><a href="https://cosmic.haking.tr/" target="_blank" rel="noopener noreferrer">COSMIC v12.0 ↗</a></li>
-            <li><a href="https://cs2studio.haking.tr/" target="_blank" rel="noopener noreferrer">CS2 Studio ↗</a></li>
-            <li><a href="https://chat.haking.tr/" target="_blank" rel="noopener noreferrer">Haking Chat ↗</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>HaKING Ana Yayını</h4>
-          <ul>
-            <li><a href="https://haking.tr/" target="_blank" rel="noopener noreferrer">haking.tr Ana Sayfa ↗</a></li>
-            <li><a href="https://haking.tr/araclar.html" target="_blank" rel="noopener noreferrer">5 Online Mühendislik Aracı ↗</a></li>
-            <li><a href="https://haking.tr/haberler.html" target="_blank" rel="noopener noreferrer">Teknoloji Haberleri ↗</a></li>
-            <li><a href="https://haking.tr/durum.html" target="_blank" rel="noopener noreferrer">Canlı Servis Durumu ↗</a></li>
-            <li><a href="https://haking.tr/proje-yaptir.html" target="_blank" rel="noopener noreferrer">Proje Yaptır ↗</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4>Geliştirici &amp; Açık Kaynak</h4>
-          <ul>
-            <li><a href="https://github.com/HaKING06" target="_blank" rel="noopener noreferrer">github.com/HaKING06 ↗</a></li>
-            <li><a href="https://github.com/HaKING06/WEB" target="_blank" rel="noopener noreferrer">Bu Sitenin Kaynak Kodu ↗</a></li>
-            <li><a href="https://haking.tr/gizlilik-politikasi.html" target="_blank" rel="noopener noreferrer">Gizlilik Politikası ↗</a></li>
-            <li><a href="mailto:merhaba@haking.tr">merhaba@haking.tr</a></li>
-          </ul>
-        </div>
+        <button type="button" class="tbtn tbtn-icon" data-close-overlay aria-label="Kapat">✕</button>
       </div>
-
-      <div class="footer-bottom">
-        <span>© <span data-year>2026</span> HaKING WEB · Halit Güneş · İstanbul, Türkiye</span>
-        <a href="#ust" style="text-decoration:none;">Yukarı Çık ↑</a>
+      <div class="drawer-body">
+        <label for="lib-search" class="sr-only">Bileşen ara</label>
+        <input id="lib-search" class="drawer-search" type="search" placeholder="Bileşen ara (ör. Navbar, Toast, Modal, Akordeon)...">
+        <div class="pill-tabs" id="lib-cats"></div>
+        <div id="lib-list" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
-    </div>
-  </footer>
+    </aside>
+  </div>
 
-  <!-- Project Architecture Inspector Modal -->
-  <div class="modal-backdrop" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-    <div class="modal-dialog">
-      <div class="modal-head">
-        <h3 id="modal-title">Proje Detayı</h3>
-        <button type="button" class="icon-btn" data-close-project-modal aria-label="Pencereyi kapat">✕</button>
+  <!-- Drawer 2: Visual CSS Lab -->
+  <div class="drawer-backdrop" id="drawer-csslab" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Görsel CSS Laboratuvarı">
+      <div class="drawer-head">
+        <div>
+          <h2>Görsel CSS Laboratuvarı</h2>
+          <p>Canlı olarak ayarlayın, üretilen CSS'i tek tıkla editörünüze ekleyin.</p>
+        </div>
+        <button type="button" class="tbtn tbtn-icon" data-close-overlay aria-label="Kapat">✕</button>
       </div>
-      <div class="modal-body" id="modal-body"></div>
+      <div class="drawer-body">
+        <div class="pill-tabs" role="tablist">
+          <button type="button" class="pill-tab is-active" data-lab-tab="glass">Glass &amp; Gölge</button>
+          <button type="button" class="pill-tab" data-lab-tab="gradient">Gradient Stüdyo</button>
+          <button type="button" class="pill-tab" data-lab-tab="grid">CSS Grid Kurucu</button>
+        </div>
+        <div id="css-lab-body" style="display:flex;flex-direction:column;gap:14px;"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Drawer 3: Saved Sandboxes -->
+  <div class="drawer-backdrop" id="drawer-saved" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Kayıtlı Çalışmalarım">
+      <div class="drawer-head">
+        <div>
+          <h2>Kayıtlı Çalışmalarım</h2>
+          <p>Çalışmalar yalnızca kendi tarayıcınızda (localStorage) saklanır.</p>
+        </div>
+        <button type="button" class="tbtn tbtn-icon" data-close-overlay aria-label="Kapat">✕</button>
+      </div>
+      <div class="drawer-body">
+        <button type="button" class="tbtn tbtn-cyan" id="save-slot-btn" style="height:38px;">+ Mevcut Çalışmayı Kaydet (Ctrl+S)</button>
+        <div id="saved-slots-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: Keyboard Shortcuts -->
+  <div class="modal-center" id="modal-shortcuts" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Klavye Kısayolları">
+      <div class="drawer-head">
+        <div>
+          <h2>IDE Klavye Kısayolları</h2>
+          <p>HaKING WEB Studio hızlı kullanım tuşları</p>
+        </div>
+        <button type="button" class="tbtn tbtn-icon" data-close-overlay aria-label="Kapat">✕</button>
+      </div>
+      <div style="padding:12px 20px 20px;">
+        <div class="shortcut-row"><span>Kodu hemen çalıştır</span><span class="kbd">Ctrl + Enter</span></div>
+        <div class="shortcut-row"><span>Çalışmayı kaydet</span><span class="kbd">Ctrl + S</span></div>
+        <div class="shortcut-row"><span>UI Bileşen Kütüphanesi</span><span class="kbd">Ctrl + B</span></div>
+        <div class="shortcut-row"><span>Konsolu aç / kapat</span><span class="kbd">Ctrl + J</span></div>
+        <div class="shortcut-row"><span>2 boşluk girinti / geri al</span><span class="kbd">Tab / Shift+Tab</span></div>
+        <div class="shortcut-row"><span>Açık paneli kapat</span><span class="kbd">Esc</span></div>
+      </div>
     </div>
   </div>
 
-  <!-- Ctrl+K Command Palette -->
-  <div class="modal-backdrop" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Hızlı proje başlatıcı" hidden>
-    <div class="cmd-box">
-      <div class="cmd-input-row">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="cmd-input" type="search" placeholder="Canlı proje, teknoloji veya bağlantı ara (ör. AI, SPREAD, Three.js)..." autocomplete="off">
-        <button type="button" class="icon-btn" data-close-cmd aria-label="Aramayı kapat" style="min-height:32px;min-width:32px;">Esc</button>
-      </div>
-      <div class="cmd-results" id="cmd-results"></div>
-    </div>
-  </div>
+  <div class="studio-toast" id="studio-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

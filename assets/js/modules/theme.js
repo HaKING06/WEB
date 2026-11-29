@@ -1,32 +1,27 @@
-const STORAGE_KEY = 'haking_web_theme_v2';
+const THEME_KEY = 'haking_web_studio_theme_v3';
 
 export function initTheme() {
   const html = document.documentElement;
-  const toggleBtn = document.querySelector('[data-theme-toggle]');
-  const iconEl = document.querySelector('[data-theme-icon]');
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const btn = document.querySelector('[data-theme-toggle]');
+  const icon = document.querySelector('[data-theme-icon]');
+  const meta = document.querySelector('meta[name="theme-color"]');
 
-  const apply = (theme) => {
-    html.setAttribute('data-theme', theme);
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#f5f2ea' : '#0b0d0f');
+  const apply = (mode) => {
+    html.setAttribute('data-theme', mode);
+    if (meta) meta.setAttribute('content', mode === 'light' ? '#eef3f8' : '#0a0f14');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(mode === 'light'));
+      btn.title = mode === 'light' ? 'Koyu IDE temasına geç' : 'Açık IDE temasına geç';
     }
-    if (toggleBtn) {
-      const isLight = theme === 'light';
-      toggleBtn.setAttribute('aria-pressed', String(isLight));
-      toggleBtn.setAttribute('aria-label', isLight ? 'Koyu obsidyen temasına geç' : 'Açık fildişi temasına geç');
-    }
-    if (iconEl) {
-      iconEl.textContent = theme === 'light' ? '☾' : '☀';
-    }
+    if (icon) icon.textContent = mode === 'light' ? '☾' : '☀';
   };
 
-  const saved = localStorage.getItem(STORAGE_KEY);
+  const saved = localStorage.getItem(THEME_KEY);
   apply(saved === 'light' ? 'light' : 'dark');
 
-  toggleBtn?.addEventListener('click', () => {
+  btn?.addEventListener('click', () => {
     const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    localStorage.setItem(STORAGE_KEY, next);
+    localStorage.setItem(THEME_KEY, next);
     apply(next);
   });
 }
