@@ -943,32 +943,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   const refreshShareOpen = async (viewMode) => {
     const payload = getActiveSharePayload();
     let url = '';
-    let qrLiteUrl = '';
+    let imagesStripped = false;
 
+    // Uploaded photos (base64) can be MBs — they must NEVER be placed into a link/QR.
     if (payload.kind === 'visual') {
+      const strippedHtml = stripInlineDataImages(payload.html);
+      const strippedCss = stripInlineDataImages(payload.extraCss || '');
+      imagesStripped = strippedHtml.stripped || strippedCss.stripped;
       url = await buildVisualShareUrl({
         tplId: payload.tplId,
         appendedBlocks: payload.appendedBlocks,
         name: payload.name,
         remixId: payload.remixId,
-        html: payload.html,
-        extraCss: payload.extraCss,
+        html: strippedHtml.html,
+        extraCss: strippedCss.html,
         viewMode,
       });
-      const stripped = stripInlineDataImages(payload.html);
-      if (stripped.stripped) {
-        qrLiteUrl = await buildVisualShareUrl({
-          tplId: payload.tplId,
-          appendedBlocks: payload.appendedBlocks,
-          name: payload.name,
-          remixId: payload.remixId,
-          html: stripped.html,
-          extraCss: payload.extraCss,
-          viewMode,
-        });
-      }
     } else {
-      url = await buildShareUrl(payload, viewMode);
+      const lightFiles = {};
+      Object.entries(payload.files || {}).forEach(([fname, content]) => {
+        const r = stripInlineDataImages(content);
+        if (r.stripped) imagesStripped = true;
+        lightFiles[fname] = r.html;
+      });
+      url = await buildShareUrl({ ...payload, files: lightFiles }, viewMode);
     }
 
     if (shareUrlOut) shareUrlOut.value = url;
@@ -982,12 +980,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     if (shareQrDesc) {
       shareQrDesc.innerHTML =
-        viewMode === 'preview'
+        (viewMode === 'preview'
           ? 'QR kodu okuttuğunda yaptığın site doğrudan telefon ekranında <strong>tam ekran canlı önizleme</strong> olarak açılır. Hiçbir veri sunucuya gönderilmez.'
-          : 'Bu bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.';
+          : 'Bu bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
+        (imagesStripped
+          ? '<br><br><strong style="color:var(--warn);">📷 Not:</strong> Yüklediğin fotoğraflar link/QR içine sığmaz; telefonda yer tutucu görsel görünür. Fotoğraflı tam siteyi görmek için <strong>.ZIP İndir</strong> ile yayınla.'
+          : '');
     }
 
-    const res = renderQrSvg(shareQrBox, url, { qrLiteUrl });
+    const res = renderQrSvg(shareQrBox, url);
     if (shareMeta) {
       shareMeta.textContent = res.ok
         ? `✓ ${viewMode === 'preview' ? 'Mobil Canlı Önizleme' : 'Stüdyo Linki'} · ${url.length} karakter · ${res.modules}×${res.modules} net QR`

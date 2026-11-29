@@ -38,6 +38,40 @@ function rgbToHex(val) {
   return '#' + [m[1], m[2], m[3]].map((x) => Number(x).toString(16).padStart(2, '0')).join('');
 }
 
+// Shrinks uploaded photos (max 1400px, WebP) so the editor, autosave and exports stay fast & light.
+function compressImageFile(file, maxSide = 1400, quality = 0.82) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onerror = () => resolve('');
+    reader.onload = () => {
+      const src = String(reader.result || '');
+      if (!/^data:image\/(png|jpe?g|webp|bmp|gif)/i.test(src)) {
+        resolve(src);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const cv = document.createElement('canvas');
+          cv.width = w;
+          cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          const out = cv.toDataURL('image/webp', quality);
+          resolve(out.length < src.length ? out : src);
+        } catch {
+          resolve(src);
+        }
+      };
+      img.onerror = () => resolve(src);
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function parsePx(val, fallback = 0) {
   const n = parseFloat(String(val || ''));
   return Number.isFinite(n) ? Math.round(n) : fallback;
@@ -816,14 +850,12 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       } else if (t.id === 'ei-img-file') {
         const file = t.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          comp.addAttributes({ src: String(reader.result || ''), alt: file.name });
+        compressImageFile(file).then((dataUrl) => {
+          comp.addAttributes({ src: dataUrl, alt: file.name });
           renderEasyInspector(comp);
           markDirty(false);
-          showToast(`Görsel güncellendi: ${file.name} ✓`);
-        };
-        reader.readAsDataURL(file);
+          showToast(`Görsel güncellendi (küçültüldü): ${file.name} ✓`);
+        });
       }
     });
 
@@ -852,9 +884,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       const file = e.target.files?.[0];
       const ed = ensureInit();
       if (!file || !ed) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || '');
+      compressImageFile(file).then((dataUrl) => {
         const sel = ed.getSelected();
         if (sel && (sel.is('image') || sel.get('tagName') === 'img')) {
           sel.addAttributes({ src: dataUrl, alt: file.name });
@@ -863,12 +893,12 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
           const added = ed.getWrapper().append(
             `<div class="tv-wrap" style="padding:12px 24px;"><img src="${dataUrl}" alt="${file.name}" style="max-width:100%;border-radius:var(--tv-radius);display:block;margin:0 auto;"></div>`
           );
+          appendedBlocks.push('upload-image');
           if (added?.[0]) ed.select(added[0]);
         }
         markDirty(false);
-        showToast(`Görsel tuvale eklendi: ${file.name} ✓`);
-      };
-      reader.readAsDataURL(file);
+        showToast(`Görsel tuvale eklendi (küçültüldü): ${file.name} ✓`);
+      });
       e.target.value = '';
     });
 
