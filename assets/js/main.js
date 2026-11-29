@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     editorApi?.setTheme(mode);
   });
 
-  const shared = decodeSharedHash();
+  const shared = await decodeSharedHash();
   const persisted = shared || (!hasEncryptedHash() ? loadActiveState() : null);
   if (persisted && persisted.files) {
     state.name = persisted.name || state.name;
@@ -940,13 +940,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     return { kind: 'code', ...state };
   };
 
-  const refreshShareOpen = (viewMode) => {
+  const refreshShareOpen = async (viewMode) => {
     const payload = getActiveSharePayload();
     let url = '';
     let qrLiteUrl = '';
 
     if (payload.kind === 'visual') {
-      url = buildVisualShareUrl({
+      url = await buildVisualShareUrl({
+        tplId: payload.tplId,
+        appendedBlocks: payload.appendedBlocks,
         name: payload.name,
         remixId: payload.remixId,
         html: payload.html,
@@ -955,7 +957,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
       const stripped = stripInlineDataImages(payload.html);
       if (stripped.stripped) {
-        qrLiteUrl = buildVisualShareUrl({
+        qrLiteUrl = await buildVisualShareUrl({
+          tplId: payload.tplId,
+          appendedBlocks: payload.appendedBlocks,
           name: payload.name,
           remixId: payload.remixId,
           html: stripped.html,
@@ -964,7 +968,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       }
     } else {
-      url = buildShareUrl(payload, viewMode);
+      url = await buildShareUrl(payload, viewMode);
     }
 
     if (shareUrlOut) shareUrlOut.value = url;
@@ -986,8 +990,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const res = renderQrSvg(shareQrBox, url, { qrLiteUrl });
     if (shareMeta) {
       shareMeta.textContent = res.ok
-        ? `✓ ${viewMode === 'preview' ? 'Mobil Canlı Önizleme' : 'Stüdyo Linki'} · ${url.length} karakter · QR birebir eşleşti`
-        : `${url.length} karakter (QR sınırı 2850 bayt — üstten kopyalayın)`;
+        ? `✓ ${viewMode === 'preview' ? 'Mobil Canlı Önizleme' : 'Stüdyo Linki'} · ${url.length} karakter · ${res.modules}×${res.modules} net QR`
+        : `${url.length} karakter (QR için çok büyük — üstten kopyalayın)`;
     }
   };
 

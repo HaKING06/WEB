@@ -48,6 +48,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
   let currentTemplateId = VISUAL_TEMPLATES[0].id;
   let currentRemixId = VISUAL_TEMPLATES[0].defaultRemix;
   let currentSiteName = VISUAL_TEMPLATES[0].name;
+  let appendedBlocks = [];
   let initialized = false;
   let dirty = false;
   let selectedComp = null;
@@ -359,6 +360,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     if (!b || !ed) return;
     const wrapper = ed.getWrapper();
     const added = wrapper.append(b.content);
+    appendedBlocks.push(blockId);
     const target = Array.isArray(added) ? added[0] : added;
     if (target) {
       ed.select(target);
@@ -399,6 +401,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     currentTemplateId = tpl.id;
     currentSiteName = tpl.name;
     currentRemixId = remixOverride || tpl.defaultRemix || 'swiss-paper';
+    appendedBlocks = [];
     ed.setComponents(tpl.html);
     ed.setStyle(buildBaseSiteCss(currentRemixId));
     document.querySelectorAll('[data-vtpl-id]').forEach((b) => {
@@ -467,6 +470,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     currentTemplateId = tpl.id;
     currentRemixId = remixId || tpl.defaultRemix || 'swiss-paper';
     currentSiteName = brand ? `${brand} — Web Sitesi` : tpl.name;
+    appendedBlocks = [];
     ed.setComponents(root.innerHTML);
     ed.setStyle(buildBaseSiteCss(currentRemixId));
 
@@ -507,6 +511,8 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     const html = cleanVisualHtml(rawHtml, `${buildBaseSiteCss(currentRemixId)}\n${extraCss}`);
     return {
       kind: 'visual',
+      tplId: currentTemplateId,
+      appendedBlocks: [...appendedBlocks],
       name: document.getElementById('project-name')?.value?.trim() || currentSiteName,
       remixId: currentRemixId,
       html,
