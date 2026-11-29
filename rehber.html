@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5 Dakikada Ücretsiz Web Sitesi Yayınlama &amp; Mock API Rehberi | TUVAL</title>
+  <meta name="description" content="TUVAL ile hazırladığınız web sitesini Cloudflare Pages, Netlify Drop veya GitHub Pages üzerinde ücretsiz HTTPS ile nasıl yayınlarsınız? Adım adım kurulum, SEO .ZIP ve Sanal Mock API rehberi.">
+  <meta name="keywords" content="ücretsiz web sitesi yayınlama, cloudflare pages ücretsiz site, netlify drop html yayınlama, github pages rehberi, html sitesi nasıl yayınlanır">
+  <meta name="author" content="Halit Güneş">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#141413">
+  <link rel="canonical" href="https://web.haking.tr/rehber.html">
+  <link rel="icon" href="favicon.ico?v=20261129-6" sizes="any">
+  <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png?v=20261129-6">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://web.haking.tr/rehber.html">
+  <meta property="og:title" content="5 Dakikada Ücretsiz Web Sitesi Yayınlama Rehberi — TUVAL">
+  <meta property="og:description" content="SEO hazır .ZIP paketinizi Cloudflare Pages, Netlify Drop veya GitHub Pages'te tamamen ücretsiz yayınlayın.">
+  <meta property="og:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&subset=latin,latin-ext" rel="stylesheet">
+  <script src="assets/js/theme-init.js?v=20261129-6"></script>
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261129-6">
+  <link rel="stylesheet" href="assets/css/about.css?v=20261129-6">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "TUVAL SEO .ZIP Paketiyle Ücretsiz Web Sitesi Yayınlama",
+    "totalTime": "PT5M",
+    "step": [
+      { "@type": "HowToStep", "name": "Yayın Paketi İndirin", "text": "TUVAL üst çubuğundaki Yayınla düğmesine tıklayıp Site Başlığı, SEO Açıklaması ve alan adınızı girerek yayına hazır .ZIP dosyasını indirin." },
+      { "@type": "HowToStep", "name": "Ücretsiz Barındırma Seçin", "text": "Cloudflare Pages (Direct Upload) veya Netlify Drop ekranına indirdiğiniz ZIP/klasörü sürükleyip bırakın." },
+      { "@type": "HowToStep", "name": "HTTPS Linkinizle Yayına Alın", "text": "30 saniye içinde otomatik SSL sertifikalı canlı web adresiniz hazır olur; dilerseniz kendi alan adınızı ücretsiz bağlayabilirsiniz." }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="about-nav">
+    <div class="about-nav-inner">
+      <a class="about-brand" href="index.html">
+        <img src="assets/images/brand/logo-64.png?v=20261129-6" alt="TUVAL logosu" width="34" height="34">
+        <div>TUVAL <small>Başlangıç &amp; Yayın Rehberi</small></div>
+      </a>
+      <nav class="about-nav-links" aria-label="Ana menü">
+        <a class="abtn hide-mob" href="kodsuz-site-yap.html">Kodsuz Site Yap</a>
+        <a class="abtn hide-mob" href="ucretsiz-kod-editoru.html">Online Kod Editörü</a>
+        <a class="abtn hide-mob" href="sablonlar.html">Şablonlar</a>
+        <a class="abtn hide-mob" href="hakkinda.html">Hakkında</a>
+        <button type="button" class="abtn" id="about-theme-btn">Tema</button>
+        <a class="abtn abtn-primary" href="index.html">Stüdyoyu Aç →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="sec" style="padding-top:46px;">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Sıfır Hosting Ücreti · Otomatik HTTPS</span>
+          <h1 style="margin:10px 0 10px;font-size:clamp(1.8rem,3.4vw,2.5rem);line-height:1.15;">Siteni 5 Dakikada Ücretsiz Nasıl Yayınlarsın?</h1>
+          <p>TUVAL'de oluşturduğun her tasarım veya kod projesi saf web standartlarında üretilir — aylık hosting faturası ödemeden tüm dünyada yayınlayabilirsin.</p>
+        </div>
+
+        <div class="step-grid">
+          <article class="diff-card">
+            <span class="step-num">YÖNTEM 1 · EN HIZLI</span>
+            <h3>Cloudflare Pages (Sınırsız Trafik)</h3>
+            <p>1. TUVAL'de <strong>Yayınla</strong> düğmesiyle SEO <code>.ZIP</code> paketini indir.<br>2. Cloudflare panelinde <em>Workers &amp; Pages → Direct Upload</em> ekranını aç.<br>3. ZIP dosyasını bırak — 30 saniyede <code>*.pages.dev</code> HTTPS adresin canlı!</p>
+          </article>
+          <article class="diff-card">
+            <span class="step-num">YÖNTEM 2 · SÜRÜKLE-BIRAK</span>
+            <h3>Netlify Drop</h3>
+            <p>1. İndirdiğin <code>.ZIP</code> arşivini masaüstüne çıkar.<br>2. <em>app.netlify.com/drop</em> adresine klasörü sürükleyip bırak.<br>3. Anında ücretsiz SSL sertifikalı bağlantı elde et.</p>
+          </article>
+          <article class="diff-card">
+            <span class="step-num">YÖNTEM 3 · AÇIK KAYNAK</span>
+            <h3>GitHub Pages</h3>
+            <p>1. Dosyaları yeni bir GitHub deposuna yükle.<br>2. Depo ayarlarında <em>Settings → Pages → Branch: main</em> seç.<br>3. Kendi <code>kullanici.github.io</code> veya özel alan adınla yayınla.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">İleri Düzey TUVAL İpuçları</span>
+          <h2>PC Klasör Senkronizasyonu &amp; Sanal Mock API Kullanımı</h2>
+        </div>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <h3>Bilgisayarındaki Klasörü Doğrudan Düzenle</h3>
+            <p>Chrome veya Edge masaüstünde <strong>Kod &amp; Test IDE</strong> → Dosya Gezgini içindeki <strong>PC Klasörü</strong> düğmesiyle yerel diskindeki klasörü seçebilir, Monaco'da düzenleyip <code>Ctrl+S</code> ile doğrudan kendi bilgisayarına kaydedebilirsin.</p>
+          </div>
+          <div class="arch-card">
+            <h3>Backend Kurmadan API Hatalarını Test Et</h3>
+            <p>Sol araç çubuğundaki <strong>Sanal Mock REST API</strong> panelinden <code>/api/telemetry</code> durum kodunu <code>500</code> veya gecikmeyi <code>1500ms</code> yap; arayüzünün yüklenme ve hata ekranlarını anında doğrula.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer">
+    <div class="wrap about-footer-inner">
+      <div>© 2026 <strong>TUVAL</strong> · Başlangıç &amp; Ücretsiz Yayınlama Rehberi</div>
+      <div class="about-footer-links">
+        <a href="index.html">Stüdyo</a>
+        <a href="kodsuz-site-yap.html">Kodsuz Site Yap</a>
+        <a href="ucretsiz-kod-editoru.html">Online Kod Editörü</a>
+        <a href="sablonlar.html">Şablonlar</a>
+        <a href="hakkinda.html">Hakkında</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/js/about-theme.js?v=20261129-6" defer></script>
+</body>
+</html>

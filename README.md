@@ -1,26 +1,20 @@
-# HaKING WEB Studio PRO (v5.0)
+# TUVAL (web.haking.tr) — Kodsuz Web Tasarım Tuvali & Canlı Kod Stüdyosu
 
-**Canlı Uygulama:** [web.haking.tr](https://web.haking.tr/) · **Hakkında & Karşılaştırma:** [web.haking.tr/hakkinda.html](https://web.haking.tr/hakkinda.html)
+**Canlı Uygulama:** [web.haking.tr](https://web.haking.tr/) · **Kodsuz Site Yap:** [kodsuz-site-yap.html](https://web.haking.tr/kodsuz-site-yap.html) · **Online Kod Editörü:** [ucretsiz-kod-editoru.html](https://web.haking.tr/ucretsiz-kod-editoru.html) · **Şablonlar:** [sablonlar.html](https://web.haking.tr/sablonlar.html) · **Hakkında:** [hakkinda.html](https://web.haking.tr/hakkinda.html)
 
-Kayıtsız, limitsiz ve %100 ücretsiz tarayıcı içi Frontend Geliştirme, Çoklu Cihaz Test ve Sanal API Laboratuvarı — **CodePen + Polypane + Sanal Mock API + Monaco Diff + AES-GCM Şifreli Paylaşım** tek sekmede.
+**TUVAL**, kod bilmeyenler için **GrapesJS destekli sürükle-bırak görsel web tasarım tuvalini** ve geliştiriciler için **VS Code Monaco + 3 Cihaz Senkron Matrisi + Sanal Mock REST API + AES-GCM Şifreli Paylaşım** stüdyosunu %100 tarayıcı içi, üyeliksiz ve ücretsiz olarak tek sekmede birleştirir.
 
-![HaKING WEB Studio PRO](assets/images/brand/poster-web.webp)
+![TUVAL Studio](assets/images/brand/poster-web.webp)
 
-## Diğer Platformlardan Ayıran 6 Ücretsiz Yenilik
+## Temel Yetenekler
 
-1. **Polypane Tarzı Eşzamanlı 3 Cihaz Matrisi (`Matris 3×`) + Görme/WCAG Simülatörü**
-   - Mobil (`390px`), Tablet (`768px`) ve Masaüstü (`1280px`) ekranlarını aynı anda yan yana senkron kaydırmayla test edin.
-   - Protanopi, Deuteranopi, Tritanopi, Akromatopsi ve Düşük Görme simülasyonu + CSS Izgara Röntgeni + gerçek WCAG 2.1 kontrast oranı denetimi.
-2. **Tarayıcı İçi Sanal Mock REST API Sunucusu + Canlı `Ağ (Network)` Sekmesi**
-   - Backend kurmadan `/api/...` uç noktaları (`GET`, `POST`, `PUT`, `DELETE`), özel JSON gövdesi, HTTP durum kodu (`200/404/429/500`), yapay ağ gecikmesi (`0–2000ms`) ve Kaos Modu (`503`) tanımlayın.
-3. **Canlı Görsel Düzenleyici & Otomatik Tasarım Token Çıkarıcı**
-   - Önizlemede metne tıklayıp anında düzenleyin (`index.html`'e işlenir), öğe kaydırıcılarıyla canlı stil verip `styles.css`'e ekleyin, projenin renk/tipografi/yarıçap token'larını **`:root CSS`**, **Tailwind** veya **W3C Design Tokens JSON** olarak dışa aktarın.
-4. **Zaman Yolculuğu Snapshot & Gerçek Monaco Yan Yana Diff**
-   - Sürüm anlık görüntüleri alın, önceki sürümleri gerçek VS Code Diff editöründe satır satır kıyaslayıp tek tıkla geri yükleyin.
-5. **AES-GCM 256-Bit Parolalı Özel Paylaşım (`#enc=`) + Mobil QR Kod**
-   - Web Crypto API (`PBKDF2` + `AES-GCM 256`) ile kodunuzu tarayıcıda şifreleyip sunucusuz paylaşın ve canlı QR kodunu telefonunuzdan okutup test edin.
-6. **2. Monitörde Canlı Hot-Reload Sekmesi (`live.html`) + Gerçek `.ZIP` Export**
-   - `BroadcastChannel` üzerinden çift monitörde kod yazdıkça yenilenen tam ekran Debug sekmesi + JSZip ile çok dosyalı proje arşivi.
+- **Kodsuz Görsel Web Tasarım Tuvali (GrapesJS):** 22 sürükle-bırak bölüm/öğe, 6 tam sayfa şablon, yerel görsel yükleme, katman ağacı ve görsel stil paneli.
+- **10 İnsan Tasarımı Marka Stili Remix Motoru:** Tek tıkla tüm sitenin renk, yüzey, köşe ve tipografi sistemini uyumlu şekilde dönüştürür.
+- **Yayına Hazır SEO `.ZIP` Paketi & PC Klasör Senkronizasyonu:** SEO meta, OpenGraph, JSON-LD, `robots.txt`, `sitemap.xml` paketleyici + File System Access API ile yerel disk klasörü düzenleme.
+- **Çift Yönlü Köprü (`Kodsuz Tasarım ↔ Monaco Kod IDE`):** Görsel tasarımı temiz HTML/CSS olarak Monaco IDE'ye aktarma ve kodu geri tuvale alma.
+- **Polypane Tarzı 3 Cihaz Senkron Matrisi (`Matris 3×`) + Renk Körlüğü & WCAG 2.1 Denetçisi.**
+- **Tarayıcı İçi Sanal Mock REST API Sunucusu + Canlı `Ağ (Network)` Sekmesi.**
+- **Tasarım Token Çıkarıcı, Zaman Çizelgesi Monaco Diff, AES-GCM 256 Şifreli Özel Paylaşım + QR ve 2. Monitör Canlı Sekme.**
 
 ## Kurulum & Doğrulama
 

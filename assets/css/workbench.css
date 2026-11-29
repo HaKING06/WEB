@@ -97,7 +97,7 @@ a {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  filter: drop-shadow(0 2px 8px rgba(34, 211, 238, 0.22));
+  filter: drop-shadow(0 2px 8px rgba(59, 99, 255, 0.22));
 }
 .studio-brand-title {
   font-weight: 700;
@@ -186,7 +186,7 @@ a {
 }
 .tbtn.is-active {
   background: var(--cyan-soft);
-  border-color: rgba(34, 211, 238, 0.5);
+  border-color: rgba(59, 99, 255, 0.5);
   color: var(--cyan);
 }
 .tbtn-run {
@@ -288,7 +288,7 @@ a {
 .rail-btn.is-active {
   color: var(--cyan);
   background: var(--cyan-soft);
-  border-color: rgba(34, 211, 238, 0.35);
+  border-color: rgba(59, 99, 255, 0.35);
 }
 .rail-btn.is-active::before {
   content: '';
@@ -310,7 +310,7 @@ a {
   padding: 0 3px;
   border-radius: 99px;
   background: var(--run);
-  color: #04131c;
+  color: #ffffff;
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 800;
@@ -385,7 +385,7 @@ a {
 }
 .file-row.is-active {
   background: var(--cyan-soft);
-  border-color: rgba(34, 211, 238, 0.32);
+  border-color: rgba(59, 99, 255, 0.32);
   color: var(--ink);
   font-weight: 700;
 }
@@ -718,7 +718,7 @@ a {
   justify-content: center;
   overflow: auto;
   padding: 0;
-  background-image: radial-gradient(rgba(148, 184, 218, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(245, 243, 236, 0.09) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 .preview-canvas.is-framed {
@@ -1022,6 +1022,40 @@ a {
 }
 
 /* Responsive Adaptation */
+@media (max-width: 1520px) {
+  .topbar {
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .topbar-left,
+  .topbar-center,
+  .topbar-right {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .tbtn {
+    padding: 0 8px;
+    font-size: 0.75rem;
+  }
+  .project-name-input {
+    width: 132px;
+  }
+  .starter-select {
+    max-width: 156px;
+  }
+  #cmd-open-btn span,
+  #live-tab-btn span {
+    display: none;
+  }
+  #live-tab-btn {
+    width: 30px;
+    padding: 0;
+  }
+  .topbar:has(#code-only-top-actions:not([hidden])) .project-name-input {
+    display: none;
+  }
+}
+
 @media (max-width: 1220px) {
   .hide-lg {
     display: none !important;

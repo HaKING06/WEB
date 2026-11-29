@@ -7,10 +7,10 @@ const THEME_KEY = 'haking_web_studio_theme_v4';
 
     const apply = (mode) => {
       html.setAttribute('data-theme', mode);
-      if (meta) meta.setAttribute('content', mode === 'light' ? '#eef3f8' : '#0a0f14');
+      if (meta) meta.setAttribute('content', mode === 'light' ? '#efede6' : '#141413');
       if (btn) {
         btn.setAttribute('aria-pressed', String(mode === 'light'));
-        btn.title = mode === 'light' ? 'Koyu IDE temasına geç' : 'Açık IDE temasına geç';
+        btn.title = mode === 'light' ? 'Koyu grafit temaya geç' : 'Açık kâğıt temasına geç';
       }
       onThemeChange?.(mode);
     };
@@ -19,14 +19,14 @@ const THEME_KEY = 'haking_web_studio_theme_v4';
     const initial = saved === 'light' ? 'light' : 'dark';
     apply(initial);
 
-  btn?.addEventListener('click', () => {
-    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    localStorage.setItem(THEME_KEY, next);
-    apply(next);
-  });
+    btn?.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      localStorage.setItem(THEME_KEY, next);
+      apply(next);
+    });
 
-  return {
-    getCurrent: () => (html.getAttribute('data-theme') === 'light' ? 'light' : 'dark'),
-    toggle: () => btn?.click(),
-  };
-}
+    return {
+      getCurrent: () => (html.getAttribute('data-theme') === 'light' ? 'light' : 'dark'),
+      toggle: () => btn?.click(),
+    };
+  }

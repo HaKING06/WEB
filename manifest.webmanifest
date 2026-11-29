@@ -1,14 +1,24 @@
 {
-  "name": "HaKING WEB Studio — Canlı Frontend Kod & UI Laboratuvarı",
-  "short_name": "WEB Studio",
-  "description": "Tarayıcı içinde canlı HTML, CSS ve JS editörü, responsive kırılım testçisi, 12 hazır UI bileşeni ve görsel CSS Lab.",
-  "lang": "tr-TR",
-  "start_url": "/",
+  "name": "TUVAL — Kodsuz Web Tasarım & Canlı Kod Stüdyosu",
+  "short_name": "TUVAL",
+  "description": "Kayıtsız ve ücretsiz sürükle-bırak web sitesi oluşturucu, Marka Stili Remix, VS Code Monaco kod editörü, 3 Cihaz Senkron Matrisi ve Sanal Mock REST API.",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#0a0f14",
-  "theme_color": "#22d3ee",
+  "background_color": "#141413",
+  "theme_color": "#141413",
+  "lang": "tr",
   "icons": [
-    { "src": "assets/images/brand/logo-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/images/brand/logo-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "assets/images/brand/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/images/brand/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

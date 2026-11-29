@@ -1,237 +1,278 @@
 <!doctype html>
 <html lang="tr">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HaKING WEB Studio PRO — Ücretsiz 3 Cihaz Matrisi, Mock API, Monaco IDE &amp; Şifreli Paylaşım</title>
-  <meta name="description"
-    content="Kayıtsız, limitsiz, aboneliksiz: VS Code Monaco IDE, Polypane tarzı eşzamanlı 3 Cihaz Matrisi, tarayıcı içi Sanal Mock REST API + Ağ sekmesi, WCAG 2.1 + renk körlüğü simülatörü, Görsel Düzenleyici, Tasarım Token Çıkarıcı, Monaco Diff ve AES-GCM şifreli paylaşım.">
+  <title>TUVAL — Ücretsiz Kodsuz Web Sitesi Yapıcı &amp; Online HTML/CSS/JS/React Kod Editörü</title>
+  <meta name="description" content="TUVAL (web.haking.tr): Hiç kod bilmeden sürükle-bırak web sitesi tasarla veya VS Code Monaco editörüyle HTML, CSS, JS, React ve Tailwind kodla. 3 Cihaz Matrisi, Sanal Mock REST API, Marka Remix ve SEO .ZIP dışa aktarma — üyelik yok, ücretsiz.">
+  <meta name="keywords" content="ücretsiz web sitesi yapma, kodsuz site yapma, sürükle bırak web tasarım, webde ücretsiz kod yazma sitesi, online html css js editör, ücretsiz codepen alternatifi, tarayıcıda kod çalıştırma, online react editör, tuval, haking web">
   <meta name="author" content="Halit Güneş">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0a0f14">
+  <meta name="theme-color" content="#141413">
   <link rel="canonical" href="https://web.haking.tr/">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="favicon.ico?v=20261129-5" sizes="any">
-  <link rel="icon" type="image/png" href="assets/images/brand/logo-64.png?v=20261129-5" sizes="64x64">
-  <link rel="icon" type="image/png" href="assets/images/brand/logo-192.png?v=20261129-5" sizes="192x192">
-  <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png?v=20261129-5">
+  <link rel="icon" href="favicon.ico?v=20261129-6" sizes="any">
+  <link rel="icon" type="image/png" href="assets/images/brand/logo-64.png?v=20261129-6" sizes="64x64">
+  <link rel="icon" type="image/png" href="assets/images/brand/logo-192.png?v=20261129-6" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png?v=20261129-6">
 
-  <meta property="og:site_name" content="HaKING WEB Studio">
+  <meta property="og:site_name" content="TUVAL · HaKING WEB">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://web.haking.tr/">
-  <meta property="og:title"
-    content="HaKING WEB Studio PRO — 3 Cihaz Matrisi, Mock API, Monaco IDE &amp; Şifreli Paylaşım">
-  <meta property="og:description"
-    content="CodePen + Polypane + Mock API Sunucusu + Monaco Diff + AES-GCM Şifreli Paylaşım tek tarayıcı sekmesinde, tamamen ücretsiz.">
+  <meta property="og:title" content="TUVAL — Ücretsiz Kodsuz Web Tasarım Tuvali &amp; Canlı Monaco Kod Stüdyosu">
+  <meta property="og:description" content="Kod bilmeden sürükle-bırak web sitesi tasarla veya Monaco IDE, 3 Cihaz Matrisi ve Sanal Mock API ile geliştir. Üyelik yok, abonelik yok.">
   <meta property="og:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HaKING WEB Studio PRO — Monaco IDE, 3 Cihaz Matrisi &amp; Mock API">
-  <meta name="twitter:description"
-    content="Kayıtsız ve ücretsiz 3 Cihaz Matrisi, Sanal Mock REST API, WCAG + Renk Körlüğü Simülatörü, Görsel Düzenleyici ve Şifreli Paylaşım.">
+  <meta name="twitter:title" content="TUVAL — Kodsuz Web Tasarım &amp; Ücretsiz Online Kod Stüdyosu">
+  <meta name="twitter:description" content="Sürükle-bırak görsel tasarım + VS Code Monaco + 3 Cihaz Matrisi + Mock API + SEO .ZIP tek sekmede, tamamen ücretsiz.">
   <meta name="twitter:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap&subset=latin,latin-ext"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&subset=latin,latin-ext" rel="stylesheet">
 
-  <script>(function(){try{if(localStorage.getItem('haking_web_studio_theme_v4')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+  <script src="assets/js/theme-init.js?v=20261129-6"></script>
 
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261129-5">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261129-5">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261129-5">
+  <link rel="stylesheet" href="assets/vendor/grapes.min.css?v=20261129-6">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261129-6">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261129-6">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261129-6">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261129-6">
 
-  <!-- Local Vendored Production Libraries (Prettier 3, JSZip, LZ-String, QRCode, Lucide) -->
-  <script defer src="assets/vendor/jszip.min.js?v=20261129-5"></script>
-  <script defer src="assets/vendor/lz-string.min.js?v=20261129-5"></script>
-  <script defer src="assets/vendor/qrcode.min.js?v=20261129-5"></script>
-  <script defer src="assets/vendor/lucide.min.js?v=20261129-5"></script>
-  <script defer src="assets/vendor/prettier-standalone.js?v=20261129-5"></script>
-  <script defer src="assets/vendor/prettier-html.js?v=20261129-5"></script>
-  <script defer src="assets/vendor/prettier-postcss.js?v=20261129-5"></script>
-  <script defer src="assets/vendor/prettier-babel.js?v=20261129-5"></script>
-  <script defer src="assets/vendor/prettier-estree.js?v=20261129-5"></script>
-  <script type="module" src="assets/js/main.js?v=20261129-5"></script>
+  <script defer src="assets/vendor/grapes.min.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/jszip.min.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/lz-string.min.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/qrcode.min.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/lucide.min.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/prettier-standalone.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/prettier-html.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/prettier-postcss.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/prettier-babel.js?v=20261129-6"></script>
+  <script defer src="assets/vendor/prettier-estree.js?v=20261129-6"></script>
+  <script type="module" src="assets/js/main.js?v=20261129-6"></script>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "HaKING WEB Studio PRO",
+    "name": "TUVAL — Kodsuz Web Tasarım & Canlı Kod Stüdyosu",
+    "alternateName": ["TUVAL Studio", "HaKING WEB Studio", "web.haking.tr"],
     "url": "https://web.haking.tr/",
-    "applicationCategory": "DeveloperApplication",
+    "applicationCategory": "DesignApplication",
     "operatingSystem": "Web",
     "inLanguage": "tr-TR",
-    "description": "VS Code Monaco Editor, eşzamanlı 3 Cihaz Senkron Matrisi, tarayıcı içi Sanal Mock REST API sunucusu, Ağ inceleyici, WCAG 2.1 kontrast ve renk körlüğü simülatörü, canlı görsel düzenleyici, tasarım token çıkarıcı, Monaco Diff ve AES-GCM şifreli paylaşım.",
+    "description": "Hiç kod bilmeden sürükle-bırak web sitesi oluşturucu (GrapesJS + 10 Marka Stili Remix + SEO .ZIP) ve geliştiriciler için VS Code Monaco, Prettier 3, Babel JSX, 3 Cihaz Matrisi ve Sanal Mock REST API bir arada.",
     "author": { "@type": "Person", "name": "Halit Güneş", "url": "https://haking.tr/hakkimda.html" },
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
   }
   </script>
 </head>
-
 <body>
   <div class="studio-shell">
-    <!-- Top IDE Command Bar -->
     <header class="topbar">
       <div class="topbar-left">
-        <a class="studio-brand" href="https://web.haking.tr/" aria-label="HaKING WEB Studio PRO">
-          <img src="assets/images/brand/logo-64.png?v=20261129-5" alt="HaKING WEB Studio logosu" width="32" height="32">
-          <div class="studio-brand-title">HaKING WEB <span>PRO IDE · v5.0</span></div>
+        <a class="studio-brand" href="https://web.haking.tr/" aria-label="TUVAL Ana Sayfa">
+          <img src="assets/images/brand/logo-64.png?v=20261129-6" alt="TUVAL logosu" width="32" height="32">
+          <div class="studio-brand-title">TUVAL <span>by HaKING</span></div>
         </a>
         <div class="topbar-sep"></div>
+
+        <div class="mode-switcher" role="tablist" aria-label="Çalışma modu">
+          <button type="button" class="mode-pill is-active" data-studio-mode="visual" role="tab" aria-selected="true" title="Hiç HTML bilmeden sürükle-bırak web sitesi tasarla">
+            <i data-lucide="pen-tool"></i><span>Kodsuz Tasarım</span>
+          </button>
+          <button type="button" class="mode-pill" data-studio-mode="code" role="tab" aria-selected="false" title="VS Code Monaco, React/Tailwind, 3 Cihaz Matrisi & Mock API">
+            <i data-lucide="code-2"></i><span>Kod &amp; Test IDE</span>
+          </button>
+        </div>
+
         <label for="project-name" class="sr-only">Proje adı</label>
-        <input id="project-name" class="project-name-input" type="text" maxlength="56" value="SaaS Analitik Panosu">
-        <label for="starter-select" class="sr-only">Hazır proje şablonu</label>
-        <select id="starter-select" class="starter-select hide-sm" title="Hazır framework şablonu seç"></select>
+        <input id="project-name" class="project-name-input hide-lg" type="text" maxlength="56" value="Atölye Nord — Web Sitesi">
+        <label for="starter-select" class="sr-only">Kod şablonu</label>
+        <select id="starter-select" class="starter-select hide-sm" title="Kod şablonu seç" hidden></select>
       </div>
 
-      <div class="topbar-center">
+      <div class="topbar-center" id="code-only-top-actions" hidden>
         <button type="button" class="tbtn tbtn-run" id="run-btn" title="Çalıştır (Ctrl+Enter)">
           <i data-lucide="play"></i><span>Çalıştır</span>
         </button>
-          <button type="button" class="tbtn cmd-trigger hide-lg" id="cmd-open-btn"
-            title="Komut Paleti (F1 / Ctrl+Shift+P)">
-            <i data-lucide="terminal"></i><span>Komut</span><kbd>F1</kbd>
-          </button>
-          <div class="vp-group hide-sm" role="group" aria-label="Düzen modu">
-            <button type="button" class="vp-btn is-active" data-layout-btn="horizontal" title="Yan Yana">◫</button>
-            <button type="button" class="vp-btn" data-layout-btn="vertical" title="Alt Alta">⬓</button>
-            <button type="button" class="vp-btn" data-layout-btn="preview" title="Tam Ekran Önizleme">⛶</button>
-          </div>
-          <button type="button" class="tbtn hide-lg" id="live-tab-btn"
-            title="2. Monitörde Canlı Hot-Reload Sekmesi Aç (Ücretsiz Debug View)">
-            <i data-lucide="external-link"></i><span>Canlı Sekme</span>
-          </button>
+        <button type="button" class="tbtn cmd-trigger hide-lg" id="cmd-open-btn" title="Komut Paleti (F1 / Ctrl+Shift+P)">
+          <i data-lucide="terminal"></i><span>Komut</span><kbd>F1</kbd>
+        </button>
+        <div class="vp-group hide-sm" role="group" aria-label="Düzen modu">
+          <button type="button" class="vp-btn is-active" data-layout-btn="horizontal" title="Yan Yana">◫</button>
+          <button type="button" class="vp-btn" data-layout-btn="vertical" title="Alt Alta">⬓</button>
+          <button type="button" class="vp-btn" data-layout-btn="preview" title="Tam Ekran Önizleme">⛶</button>
+        </div>
+        <button type="button" class="tbtn hide-lg" id="live-tab-btn" title="2. Monitörde Canlı Hot-Reload Sekmesi Aç">
+          <i data-lucide="external-link"></i><span>Canlı Sekme</span>
+        </button>
       </div>
 
       <div class="topbar-right">
-          <a class="tbtn hide-sm" href="hakkinda.html" title="HaKING WEB Studio'yu diğer sitelerden ayıran 6 yenilik">
-            <i data-lucide="info"></i><span>Neden Bu Site?</span>
-          </a>
-          <button type="button" class="tbtn" id="share-btn" title="Açık veya AES-GCM Şifreli Özel Paylaşım + QR Kod">
-            <i data-lucide="shield-check"></i><span class="hide-sm">Paylaş &amp; QR</span>
-          </button>
-            <button type="button" class="tbtn tbtn-cyan hide-sm" id="export-zip-btn"
-              title="Çok dosyalı .ZIP proje arşivi indir">
-              <i data-lucide="archive"></i><span>.ZIP</span>
-            </button>
-              <button type="button" class="tbtn tbtn-icon" data-theme-toggle aria-label="Temayı değiştir"
-                aria-pressed="false">
-                <i data-lucide="sun-moon"></i>
-              </button>
+        <a class="tbtn hide-lg" href="sablonlar.html" title="12+ Ücretsiz Hazır Web Sitesi ve Kod Şablonu">
+          <i data-lucide="layout-template"></i><span>Şablonlar</span>
+        </a>
+        <a class="tbtn hide-sm" href="hakkinda.html" title="TUVAL Hakkında & Platform Karşılaştırması">
+          <i data-lucide="info"></i><span>Hakkında</span>
+        </a>
+        <button type="button" class="tbtn" id="share-btn" title="Açık veya AES-GCM Şifreli Özel Paylaşım + QR">
+          <i data-lucide="shield-check"></i><span class="hide-sm">Paylaş &amp; QR</span>
+        </button>
+        <button type="button" class="tbtn tbtn-run" id="publish-open-btn" title="SEO Meta + sitemap.xml + robots.txt ile Yayına Hazır .ZIP İndir">
+          <i data-lucide="rocket"></i><span class="hide-sm">Yayınla</span>
+        </button>
+        <button type="button" class="tbtn tbtn-icon" data-theme-toggle aria-label="Temayı değiştir" aria-pressed="false">
+          <i data-lucide="sun-moon"></i>
+        </button>
       </div>
     </header>
 
-    <!-- Mobile Pane Switcher -->
-    <div class="mobile-mode-bar" role="tablist" aria-label="Mobil görünüm seçici">
+    <!-- MODE 1: KODSUZ GÖRSEL WEB TASARIM TUVALİ -->
+    <section class="visual-shell" id="visual-shell" aria-label="Kodsuz Görsel Web Tasarım Tuvali">
+      <div class="visual-toolbar">
+        <div class="visual-tb-group">
+          <button type="button" class="tbtn tbtn-xs" data-vmob-panel="left" title="Bloklar / Şablonlar">☰ Bloklar</button>
+          <div class="vp-group" role="group" aria-label="Görsel cihaz boyutu">
+            <button type="button" class="vp-btn is-active" data-vdev="desktop">Masaüstü</button>
+            <button type="button" class="vp-btn" data-vdev="tablet">Tablet</button>
+            <button type="button" class="vp-btn" data-vdev="mobile">Mobil</button>
+          </div>
+          <button type="button" class="tbtn tbtn-xs" id="v-undo-btn" title="Geri Al (Ctrl+Z)">↶</button>
+          <button type="button" class="tbtn tbtn-xs" id="v-redo-btn" title="İleri Al (Ctrl+Y)">↷</button>
+          <button type="button" class="tbtn tbtn-xs hide-sm" id="v-outline-btn" title="Bölüm sınır çizgilerini göster/gizle">Izgara</button>
+        </div>
+
+        <div class="visual-tb-group">
+          <label class="tbtn tbtn-xs" style="cursor:pointer;" title="Bilgisayarından görsel yükleyip tuvale ekle">
+            <i data-lucide="image-plus"></i><span>Görsel Ekle</span>
+            <input id="v-upload-img-input" type="file" accept="image/*" hidden>
+          </label>
+          <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="v-to-code-btn" title="Bu görsel tasarımı temiz HTML/CSS olarak Monaco Kod Stüdyosuna aktar">
+            <i data-lucide="code-2"></i><span>Kodda Aç &amp; 3× Test Et →</span>
+          </button>
+          <button type="button" class="tbtn tbtn-run tbtn-xs hide-sm" id="v-publish-btn" title="SEO hazır .ZIP site paketi oluştur">
+            <i data-lucide="download"></i><span>Siteyi İndir (.ZIP)</span>
+          </button>
+          <button type="button" class="tbtn tbtn-xs" data-vmob-panel="right" title="Stil / Katmanlar">⚙ Stil</button>
+        </div>
+      </div>
+
+      <div class="visual-body" id="visual-body">
+        <aside class="visual-left" aria-label="Görsel bloklar ve şablonlar">
+          <div class="visual-pane-tabs" role="tablist">
+            <button type="button" class="vpane-tab is-active" data-vleft-tab="blocks">Bloklar</button>
+            <button type="button" class="vpane-tab" data-vleft-tab="templates">Şablonlar</button>
+            <button type="button" class="vpane-tab" data-vleft-tab="remix">Stil Remix</button>
+          </div>
+          <div class="visual-pane-scroll">
+            <div data-vleft-view="blocks">
+              <div class="sidebar-hint" style="margin-bottom:8px;">
+                Soldaki herhangi bir bölümü <strong>tuvale sürükleyip bırakın</strong>; metinlere <strong>çift tıklayarak</strong> anında yazın.
+              </div>
+              <div id="gjs-blocks"></div>
+            </div>
+            <div data-vleft-view="templates" hidden>
+              <div class="sidebar-hint" style="margin-bottom:8px;">
+                Hiç kod bilmeden 6 hazır tam sayfa şablondan birini tek tıkla açıp özelleştirin:
+              </div>
+              <div id="visual-templates-list" class="vtpl-grid"></div>
+            </div>
+            <div data-vleft-view="remix" hidden>
+              <div class="sidebar-hint" style="margin-bottom:8px;">
+                <strong>Marka Stili Remix:</strong> Tek tıkla tüm sitenin renk, yüzey, köşe ve tipografi kimliğini insan tasarımı sistemlerle yenileyin.
+              </div>
+              <div id="visual-remix-list" class="remix-grid"></div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="visual-canvas-host">
+          <div id="gjs-canvas"></div>
+        </div>
+
+        <aside class="visual-right" aria-label="Görsel stil ve katman özellikleri">
+          <div class="visual-pane-tabs" role="tablist">
+            <button type="button" class="vpane-tab is-active" data-vright-tab="styles">Stil</button>
+            <button type="button" class="vpane-tab" data-vright-tab="layers">Katmanlar</button>
+            <button type="button" class="vpane-tab" data-vright-tab="traits">Özellikler</button>
+          </div>
+          <div class="visual-pane-scroll">
+            <div data-vright-view="styles"><div id="gjs-styles"></div></div>
+            <div data-vright-view="layers" hidden><div id="gjs-layers"></div></div>
+            <div data-vright-view="traits" hidden>
+              <div class="sidebar-hint" style="margin-bottom:8px;">
+                Tuvalden bir link, buton veya görsel seçerek bağlantı URL'sini, hedef sekmesini veya <code>alt</code> metnini düzenleyin.
+              </div>
+              <div id="gjs-traits"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MODE 2: PRO KOD & TEST IDE -->
+    <div class="mobile-mode-bar" id="code-mobile-bar" role="tablist" aria-label="Mobil görünüm seçici" hidden>
       <button type="button" class="mobile-mode-btn is-active" data-mobile-view="editor">Monaco Editör</button>
       <button type="button" class="mobile-mode-btn" data-mobile-view="preview">Canlı Önizleme</button>
     </div>
 
-          <!-- Main 4-Zone IDE Body -->
-          <div class="ide-body">
-            <!-- Zone 1: VS Code Activity Rail -->
-            <nav class="activity-rail" aria-label="Stüdyo araç çubuğu">
-              <div class="rail-group">
-                <button type="button" class="rail-btn is-active" data-rail="explorer" title="Dosya Gezgini (Ctrl+B)"
-                  aria-label="Dosya Gezgini">
-                  <i data-lucide="files"></i>
-                </button>
-                <button type="button" class="rail-btn" data-rail="mockapi"
-                  title="Sanal Mock REST API Sunucusu (Backend Olmadan API Testi)" aria-label="Mock REST API">
-                  <i data-lucide="server"></i>
-                  <span class="rail-badge" id="mock-rail-badge">2</span>
-                </button>
-                <button type="button" class="rail-btn" data-rail="packages" title="Paketler & CDN Yöneticisi"
-                  aria-label="Paketler ve CDN">
-                  <i data-lucide="package"></i>
-                  <span class="rail-badge" id="pkg-rail-badge">2</span>
-                </button>
-                <button type="button" class="rail-btn" data-rail="tokens"
-                  title="Otomatik Tasarım Sistemi & Token Çıkarıcı" aria-label="Tasarım Token Çıkarıcı">
-                  <i data-lucide="palette"></i>
-                </button>
-                <button type="button" class="rail-btn" data-rail="history"
-                  title="Zaman Yolculuğu & Monaco Yan Yana Diff" aria-label="Zaman Çizelgesi ve Diff">
-                  <i data-lucide="history"></i>
-                </button>
-                <button type="button" class="rail-btn" data-rail="library" title="Hazır UI Bileşenleri"
-                  aria-label="UI Bileşenleri">
-                  <i data-lucide="layout-grid"></i>
-                </button>
-                <button type="button" class="rail-btn" data-rail="csslab" title="Görsel CSS Laboratuvarı"
-                  aria-label="CSS Lab">
-                  <i data-lucide="sparkles"></i>
-                </button>
-                <button type="button" class="rail-btn" data-rail="saved" title="Kayıtlar & Dosya/ZIP İçe/Dışa Aktar"
-                  aria-label="Kayıtlar ve İçe Aktar">
-                  <i data-lucide="folder-heart"></i>
-                </button>
-              </div>
-              <div class="rail-group">
-                <a class="rail-btn" href="hakkinda.html" title="Hakkında & Karşılaştırma (Neden HaKING WEB?)"
-                  aria-label="Hakkında">
-                  <i data-lucide="help-circle"></i>
-                </a>
-                <button type="button" class="rail-btn" data-rail="settings" title="IDE Ayarları"
-                  aria-label="IDE Ayarları">
-                  <i data-lucide="settings"></i>
-                </button>
-              </div>
-            </nav>
+    <div class="ide-body" id="code-shell" hidden>
+      <nav class="activity-rail" aria-label="Kod stüdyosu araç çubuğu">
+        <div class="rail-group">
+          <button type="button" class="rail-btn is-active" data-rail="explorer" title="Dosya Gezgini & PC Klasörü (Ctrl+B)" aria-label="Dosya Gezgini"><i data-lucide="files"></i></button>
+          <button type="button" class="rail-btn" data-rail="mockapi" title="Sanal Mock REST API Sunucusu" aria-label="Mock REST API"><i data-lucide="server"></i><span class="rail-badge" id="mock-rail-badge">2</span></button>
+          <button type="button" class="rail-btn" data-rail="packages" title="Paketler & CDN Yöneticisi" aria-label="Paketler ve CDN"><i data-lucide="package"></i><span class="rail-badge" id="pkg-rail-badge">2</span></button>
+          <button type="button" class="rail-btn" data-rail="tokens" title="Otomatik Tasarım Token Çıkarıcı" aria-label="Tasarım Token Çıkarıcı"><i data-lucide="palette"></i></button>
+          <button type="button" class="rail-btn" data-rail="history" title="Zaman Çizelgesi & Monaco Diff" aria-label="Zaman Çizelgesi ve Diff"><i data-lucide="history"></i></button>
+          <button type="button" class="rail-btn" data-rail="library" title="Hazır UI Bileşenleri" aria-label="UI Bileşenleri"><i data-lucide="layout-grid"></i></button>
+          <button type="button" class="rail-btn" data-rail="csslab" title="Görsel CSS Lab" aria-label="CSS Lab"><i data-lucide="sparkles"></i></button>
+          <button type="button" class="rail-btn" data-rail="saved" title="Kayıtlar & İçe/Dışa Aktar" aria-label="Kayıtlar"><i data-lucide="folder-heart"></i></button>
+        </div>
+        <div class="rail-group">
+          <a class="rail-btn" href="hakkinda.html" title="TUVAL Hakkında & Karşılaştırma" aria-label="Hakkında"><i data-lucide="help-circle"></i></a>
+          <button type="button" class="rail-btn" data-rail="settings" title="IDE Ayarları" aria-label="IDE Ayarları"><i data-lucide="settings"></i></button>
+        </div>
+      </nav>
 
-            <!-- Zone 2: Docked Context Sidebar -->
-            <aside class="sidebar-panel" id="sidebar-panel" aria-label="Yan panel">
-              <div class="sidebar-head">
-                <span id="sidebar-title">Dosya Gezgini</span>
-                <button type="button" class="mini-icon-btn" id="sidebar-close-btn" title="Paneli gizle"
-                  aria-label="Paneli gizle">✕</button>
-              </div>
+      <aside class="sidebar-panel" id="sidebar-panel" aria-label="Yan panel">
+        <div class="sidebar-head">
+          <span id="sidebar-title">Dosya Gezgini</span>
+          <button type="button" class="mini-icon-btn" id="sidebar-close-btn" title="Paneli gizle" aria-label="Paneli gizle">✕</button>
+        </div>
 
-              <div class="sidebar-body">
-                <!-- View 1: Multi-File Explorer -->
-                <div data-sidebar-view="explorer" style="display:flex;flex-direction:column;gap:8px;">
-                  <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="new-file-btn"
-                    style="height:28px;width:100%;">+ Yeni Dosya Oluştur</button>
-                  <div class="file-tree" id="file-tree"></div>
-                  <div class="explorer-section-lbl">Aktif CDN Paketleri</div>
-                  <div id="explorer-active-pkgs" style="display:flex;flex-wrap:wrap;gap:5px;padding:2px 4px;"></div>
-                  <div class="explorer-section-lbl">Benzersiz PRO Araçlar</div>
-                  <div style="display:flex;flex-direction:column;gap:5px;">
-                    <button type="button" class="tbtn tbtn-xs" id="quick-matrix-btn"
-                      style="justify-content:flex-start;">📱 3 Cihaz Matrisi (Polypane Modu)</button>
-                    <button type="button" class="tbtn tbtn-xs" id="quick-mock-btn" style="justify-content:flex-start;">⚡
-                      Sanal Mock REST API Sunucusu</button>
-                    <button type="button" class="tbtn tbtn-xs" id="quick-tokens-btn"
-                      style="justify-content:flex-start;">🎨 Tasarım Token'larını Çıkar</button>
-                    <a class="tbtn tbtn-xs" href="hakkinda.html"
-                      style="justify-content:flex-start;color:var(--cyan);">ℹ️ Neden HaKING WEB? (Karşılaştırma)</a>
-                  </div>
-                </div>
+        <div class="sidebar-body">
+          <div data-sidebar-view="explorer" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+              <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="new-file-btn" style="height:28px;">+ Yeni Dosya</button>
+              <button type="button" class="tbtn tbtn-xs" id="open-disk-folder-btn" style="height:28px;" title="Bilgisayarındaki gerçek proje klasörünü aç">📂 PC Klasörü</button>
+            </div>
+            <button type="button" class="tbtn tbtn-run tbtn-xs" id="save-disk-folder-btn" style="height:28px;width:100%;" hidden>💾 Değişiklikleri Diske Kaydet</button>
+            <div class="file-tree" id="file-tree"></div>
+            <div class="explorer-section-lbl">Aktif CDN Paketleri</div>
+            <div id="explorer-active-pkgs" style="display:flex;flex-wrap:wrap;gap:5px;padding:2px 4px;"></div>
+            <div class="explorer-section-lbl">Hızlı Araçlar</div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <button type="button" class="tbtn tbtn-xs" id="code-to-visual-btn" style="justify-content:flex-start;">🎨 Bu Kodu Görsel Tuvalde Düzenle</button>
+              <button type="button" class="tbtn tbtn-xs" id="quick-matrix-btn" style="justify-content:flex-start;">📱 3 Cihaz Matrisi (Polypane Modu)</button>
+              <button type="button" class="tbtn tbtn-xs" id="quick-mock-btn" style="justify-content:flex-start;">⚡ Sanal Mock REST API Sunucusu</button>
+              <button type="button" class="tbtn tbtn-xs" id="quick-tokens-btn" style="justify-content:flex-start;">🧩 Tasarım Token'larını Çıkar</button>
+            </div>
+          </div>
 
-                  <!-- View 2: Virtual Mock REST API Server -->
-                  <div data-sidebar-view="mockapi" hidden style="display:flex;flex-direction:column;gap:10px;">
-                    <div class="sidebar-hint">
-                      Backend kurmadan <code>fetch('/api/...')</code> çağrılarını tarayıcıda simüle edin. Durum kodu
-                      (<code>500</code>/<code>429</code>), gecikme ve <strong>Kaos Modu</strong> ile arayüzünüzü canlı
-                      test edin.
-                    </div>
-                    <button type="button" class="tbtn tbtn-cyan" id="mock-add-btn" style="width:100%;">+ Yeni Mock API
-                      Uç Noktası</button>
-                    <div id="mock-api-list" style="display:flex;flex-direction:column;gap:9px;"></div>
-                  </div>
+          <div data-sidebar-view="mockapi" hidden style="display:flex;flex-direction:column;gap:10px;">
+            <div class="sidebar-hint">Backend kurmadan <code>fetch('/api/...')</code> çağrılarını tarayıcıda simüle edin. Durum kodu (<code>500</code>/<code>429</code>), gecikme ve <strong>Kaos Modu</strong> ile arayüzünüzü canlı test edin.</div>
+            <button type="button" class="tbtn tbtn-cyan" id="mock-add-btn" style="width:100%;">+ Yeni Mock API Uç Noktası</button>
+            <div id="mock-api-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+          </div>
 
-          <!-- View 3: Package & CDN Manager -->
           <div data-sidebar-view="packages" hidden style="display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;gap:6px;">
               <label for="cdnjs-search" class="sr-only">cdnjs paketi ara</label>
-              <input id="cdnjs-search" class="panel-search" type="search"
-                placeholder="cdnjs ara (ör. d3, lodash, marked)...">
+              <input id="cdnjs-search" class="panel-search" type="search" placeholder="cdnjs ara (ör. d3, lodash, marked)...">
               <button type="button" class="tbtn tbtn-cyan" id="cdnjs-search-btn" style="height:34px;">Ara</button>
             </div>
             <div id="cdnjs-results" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -241,128 +282,85 @@
             <div id="pkg-curated-list" style="display:flex;flex-direction:column;gap:7px;"></div>
           </div>
 
-              <!-- View 4: Design Token Extractor -->
-              <div data-sidebar-view="tokens" hidden style="display:flex;flex-direction:column;gap:10px;">
-                <div class="sidebar-hint">
-                  Canlı önizlemedeki tüm renk, yazı tipi, boyut ve yarıçapları otomatik analiz edip <strong>:root
-                    CSS</strong>, <strong>Tailwind</strong> veya <strong>W3C JSON</strong> formatında çıkarır.
-                </div>
-                <button type="button" class="tbtn tbtn-cyan" id="tokens-refresh-btn" style="width:100%;">↻ Canlı DOM'dan
-                  Token'ları Tara</button>
-                <div id="tokens-panel-body" style="display:flex;flex-direction:column;gap:9px;"></div>
-              </div>
-
-                <!-- View 5: Time-Travel Snapshots & Monaco Diff -->
-                <div data-sidebar-view="history" hidden style="display:flex;flex-direction:column;gap:10px;">
-                  <div class="sidebar-hint">
-                    Anlık görüntüler alın; eski sürümleri güncel kodunuzla <strong>gerçek Monaco yan yana Diff</strong>
-                    ekranında satır satır kıyaslayıp tek tıkla geri yükleyin.
-                  </div>
-                  <button type="button" class="tbtn tbtn-cyan" id="snapshot-capture-btn" style="width:100%;">+ Anlık
-                    Görüntü Al (Snapshot)</button>
-                  <div id="snapshots-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-                </div>
-
-                <!-- View 6: UI Component Library -->
-                <div data-sidebar-view="library" hidden style="display:flex;flex-direction:column;gap:10px;">
-                  <label for="lib-search" class="sr-only">UI bileşeni ara</label>
-                  <input id="lib-search" class="panel-search" type="search"
-                    placeholder="Bileşen ara (Navbar, Modal, Toast)...">
-                  <div class="pill-tabs" id="lib-cats"></div>
-                  <div id="lib-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-                </div>
-
-                <!-- View 7: Visual CSS Lab -->
-                <div data-sidebar-view="csslab" hidden style="display:flex;flex-direction:column;gap:10px;">
-                  <div class="pill-tabs" role="tablist">
-                    <button type="button" class="pill-tab is-active" data-lab-tab="glass">Glass</button>
-                    <button type="button" class="pill-tab" data-lab-tab="gradient">Gradient</button>
-                    <button type="button" class="pill-tab" data-lab-tab="grid">Grid</button>
-                    <button type="button" class="pill-tab" data-lab-tab="keyframes">Animasyon</button>
-                  </div>
-                  <div id="css-lab-body" style="display:flex;flex-direction:column;gap:10px;"></div>
-                </div>
-
-                <!-- View 8: Saved Workspaces & Importer/Exporter -->
-                <div data-sidebar-view="saved" hidden style="display:flex;flex-direction:column;gap:10px;">
-                  <button type="button" class="tbtn tbtn-cyan" id="save-slot-btn" style="width:100%;">+ Mevcut Projeyi
-                    Kaydet (Ctrl+S)</button>
-                  <button type="button" class="tbtn" id="export-html-btn" style="width:100%;">
-                    <i data-lucide="file-code"></i><span>Tek Dosya .HTML İndir</span>
-                  </button>
-                  <label class="tbtn" style="width:100%;cursor:pointer;">
-                    <i data-lucide="upload"></i><span>Yerel .HTML / .JS / .ZIP İçe Aktar</span>
-                    <input id="import-file-input" type="file" accept=".html,.css,.js,.jsx,.json,.zip" hidden>
-                  </label>
-                  <div class="explorer-section-lbl">Tarayıcıda Kayıtlı Projeler</div>
-                  <div id="saved-slots-list" style="display:flex;flex-direction:column;gap:7px;"></div>
-                </div>
-
-                <!-- View 9: IDE Settings -->
-                <div data-sidebar-view="settings" hidden style="display:flex;flex-direction:column;gap:8px;">
-                  <div class="setting-row">
-                    <span>Yazı Boyutu</span>
-                    <select id="set-fontsize" class="zoom-select">
-                      <option value="12">12 px</option>
-                      <option value="13" selected>13 px</option>
-                      <option value="14">14 px</option>
-                      <option value="16">16 px</option>
-                      <option value="18">18 px</option>
-                    </select>
-                  </div>
-                  <label class="setting-row"><span>Monaco Minimap</span><input id="set-minimap" type="checkbox"></label>
-                  <label class="setting-row"><span>Satır Kaydırma (Word Wrap)</span><input id="set-wrap"
-                      type="checkbox"></label>
-                  <div class="explorer-section-lbl">Klavye Kısayolları</div>
-                  <div class="setting-row"><span>Komut Paleti</span><span class="kbd">F1</span></div>
-                  <div class="setting-row"><span>Çalıştır</span><span class="kbd">Ctrl+Enter</span></div>
-                  <div class="setting-row"><span>Prettier Biçimlendir</span><span class="kbd">Shift+Alt+F</span></div>
-                  <div class="setting-row"><span>Projeyi Kaydet</span><span class="kbd">Ctrl+S</span></div>
-                  <div class="setting-row"><span>DevTools Aç/Kapat</span><span class="kbd">Ctrl+J</span></div>
-                </div>
-    </div>
-    </aside>
-
-          <!-- Zone 3 & 4: Split Monaco Editor + Live Preview / Multi-Device Matrix / 4-Tab DevTools -->
-          <main class="workspace" id="workspace" data-layout="horizontal" data-mobile-pane="editor">
-            <!-- Monaco Code Editor Pane -->
-            <section class="pane-editor" id="pane-editor" aria-label="Monaco Kod Editörü">
-              <div class="editor-tabs-bar">
-                <div class="open-tabs" id="open-tabs" role="tablist"></div>
-                <div class="editor-actions">
-                  <button type="button" class="tbtn tbtn-xs" id="format-btn"
-                    title="Prettier 3 ile Biçimlendir (Shift+Alt+F)">Prettier</button>
-                  <button type="button" class="tbtn tbtn-xs" id="copy-active-btn"
-                    title="Aktif dosyayı kopyala">Kopyala</button>
-                </div>
-        </div>
-        <div class="monaco-host" id="monaco-host"></div>
-      </section>
-
-      <!-- Resizable Split Bar -->
-      <div class="split-handle" id="split-handle" role="separator" aria-label="Panel boyutunu ayarla"></div>
-
-      <!-- Live Preview + Matrix 3x + 4-Tab DevTools Pane -->
-      <section class="pane-preview" aria-label="Canlı Önizleme ve DevTools">
-        <div class="preview-toolbar">
-          <div class="vp-group" role="group" aria-label="Cihaz kırılım seçimi">
-            <button type="button" class="vp-btn is-active" data-vp="fluid">Esnek</button>
-            <button type="button" class="vp-btn" data-vp="mobile">390</button>
-            <button type="button" class="vp-btn" data-vp="tablet">768</button>
-            <button type="button" class="vp-btn" data-vp="laptop">1280</button>
-            <button type="button" class="vp-btn vp-btn-matrix" id="matrix-mode-btn"
-              title="Polypane Modu: Mobil + Tablet + Masaüstü aynı anda senkron kaydırmayla!">Matris 3×</button>
+          <div data-sidebar-view="tokens" hidden style="display:flex;flex-direction:column;gap:10px;">
+            <div class="sidebar-hint">Canlı önizlemedeki renk, yazı tipi, boyut ve yarıçapları analiz edip <strong>:root CSS</strong>, <strong>Tailwind</strong> veya <strong>W3C JSON</strong> çıkarır.</div>
+            <button type="button" class="tbtn tbtn-cyan" id="tokens-refresh-btn" style="width:100%;">↻ Canlı DOM'dan Token'ları Tara</button>
+            <div id="tokens-panel-body" style="display:flex;flex-direction:column;gap:9px;"></div>
           </div>
-          <div class="vp-meta">
-              <button type="button" class="tbtn tbtn-xs" id="inspect-btn" title="Canlı önizlemede öğe seç ve stil ver">
-                <i data-lucide="crosshair"></i><span>İncele</span>
-              </button>
-              <button type="button" class="tbtn tbtn-xs" id="visual-edit-btn"
-                title="Önizlemedeki metne tıklayıp doğrudan düzenle ve HTML'e işle">
-                <i data-lucide="pen-tool"></i><span class="hide-lg">Görsel</span>
-              </button>
-              <button type="button" class="tbtn tbtn-xs hide-sm" id="xray-btn"
-                title="CSS Izgara & Kutu Röntgeni">Röntgen</button>
+
+          <div data-sidebar-view="history" hidden style="display:flex;flex-direction:column;gap:10px;">
+            <div class="sidebar-hint">Anlık görüntüler alın; eski sürümleri güncel kodunuzla <strong>gerçek Monaco yan yana Diff</strong> ekranında kıyaslayıp geri yükleyin.</div>
+            <button type="button" class="tbtn tbtn-cyan" id="snapshot-capture-btn" style="width:100%;">+ Anlık Görüntü Al (Snapshot)</button>
+            <div id="snapshots-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div data-sidebar-view="library" hidden style="display:flex;flex-direction:column;gap:10px;">
+            <label for="lib-search" class="sr-only">UI bileşeni ara</label>
+            <input id="lib-search" class="panel-search" type="search" placeholder="Bileşen ara (Navbar, Modal, Toast)...">
+            <div class="pill-tabs" id="lib-cats"></div>
+            <div id="lib-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div data-sidebar-view="csslab" hidden style="display:flex;flex-direction:column;gap:10px;">
+            <div class="pill-tabs" role="tablist">
+              <button type="button" class="pill-tab is-active" data-lab-tab="glass">Glass</button>
+              <button type="button" class="pill-tab" data-lab-tab="gradient">Gradient</button>
+              <button type="button" class="pill-tab" data-lab-tab="grid">Grid</button>
+              <button type="button" class="pill-tab" data-lab-tab="keyframes">Animasyon</button>
+            </div>
+            <div id="css-lab-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+
+          <div data-sidebar-view="saved" hidden style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="tbtn tbtn-cyan" id="save-slot-btn" style="width:100%;">+ Mevcut Projeyi Kaydet (Ctrl+S)</button>
+            <button type="button" class="tbtn" id="export-zip-btn" style="width:100%;"><i data-lucide="archive"></i><span>Çok Dosyalı .ZIP İndir</span></button>
+            <button type="button" class="tbtn" id="export-html-btn" style="width:100%;"><i data-lucide="file-code"></i><span>Tek Dosya .HTML İndir</span></button>
+            <label class="tbtn" style="width:100%;cursor:pointer;"><i data-lucide="upload"></i><span>Yerel .HTML / .JS / .ZIP İçe Aktar</span><input id="import-file-input" type="file" accept=".html,.css,.js,.jsx,.json,.zip" hidden></label>
+            <div class="explorer-section-lbl">Tarayıcıda Kayıtlı Projeler</div>
+            <div id="saved-slots-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+          </div>
+
+          <div data-sidebar-view="settings" hidden style="display:flex;flex-direction:column;gap:8px;">
+            <div class="setting-row"><span>Yazı Boyutu</span><select id="set-fontsize" class="zoom-select"><option value="12">12 px</option><option value="13" selected>13 px</option><option value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option></select></div>
+            <label class="setting-row"><span>Monaco Minimap</span><input id="set-minimap" type="checkbox"></label>
+            <label class="setting-row"><span>Satır Kaydırma (Word Wrap)</span><input id="set-wrap" type="checkbox"></label>
+            <div class="explorer-section-lbl">Klavye Kısayolları</div>
+            <div class="setting-row"><span>Komut Paleti</span><span class="kbd">F1</span></div>
+            <div class="setting-row"><span>Çalıştır</span><span class="kbd">Ctrl+Enter</span></div>
+            <div class="setting-row"><span>Prettier Biçimlendir</span><span class="kbd">Shift+Alt+F</span></div>
+            <div class="setting-row"><span>Projeyi Kaydet</span><span class="kbd">Ctrl+S</span></div>
+            <div class="setting-row"><span>DevTools Aç/Kapat</span><span class="kbd">Ctrl+J</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace" id="workspace" data-layout="horizontal" data-mobile-pane="editor">
+        <section class="pane-editor" id="pane-editor" aria-label="Monaco Kod Editörü">
+          <div class="editor-tabs-bar">
+            <div class="open-tabs" id="open-tabs" role="tablist"></div>
+            <div class="editor-actions">
+              <button type="button" class="tbtn tbtn-xs" id="format-btn" title="Prettier 3 ile Biçimlendir (Shift+Alt+F)">Prettier</button>
+              <button type="button" class="tbtn tbtn-xs" id="copy-active-btn" title="Aktif dosyayı kopyala">Kopyala</button>
+            </div>
+          </div>
+          <div class="monaco-host" id="monaco-host"></div>
+        </section>
+
+        <div class="split-handle" id="split-handle" role="separator" aria-label="Panel boyutunu ayarla"></div>
+
+        <section class="pane-preview" aria-label="Canlı Önizleme ve DevTools">
+          <div class="preview-toolbar">
+            <div class="vp-group" role="group" aria-label="Cihaz kırılım seçimi">
+              <button type="button" class="vp-btn is-active" data-vp="fluid">Esnek</button>
+              <button type="button" class="vp-btn" data-vp="mobile">390</button>
+              <button type="button" class="vp-btn" data-vp="tablet">768</button>
+              <button type="button" class="vp-btn" data-vp="laptop">1280</button>
+              <button type="button" class="vp-btn vp-btn-matrix" id="matrix-mode-btn" title="Polypane Modu: Mobil + Tablet + Masaüstü aynı anda senkron kaydırmayla!">Matris 3×</button>
+            </div>
+            <div class="vp-meta">
+              <button type="button" class="tbtn tbtn-xs" id="inspect-btn" title="Canlı önizlemede öğe seç ve stil ver"><i data-lucide="crosshair"></i><span>İncele</span></button>
+              <button type="button" class="tbtn tbtn-xs" id="visual-edit-btn" title="Önizlemedeki metne tıklayıp doğrudan düzenle"><i data-lucide="pen-tool"></i><span class="hide-lg">Düzenle</span></button>
+              <button type="button" class="tbtn tbtn-xs hide-sm" id="xray-btn" title="CSS Izgara & Kutu Röntgeni">Röntgen</button>
               <label for="vision-select" class="sr-only">Görme ve renk körlüğü simülatörü</label>
               <select id="vision-select" class="zoom-select hide-lg" title="Renk Körlüğü & Erişilebilirlik Simülatörü">
                 <option value="normal" selected>Görüş: Normal</option>
@@ -372,206 +370,189 @@
                 <option value="achromatopsia">Gri Ton</option>
                 <option value="blur">Düşük Görme</option>
               </select>
-              <button type="button" class="tbtn tbtn-xs" id="vp-rotate-btn" title="Yatay/Dikey döndür"
-                disabled>↻</button>
+              <button type="button" class="tbtn tbtn-xs" id="vp-rotate-btn" title="Yatay/Dikey döndür" disabled>↻</button>
               <label for="zoom-select" class="sr-only">Önizleme ölçeği</label>
-                <select id="zoom-select" class="zoom-select hide-lg" title="Önizleme ölçeği">
-                  <option value="auto" selected>Sığdır</option>
-                  <option value="1">%100</option>
-                  <option value="0.75">%75</option>
-                  <option value="0.5">%50</option>
-                </select>
-                <span class="vp-dim" id="vp-dimensions">-- × --</span>
-                <span class="run-time" id="run-time">⚡ -- ms</span>
-          </div>
-        </div>
-
-        <!-- Single Preview Canvas -->
-        <div class="preview-canvas" id="preview-canvas">
-          <div class="device-frame" id="device-frame">
-            <iframe id="preview-iframe" title="Canlı Sandbox Önizleme"
-              sandbox="allow-scripts allow-modals allow-forms"></iframe>
-          </div>
-        </div>
-
-        <!-- Polypane-Style 3-Device Synchronized Matrix Stage -->
-        <div class="matrix-stage" id="matrix-stage" hidden>
-          <div class="matrix-banner">
-            <span><strong>⚡ 3 Cihaz Senkron Matrisi</strong> — Bir ekranı kaydırdığınızda Mobil, Tablet ve Masaüstü aynı
-              anda senkron hareket eder.</span>
-            <button type="button" class="tbtn tbtn-xs" id="matrix-exit-btn">Tek Ekrana Dön</button>
-          </div>
-          <div class="matrix-grid">
-            <div class="matrix-device">
-              <div class="matrix-device-head"><span>📱 Mobil</span><code>390 × 680</code></div>
-              <div class="matrix-frame-wrap" style="width:222px;height:388px;">
-                <iframe id="matrix-mobile" title="Mobil 390 Önizleme" sandbox="allow-scripts allow-modals allow-forms"
-                  style="width:390px;height:680px;transform:scale(0.57);"></iframe>
-              </div>
-            </div>
-            <div class="matrix-device">
-              <div class="matrix-device-head"><span>📲 Tablet</span><code>768 × 840</code></div>
-              <div class="matrix-frame-wrap" style="width:354px;height:388px;">
-                <iframe id="matrix-tablet" title="Tablet 768 Önizleme" sandbox="allow-scripts allow-modals allow-forms"
-                  style="width:768px;height:840px;transform:scale(0.46);"></iframe>
-              </div>
-            </div>
-            <div class="matrix-device">
-              <div class="matrix-device-head"><span>🖥️ Masaüstü</span><code>1280 × 940</code></div>
-              <div class="matrix-frame-wrap" style="width:525px;height:388px;">
-                <iframe id="matrix-desktop" title="Masaüstü 1280 Önizleme"
-                  sandbox="allow-scripts allow-modals allow-forms"
-                  style="width:1280px;height:940px;transform:scale(0.41);"></iframe>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4-Tab Interactive DevTools -->
-        <div class="devtools-panel" id="devtools-panel">
-          <div class="devtools-head">
-            <div class="dt-tabs" role="tablist">
-              <button type="button" class="dt-tab is-active" data-dt-tab="console">
-                Konsol &amp; REPL <span class="console-badge" id="console-badge">0</span>
-              </button>
-              <button type="button" class="dt-tab" data-dt-tab="network">
-                Ağ <span class="console-badge" id="network-badge">0</span>
-              </button>
-              <button type="button" class="dt-tab" data-dt-tab="inspector">DOM İnceleyici</button>
-              <button type="button" class="dt-tab" data-dt-tab="audit">WCAG &amp; Metrik</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:4px;">
-              <button type="button" class="tbtn tbtn-xs is-active" data-log-filter="all">Tümü</button>
-              <button type="button" class="tbtn tbtn-xs hide-sm" data-log-filter="error">Hata</button>
-              <button type="button" class="tbtn tbtn-xs" id="dt-clear-btn">Temizle</button>
-              <button type="button" class="tbtn tbtn-xs" id="dt-toggle-btn">▾</button>
+              <select id="zoom-select" class="zoom-select hide-lg" title="Önizleme ölçeği">
+                <option value="auto" selected>Sığdır</option>
+                <option value="1">%100</option>
+                <option value="0.75">%75</option>
+                <option value="0.5">%50</option>
+              </select>
+              <span class="vp-dim" id="vp-dimensions">-- × --</span>
+              <span class="run-time" id="run-time">⚡ -- ms</span>
             </div>
           </div>
 
-          <div class="devtools-body">
-            <!-- Tab 1: Console + Live REPL -->
-            <div class="dt-pane" data-dt-pane="console">
-              <div class="console-logs" id="console-logs" aria-live="polite"></div>
-              <div class="repl-bar">
-                <span class="repl-prompt">&gt;</span>
-                <label for="repl-input" class="sr-only">Canlı JavaScript REPL komutu</label>
-                <input id="repl-input" class="repl-input" type="text"
-                  placeholder="Canlı JS çalıştır (ör. await (await fetch('/api/telemetry')).json()) ve Enter'a bas...">
+          <div class="preview-canvas" id="preview-canvas">
+            <div class="device-frame" id="device-frame">
+              <iframe id="preview-iframe" title="Canlı Sandbox Önizleme" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+            </div>
+          </div>
+
+          <div class="matrix-stage" id="matrix-stage" hidden>
+            <div class="matrix-banner">
+              <span><strong>⚡ 3 Cihaz Senkron Matrisi</strong> — Bir ekranı kaydırdığınızda Mobil, Tablet ve Masaüstü aynı anda senkron hareket eder.</span>
+              <button type="button" class="tbtn tbtn-xs" id="matrix-exit-btn">Tek Ekrana Dön</button>
+            </div>
+            <div class="matrix-grid">
+              <div class="matrix-device">
+                <div class="matrix-device-head"><span>📱 Mobil</span><code>390 × 680</code></div>
+                <div class="matrix-frame-wrap" style="width:222px;height:388px;">
+                  <iframe id="matrix-mobile" title="Mobil 390 Önizleme" sandbox="allow-scripts allow-modals allow-forms" style="width:390px;height:680px;transform:scale(0.57);"></iframe>
+                </div>
               </div>
-            </div>
-
-            <!-- Tab 2: Live Network & Mock API Inspector -->
-            <div class="dt-pane" data-dt-pane="network" hidden>
-              <div class="console-logs" id="network-logs"></div>
-            </div>
-
-            <!-- Tab 3: Live DOM Inspector + Visual Style Editor -->
-            <div class="dt-pane" data-dt-pane="inspector" hidden>
-              <div class="inspector-scroll" id="inspector-body">
-                <p style="margin:0;color:var(--ink-muted);">Üstteki <strong>İncele</strong> düğmesine tıklayıp
-                  önizlemeden herhangi bir öğeyi seçin; kutu modelini inceleyin, canlı kaydırıcılarla stil verin ve tek
-                  tıkla <code>styles.css</code>'e yazın.</p>
+              <div class="matrix-device">
+                <div class="matrix-device-head"><span>📲 Tablet</span><code>768 × 840</code></div>
+                <div class="matrix-frame-wrap" style="width:354px;height:388px;">
+                  <iframe id="matrix-tablet" title="Tablet 768 Önizleme" sandbox="allow-scripts allow-modals allow-forms" style="width:768px;height:840px;transform:scale(0.46);"></iframe>
+                </div>
               </div>
-            </div>
-
-            <!-- Tab 4: Real WCAG 2.1 Contrast & Performance Audit -->
-            <div class="dt-pane" data-dt-pane="audit" hidden>
-              <div class="inspector-scroll" id="audit-body">
-                <p style="margin:0;color:var(--ink-muted);">WCAG 2.1 kontrast oranları, DOM metrikleri ve
-                  erişilebilirlik denetimi ilk derlemeden sonra burada görünür.</p>
+              <div class="matrix-device">
+                <div class="matrix-device-head"><span>🖥️ Masaüstü</span><code>1280 × 940</code></div>
+                <div class="matrix-frame-wrap" style="width:525px;height:388px;">
+                  <iframe id="matrix-desktop" title="Masaüstü 1280 Önizleme" sandbox="allow-scripts allow-modals allow-forms" style="width:1280px;height:940px;transform:scale(0.41);"></iframe>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
-    </main>
-  </div>
 
-  <!-- Bottom IDE Status Bar -->
-  <footer class="statusbar">
-    <div class="status-group">
-      <span id="file-lang-status">index.html (HTML)</span>
-      <span id="cursor-pos">Satır 1, Sütun 1</span>
-      <span id="diag-status" style="color:var(--run);font-weight:700;">0 Hata</span>
-      <label class="auto-toggle"><input id="auto-run-chk" type="checkbox" checked> Otomatik Çalıştır</label>
+          <div class="devtools-panel" id="devtools-panel">
+            <div class="devtools-head">
+              <div class="dt-tabs" role="tablist">
+                <button type="button" class="dt-tab is-active" data-dt-tab="console">Konsol &amp; REPL <span class="console-badge" id="console-badge">0</span></button>
+                <button type="button" class="dt-tab" data-dt-tab="network">Ağ <span class="console-badge" id="network-badge">0</span></button>
+                <button type="button" class="dt-tab" data-dt-tab="inspector">DOM İnceleyici</button>
+                <button type="button" class="dt-tab" data-dt-tab="audit">WCAG &amp; Metrik</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button type="button" class="tbtn tbtn-xs is-active" data-log-filter="all">Tümü</button>
+                <button type="button" class="tbtn tbtn-xs hide-sm" data-log-filter="error">Hata</button>
+                <button type="button" class="tbtn tbtn-xs" id="dt-clear-btn">Temizle</button>
+                <button type="button" class="tbtn tbtn-xs" id="dt-toggle-btn">▾</button>
+              </div>
+            </div>
+
+            <div class="devtools-body">
+              <div class="dt-pane" data-dt-pane="console">
+                <div class="console-logs" id="console-logs" aria-live="polite"></div>
+                <div class="repl-bar">
+                  <span class="repl-prompt">&gt;</span>
+                  <label for="repl-input" class="sr-only">Canlı JavaScript REPL komutu</label>
+                  <input id="repl-input" class="repl-input" type="text" placeholder="Canlı JS çalıştır (ör. document.querySelectorAll('section').length) ve Enter'a bas...">
+                </div>
+              </div>
+              <div class="dt-pane" data-dt-pane="network" hidden><div class="console-logs" id="network-logs"></div></div>
+              <div class="dt-pane" data-dt-pane="inspector" hidden>
+                <div class="inspector-scroll" id="inspector-body">
+                  <p style="margin:0;color:var(--ink-muted);">Üstteki <strong>İncele</strong> düğmesine tıklayıp önizlemeden herhangi bir öğeyi seçin; kutu modelini inceleyin, canlı kaydırıcılarla stil verin ve tek tıkla <code>styles.css</code>'e yazın.</p>
+                </div>
+              </div>
+              <div class="dt-pane" data-dt-pane="audit" hidden>
+                <div class="inspector-scroll" id="audit-body">
+                  <p style="margin:0;color:var(--ink-muted);">WCAG 2.1 kontrast oranları, DOM metrikleri ve erişilebilirlik denetimi ilk derlemeden sonra burada görünür.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-    <div class="status-group">
-      <span class="hide-lg">Monaco · Mock API · Matrix 3× · AES-GCM</span>
-      <a class="status-link" href="hakkinda.html">Hakkında &amp; Farkımız</a>
-      <a class="status-link" href="https://haking.tr/" target="_blank" rel="noopener noreferrer">haking.tr ↗</a>
-      <a class="status-link hide-sm" href="https://ai.haking.tr/" target="_blank" rel="noopener noreferrer">ai.haking.tr
-        ↗</a>
-      <a class="status-link hide-sm" href="https://github.com/HaKING06/WEB" target="_blank"
-        rel="noopener noreferrer">GitHub ↗</a>
-    </div>
-  </footer>
-  </div>
 
-      <!-- Modal 1: VS Code Command Palette (F1 / Ctrl+Shift+P) -->
-      <div class="modal-center" id="cmd-modal" hidden>
-        <div class="cmd-modal-card" role="dialog" aria-modal="true" aria-label="Komut Paleti">
-          <div class="cmd-input-wrap">
-            <i data-lucide="terminal" style="width:16px;height:16px;color:var(--cyan);"></i>
-            <label for="cmd-input" class="sr-only">Komut ara</label>
-            <input id="cmd-input" type="search"
-              placeholder="Komut veya özellik ara (ör. Matris, Mock API, Diff, Şifreli, React)..." autocomplete="off">
-            <span class="kbd">Esc</span>
-          </div>
-          <div class="cmd-list" id="cmd-list"></div>
-        </div>
+    <footer class="statusbar">
+      <div class="status-group">
+        <span id="file-lang-status">TUVAL · Kodsuz Tasarım Tuvali</span>
+        <span id="cursor-pos" class="hide-sm">Sürükle-Bırak · 10 Marka Remix</span>
+        <span id="diag-status" style="color:var(--run);font-weight:700;">0 Hata</span>
+        <label class="auto-toggle" id="auto-run-wrap" hidden><input id="auto-run-chk" type="checkbox" checked> Otomatik Çalıştır</label>
       </div>
+      <div class="status-group">
+        <a class="status-link" href="kodsuz-site-yap.html">Kodsuz Site Yap</a>
+        <a class="status-link hide-sm" href="ucretsiz-kod-editoru.html">Online Kod Editörü</a>
+        <a class="status-link hide-lg" href="rehber.html">Yayın Rehberi</a>
+        <a class="status-link" href="hakkinda.html">Hakkında</a>
+        <a class="status-link hide-sm" href="https://haking.tr/" target="_blank" rel="noopener noreferrer">haking.tr ↗</a>
+        <a class="status-link hide-lg" href="https://github.com/HaKING06/WEB" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </footer>
+  </div>
 
-      <!-- Modal 2: Share + AES-GCM 256-Bit Encrypted Private Link + Scannable QR Code -->
-      <div class="modal-center" id="share-modal" hidden>
-        <div class="cmd-modal-card share-modal-card" role="dialog" aria-modal="true"
-          aria-label="Paylaşım ve Şifreli Özel Bağlantı">
-          <div class="sidebar-head" style="height:44px;">
-            <span>Paylaşım · AES-GCM Şifreleme &amp; Mobil QR</span>
-            <button type="button" class="mini-icon-btn" id="share-close-btn" aria-label="Kapat">✕</button>
-          </div>
-          <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;">
-            <div class="pill-tabs">
-              <button type="button" class="pill-tab is-active" data-share-mode="public">Açık Canlı Link (#lz)</button>
-              <button type="button" class="pill-tab" data-share-mode="private">🔒 AES-GCM 256 Şifreli Özel Link
-                (#enc)</button>
-            </div>
+  <!-- Modal 1: Command Palette (F1) -->
+  <div class="modal-center" id="cmd-modal" hidden>
+    <div class="cmd-modal-card" role="dialog" aria-modal="true" aria-label="Komut Paleti">
+      <div class="cmd-input-wrap">
+        <i data-lucide="terminal" style="width:16px;height:16px;color:var(--accent);"></i>
+        <label for="cmd-input" class="sr-only">Komut ara</label>
+        <input id="cmd-input" type="search" placeholder="Komut veya mod ara (ör. Kodsuz, Matris, Mock API, Yayınla, React)..." autocomplete="off">
+        <span class="kbd">Esc</span>
+      </div>
+      <div class="cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
 
-              <div id="share-pw-wrap" hidden style="display:flex;gap:8px;align-items:center;">
-                <label for="share-pw-input" class="sr-only">Şifreleme parolası</label>
-                <input id="share-pw-input" class="panel-search" type="password"
-                  placeholder="Özel link parolası belirleyin (en az 4 karakter)...">
-                <button type="button" class="tbtn tbtn-run" id="share-encrypt-btn">Şifrele</button>
-              </div>
-
+  <!-- Modal 2: Share + AES-GCM 256 Encrypted Link + QR -->
+  <div class="modal-center" id="share-modal" hidden>
+    <div class="cmd-modal-card share-modal-card" role="dialog" aria-modal="true" aria-label="Paylaşım ve Şifreli Bağlantı">
+      <div class="sidebar-head" style="height:44px;">
+        <span>Paylaşım · AES-GCM Şifreleme &amp; Mobil QR</span>
+        <button type="button" class="mini-icon-btn" id="share-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;">
+        <div class="pill-tabs">
+          <button type="button" class="pill-tab is-active" data-share-mode="public">Açık Canlı Link (#lz)</button>
+          <button type="button" class="pill-tab" data-share-mode="private">🔒 AES-GCM 256 Şifreli Özel Link (#enc)</button>
+        </div>
+        <div id="share-pw-wrap" hidden style="display:flex;gap:8px;align-items:center;">
+          <label for="share-pw-input" class="sr-only">Şifreleme parolası</label>
+          <input id="share-pw-input" class="panel-search" type="password" autocomplete="new-password" placeholder="Özel link parolası belirleyin (en az 4 karakter)...">
+          <button type="button" class="tbtn tbtn-run" id="share-encrypt-btn">Şifrele</button>
+        </div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <label for="share-url-output" class="sr-only">Oluşturulan paylaşım linki</label>
-          <input id="share-url-output" class="panel-search" type="text" readonly
-            style="font-family:var(--font-mono);font-size:0.74rem;">
+          <label for="share-url-output" class="sr-only">Oluşturulan link</label>
+          <input id="share-url-output" class="panel-search" type="text" readonly style="font-family:var(--font-mono);font-size:0.74rem;">
           <button type="button" class="tbtn tbtn-cyan" id="share-copy-btn">Kopyala</button>
         </div>
-
         <div class="share-qr-row">
           <div id="share-qr-box" class="share-qr-box"></div>
           <div style="display:flex;flex-direction:column;gap:6px;font-size:0.78rem;color:var(--ink-2);">
             <strong style="color:var(--ink);">Telefondan Anında Test Et (QR)</strong>
-            <p style="margin:0;color:var(--ink-muted);line-height:1.5;">
-              Kodunuz hiçbir sunucuya yüklenmez. Bağlantı doğrudan tarayıcınızda <code>LZ-String</code> ile
-              sıkıştırılır; özel modda ise <strong>Web Crypto AES-GCM 256-bit</strong> ile parolanızla şifrelenir.
-            </p>
-            <span id="share-meta-info" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--cyan);"></span>
+            <p style="margin:0;color:var(--ink-muted);line-height:1.5;">Kodunuz hiçbir sunucuya yüklenmez. Bağlantı tarayıcınızda sıkıştırılır; özel modda <strong>AES-GCM 256-bit</strong> ile yerelde şifrelenir.</p>
+            <span id="share-meta-info" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--accent);"></span>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal 3: Time-Travel Monaco Side-by-Side Diff Viewer -->
+  <!-- Modal 3: Production SEO .ZIP Site Publisher -->
+  <div class="modal-center" id="publish-modal" hidden>
+    <div class="cmd-modal-card share-modal-card" role="dialog" aria-modal="true" aria-label="Yayına Hazır SEO Site Paketi">
+      <div class="sidebar-head" style="height:44px;">
+        <span>🚀 Yayına Hazır SEO Site Paketi (.ZIP)</span>
+        <button type="button" class="mini-icon-btn" id="publish-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <form class="publish-form" id="publish-form">
+        <div class="sidebar-hint">Projeniz Google SEO meta etiketleri, OpenGraph, JSON-LD, <code>robots.txt</code>, <code>sitemap.xml</code>, <code>manifest.webmanifest</code> ve ücretsiz yayın rehberiyle tek <code>.ZIP</code> olarak paketlenir.</div>
+        <label class="publish-field"><span>Site Başlığı (&lt;title&gt;)</span><input id="pub-title" class="panel-search" type="text" value="Atölye Nord — Web Sitesi" required></label>
+        <label class="publish-field"><span>Google SEO Açıklaması (Meta Description)</span><textarea id="pub-desc" rows="2">TUVAL ile hazırlanmış hızlı, mobil uyumlu ve modern web sitesi.</textarea></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label class="publish-field"><span>Alan Adı (Opsiyonel)</span><input id="pub-domain" class="panel-search" type="text" placeholder="https://sitem.com"></label>
+          <label class="publish-field"><span>Yazar / Marka</span><input id="pub-author" class="panel-search" type="text" placeholder="Adınız veya Markanız"></label>
+        </div>
+        <div class="publish-targets">
+          <div class="publish-target-card"><strong>Cloudflare Pages</strong>Ücretsiz · Sürükle-bırak ZIP</div>
+          <div class="publish-target-card"><strong>Netlify Drop</strong>Ücretsiz · 10 saniyede HTTPS</div>
+          <div class="publish-target-card"><strong>GitHub Pages</strong>Ücretsiz · Açık kaynak depo</div>
+        </div>
+        <button type="submit" class="tbtn tbtn-run" style="height:36px;width:100%;">⬇ Yayına Hazır SEO .ZIP İndir</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Monaco Side-by-Side Diff Viewer -->
   <div class="modal-center" id="diff-modal" hidden>
-    <div class="cmd-modal-card diff-modal-card" role="dialog" aria-modal="true"
-      aria-label="Monaco Yan Yana Sürüm Farkı">
+    <div class="cmd-modal-card diff-modal-card" role="dialog" aria-modal="true" aria-label="Monaco Yan Yana Sürüm Farkı">
       <div class="sidebar-head" style="height:44px;gap:10px;">
-        <span id="diff-modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Zaman Çizelgesi
-          Diff</span>
+        <span id="diff-modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Zaman Çizelgesi Diff</span>
         <div style="display:flex;align-items:center;gap:8px;">
           <label for="diff-file-select" class="sr-only">Karşılaştırılacak dosya</label>
           <select id="diff-file-select" class="zoom-select"></select>
@@ -583,19 +564,17 @@
     </div>
   </div>
 
-  <!-- Modal 4: AES-GCM Decrypt Prompt when opening #enc=... URL -->
+  <!-- Modal 5: AES-GCM Decrypt Prompt -->
   <div class="modal-center" id="decrypt-modal" hidden>
-    <div class="cmd-modal-card" style="width:min(420px,100%);" role="dialog" aria-modal="true"
-      aria-label="Şifreli Proje Kilidini Aç">
+    <div class="cmd-modal-card" style="width:min(420px,100%);" role="dialog" aria-modal="true" aria-label="Şifreli Proje Kilidini Aç">
       <div class="sidebar-head" style="height:44px;">
         <span>🔒 Şifreli Özel Proje (#enc)</span>
         <button type="button" class="mini-icon-btn" id="decrypt-close-btn" aria-label="Kapat">✕</button>
       </div>
       <form id="decrypt-form" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-        <p style="margin:0;font-size:0.82rem;color:var(--ink-2);">Bu proje <strong>AES-GCM 256-bit</strong> ile
-          şifrelenmiştir. Açmak için paylaşanın belirlediği parolayı girin:</p>
+        <p style="margin:0;font-size:0.82rem;color:var(--ink-2);">Bu proje <strong>AES-GCM 256-bit</strong> ile şifrelenmiştir. Açmak için parolayı girin:</p>
         <label for="decrypt-pw-input" class="sr-only">Proje parolası</label>
-        <input id="decrypt-pw-input" class="panel-search" type="password" placeholder="Parola..." required>
+        <input id="decrypt-pw-input" class="panel-search" type="password" autocomplete="current-password" placeholder="Parola..." required>
         <div id="decrypt-error" style="font-size:0.75rem;color:var(--danger);" hidden></div>
         <button type="submit" class="tbtn tbtn-run" style="width:100%;">Kilidi Aç ve Yükle</button>
       </form>
@@ -604,5 +583,4 @@
 
   <div class="studio-toast" id="studio-toast" role="status" aria-live="polite"></div>
 </body>
-
 </html>

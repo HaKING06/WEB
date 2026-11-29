@@ -1,98 +1,94 @@
 /* ==========================================================================
-   HaKING WEB Studio (web.haking.tr) — Precision Blueprint IDE Design Tokens
-   Completely distinct from haking.tr: Steel-Carbon Slate · Blueprint Cyan · Emerald Run
+   TUVAL (web.haking.tr) — Non-AI Swiss Industrial Design Tokens
+   Matte Graphite + Archival Drafting Paper + Swiss Cobalt + Signal Vermilion
+   Zero purple, zero cyber-slate, zero neon cyan glow.
    ========================================================================== */
 
 :root {
-  color-scheme: dark;
+  --bg: #141413;
+  --bg-panel: #1b1b19;
+  --bg-editor: #121211;
+  --bg-surface: #242421;
+  --bg-elevated: #2e2e2a;
 
-  --bg: #0a0f14;
-  --bg-panel: #101720;
-  --bg-surface: #151f2b;
-  --bg-elevated: #1c2837;
-  --bg-editor: #0c1219;
+  --ink: #f5f3ec;
+  --ink-2: #d6d3c9;
+  --ink-muted: #928f85;
 
-  --ink: #f1f5f9;
-  --ink-2: #cbd5e1;
-  --ink-muted: #7e92a8;
+  --border: rgba(245, 243, 236, 0.11);
+  --border-strong: rgba(245, 243, 236, 0.22);
 
-  --border: rgba(148, 184, 218, 0.14);
-  --border-strong: rgba(148, 184, 218, 0.26);
+  /* Primary Architectural Accent: Swiss Cobalt Ultramarine */
+  --accent: #3b63ff;
+  --accent-hover: #5376ff;
+  --accent-soft: rgba(59, 99, 255, 0.16);
+  --accent-ink: #ffffff;
 
-  --cyan: #22d3ee;
-  --cyan-hover: #38bdf8;
-  --cyan-soft: rgba(34, 211, 238, 0.14);
-  --cyan-ink: #04131c;
+  /* Compatibility aliases so every IDE component shares Swiss Cobalt */
+  --cyan: var(--accent);
+  --cyan-hover: var(--accent-hover);
+  --cyan-soft: var(--accent-soft);
+  --cyan-ink: var(--accent-ink);
 
-  --run: #10b981;
-  --run-hover: #34d399;
-  --run-soft: rgba(16, 185, 129, 0.15);
+  /* Tactile Hardware Accents */
+  --signal: #e85d2a;
+  --signal-soft: rgba(232, 93, 42, 0.15);
 
-  --warn: #f59e0b;
-  --warn-soft: rgba(245, 158, 11, 0.15);
+  --run: #1f925c;
+  --run-hover: #25a86b;
+  --run-soft: rgba(31, 146, 92, 0.16);
 
-  --danger: #f43f5e;
-  --danger-soft: rgba(244, 63, 94, 0.15);
+  --warn: #d98218;
+  --warn-soft: rgba(217, 130, 24, 0.15);
 
-  /* Syntax highlighting palette (zero purple!) */
-  --syn-tag: #38bdf8;
-  --syn-attr: #f59e0b;
-  --syn-str: #34d399;
-  --syn-kw: #fb7185;
-  --syn-num: #fbbf24;
-  --syn-comm: #64748b;
-  --syn-prop: #22d3ee;
+  --danger: #dc4a3d;
+  --danger-soft: rgba(220, 74, 61, 0.16);
 
-  --font-ui: 'Space Grotesk', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --topbar-h: 54px;
-  --statusbar-h: 30px;
   --radius-xs: 6px;
-  --radius-sm: 9px;
-  --radius-md: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+
+  --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.56);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.58);
+
+  --topbar-h: 52px;
+  --statusbar-h: 28px;
 }
 
 [data-theme='light'] {
-  color-scheme: light;
-
-  --bg: #eef3f8;
-  --bg-panel: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-elevated: #e2eaf2;
+  --bg: #efede6;
+  --bg-panel: #f9f8f4;
   --bg-editor: #ffffff;
+  --bg-surface: #e8e5dc;
+  --bg-elevated: #dcd8cc;
 
-  --ink: #0f172a;
-  --ink-2: #334155;
-  --ink-muted: #64748b;
+  --ink: #171715;
+  --ink-2: #3b3a35;
+  --ink-muted: #6c6960;
 
-  --border: rgba(15, 23, 42, 0.11);
-  --border-strong: rgba(15, 23, 42, 0.22);
+  --border: rgba(23, 23, 21, 0.12);
+  --border-strong: rgba(23, 23, 21, 0.24);
 
-  --cyan: #0284c7;
-  --cyan-hover: #0369a1;
-  --cyan-soft: rgba(2, 132, 199, 0.12);
-  --cyan-ink: #ffffff;
+  --accent: #244fe6;
+  --accent-hover: #1b41c7;
+  --accent-soft: rgba(36, 79, 230, 0.11);
+  --accent-ink: #ffffff;
 
-  --run: #059669;
-  --run-hover: #047857;
-  --run-soft: rgba(5, 150, 105, 0.12);
+  --signal: #d6491a;
+  --signal-soft: rgba(214, 73, 26, 0.12);
 
-  --warn: #d97706;
-  --warn-soft: rgba(217, 119, 6, 0.12);
+  --run: #17784b;
+  --run-hover: #13633e;
+  --run-soft: rgba(23, 120, 75, 0.12);
 
-  --danger: #e11d48;
-  --danger-soft: rgba(225, 29, 72, 0.12);
+  --warn: #b46209;
+  --warn-soft: rgba(180, 98, 9, 0.12);
 
-  --syn-tag: #0369a1;
-  --syn-attr: #b45309;
-  --syn-str: #047857;
-  --syn-kw: #be123c;
-  --syn-num: #c2410c;
-  --syn-comm: #94a3b8;
-  --syn-prop: #0284c7;
+  --danger: #c6362b;
+  --danger-soft: rgba(198, 54, 43, 0.12);
 
-  --shadow-lg: 0 20px 54px rgba(15, 23, 42, 0.18);
+  --shadow-lg: 0 18px 42px rgba(23, 23, 21, 0.14);
 }

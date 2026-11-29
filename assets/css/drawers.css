@@ -50,7 +50,7 @@
   transition: border-color 130ms var(--ease);
 }
 .pkg-card.is-enabled {
-  border-color: rgba(16, 185, 129, 0.5);
+  border-color: rgba(31, 146, 92, 0.5);
   background: var(--run-soft);
 }
 .pkg-card strong {
@@ -81,7 +81,7 @@
   gap: 7px;
 }
 .comp-card:hover {
-  border-color: rgba(34, 211, 238, 0.45);
+  border-color: rgba(59, 99, 255, 0.45);
 }
 .comp-card-top {
   display: flex;
@@ -123,10 +123,10 @@
   justify-content: center;
   padding: 16px;
   background-image:
-    linear-gradient(45deg, rgba(148, 184, 218, 0.08) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(148, 184, 218, 0.08) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(148, 184, 218, 0.08) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(148, 184, 218, 0.08) 75%);
+    linear-gradient(45deg, rgba(245, 243, 236, 0.06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(245, 243, 236, 0.06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(245, 243, 236, 0.06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(245, 243, 236, 0.06) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
@@ -146,7 +146,7 @@
   min-height: 36px;
   border-radius: 6px;
   background: var(--cyan-soft);
-  border: 1px solid rgba(34, 211, 238, 0.4);
+  border: 1px solid rgba(59, 99, 255, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -302,7 +302,7 @@
   padding: 9px 10px;
   border-radius: 8px;
   background: var(--cyan-soft);
-  border: 1px solid rgba(34, 211, 238, 0.28);
+  border: 1px solid rgba(59, 99, 255, 0.28);
   font-size: 0.74rem;
   line-height: 1.48;
   color: var(--ink-2);
@@ -320,7 +320,7 @@
 }
 .vp-btn-matrix.is-active {
   background: var(--run) !important;
-  color: #04131c !important;
+  color: #ffffff !important;
 }
 
 /* Polypane-Style 3-Device Synchronized Matrix */
@@ -331,7 +331,7 @@
   flex-direction: column;
   overflow: auto;
   background: var(--bg);
-  background-image: radial-gradient(rgba(148, 184, 218, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(245, 243, 236, 0.09) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 .matrix-banner {
@@ -342,7 +342,7 @@
   gap: 10px;
   padding: 7px 12px;
   background: var(--run-soft);
-  border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+  border-bottom: 1px solid rgba(31, 146, 92, 0.35);
   font-size: 0.74rem;
   color: var(--ink);
 }
@@ -526,7 +526,7 @@
   padding: 8px 10px;
   border-radius: 8px;
   background: var(--bg-surface);
-  border: 1px solid rgba(34, 211, 238, 0.3);
+  border: 1px solid rgba(59, 99, 255, 0.3);
 }
 .insp-live-bar label {
   display: flex;

@@ -1,0 +1,20 @@
+# TUVAL (web.haking.tr) — Ücretsiz Kodsuz Web Tasarım Tuvali & Online Kod Stüdyosu
+
+> TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, filigransız ve ücretsiz çift modlu web üretim platformudur.
+
+## Ana Sayfalar
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Sürükle-bırak Kodsuz Tasarım Tuvali (GrapesJS) ve VS Code Monaco Kod & Test IDE'si tek sekmede.
+- [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): Hiç HTML/CSS bilmeden 6 hazır şablon, 22 sürükle-bırak blok ve 10 Marka Stili Remix ile site kurma.
+- [Webde Ücretsiz Kod Yazma Sitesi](https://web.haking.tr/ucretsiz-kod-editoru.html): Online HTML, CSS, JavaScript, React 18 JSX, Tailwind, Chart.js, Three.js ve GSAP çalıştırma ortamı.
+- [12+ Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 6 kodsuz web sitesi şablonu + 6 geliştirici framework başlangıç projesi.
+- [Hakkında & Platform Karşılaştırması](https://web.haking.tr/hakkinda.html): Wix, Webflow, Framer, CodePen, PlayCode ve Polypane karşılaştırması, gizlilik mimarisi ve SSS.
+- [Ücretsiz Yayınlama & Mock API Rehberi](https://web.haking.tr/rehber.html): Cloudflare Pages, Netlify Drop ve GitHub Pages'te ücretsiz HTTPS yayınlama adımları.
+
+## Öne Çıkan Ücretsiz Özellikler
+1. **Kodsuz Görsel Web Tasarım Tuvali (GrapesJS)**: 22 kategorili sürükle-bırak blok, 6 tam sayfa şablon, yerel fotoğraf yükleme, katman ağacı ve görsel stil yöneticisi.
+2. **10 İnsan Tasarımı Marka Stili Remix Motoru**: Tek tıkla sitenin renk, yüzey, köşe ve tipografi kimliğini dönüştürür.
+3. **Çift Yönlü Tasarım ↔ Monaco Kod Köprüsü**: Görsel tasarımı temiz HTML/CSS olarak VS Code Monaco'ya aktarır veya kodu tekrar görsel tuvale taşır.
+4. **Polypane Tarzı 3 Cihaz Senkron Matrisi (`Matris 3×`)**: Mobil (390px), Tablet (768px) ve Masaüstü (1280px) yan yana senkron kaydırma + 5 renk körlüğü filtresi + gerçek WCAG 2.1 kontrast denetimi.
+5. **Tarayıcı İçi Sanal Mock REST API & Ağ Sekmesi**: Backend kurmadan `fetch('/api/...')` simülasyonu, HTTP durum kodları (200/404/500), yapay gecikme ve Kaos Modu.
+6. **Yayına Hazır SEO `.ZIP` Paketi & PC Klasör Senkronizasyonu**: Tam SEO meta, OpenGraph, JSON-LD, `robots.txt`, `sitemap.xml` paketleme + File System Access API ile yerel klasörü doğrudan diskte düzenleme.
+7. **AES-GCM 256-Bit Şifreli Özel Paylaşım & QR Kod + 2. Monitör Canlı Sekme + Monaco Diff**.
