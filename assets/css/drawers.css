@@ -293,3 +293,345 @@
   border: 1px solid var(--border-strong);
   color: var(--cyan);
 }
+
+/* ==========================================================================
+   v5.0 Killer Feature Styles: Matrix 3x, Mock API, Network Tab, Tokens, Diff, QR
+   ========================================================================== */
+
+.sidebar-hint {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: var(--ink-2);
+}
+.sidebar-hint code {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+}
+
+.vp-btn-matrix {
+  color: var(--run) !important;
+  border-left: 1px solid var(--border);
+  margin-left: 2px;
+  padding-left: 9px;
+}
+.vp-btn-matrix.is-active {
+  background: var(--run) !important;
+  color: #04131c !important;
+}
+
+/* Polypane-Style 3-Device Synchronized Matrix */
+.matrix-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--bg);
+  background-image: radial-gradient(rgba(148, 184, 218, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.matrix-banner {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  background: var(--run-soft);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 0.74rem;
+  color: var(--ink);
+}
+.matrix-grid {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px;
+}
+.matrix-device {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.matrix-device-head {
+  height: 28px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.matrix-device-head code {
+  color: var(--cyan);
+}
+.matrix-frame-wrap {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+}
+.matrix-frame-wrap iframe {
+  border: 0;
+  transform-origin: top left;
+  display: block;
+}
+
+/* Mock REST API Cards */
+.mock-card {
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mock-card.is-off {
+  opacity: 0.55;
+}
+.mock-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-2);
+}
+.mock-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mock-controls input[type='range'] {
+  width: 68px;
+  accent-color: var(--cyan);
+}
+.mock-body {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-editor);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+/* Network DevTools Rows */
+.net-row {
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.net-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+.net-summary::-webkit-details-marker {
+  display: none;
+}
+.net-method {
+  font-weight: 800;
+  color: var(--cyan);
+}
+.net-status {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 0.68rem;
+}
+.net-ok {
+  background: var(--run-soft);
+  color: var(--run);
+}
+.net-err {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.net-tag {
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  background: var(--bg-elevated);
+  color: var(--ink-2);
+}
+.net-mock {
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+.net-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.net-meta {
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.net-preview {
+  margin: 0;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-editor);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 120px;
+  overflow: auto;
+}
+
+/* Live Visual Style Editor inside DOM Inspector */
+.insp-live-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+}
+.insp-live-bar label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.68rem;
+  color: var(--ink-2);
+}
+.insp-live-bar input[type='range'] {
+  width: 100%;
+  accent-color: var(--cyan);
+}
+.insp-live-bar input[type='color'] {
+  width: 100%;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-editor);
+  padding: 1px;
+}
+
+/* WCAG Issues */
+.wcag-issues {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--warn-soft);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wcag-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--ink);
+}
+.wcag-row code {
+  color: var(--cyan);
+}
+
+/* Design Token Swatches */
+.token-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.token-swatch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink);
+}
+.token-swatch:hover {
+  border-color: var(--cyan);
+}
+.token-chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+/* Share + QR & Diff Modals */
+.share-modal-card {
+  width: min(580px, 100%);
+}
+.diff-modal-card {
+  width: min(1040px, 96vw);
+}
+.share-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.share-qr-box {
+  width: 178px;
+  min-height: 178px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 8px;
+}
+@media (max-width: 560px) {
+  .share-qr-row {
+    flex-direction: column;
+    text-align: center;
+  }
+}

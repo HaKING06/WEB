@@ -13,6 +13,7 @@ const copies = [
   ['jszip/dist/jszip.min.js', 'jszip.min.js'],
   ['lz-string/libs/lz-string.min.js', 'lz-string.min.js'],
   ['lucide/dist/umd/lucide.min.js', 'lucide.min.js'],
+  ['qrcode-generator/dist/qrcode.js', 'qrcode.min.js'],
   ['prettier/standalone.js', 'prettier-standalone.js'],
   ['prettier/plugins/html.js', 'prettier-html.js'],
   ['prettier/plugins/postcss.js', 'prettier-postcss.js'],

@@ -15,7 +15,8 @@ export const STARTERS = [
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-3.5">
       <div>
         <span class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-cyan-400">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Canlı Telemetri · v4.0
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="apiStatusPill">Mock API bağlanıyor…</span>
         </span>
         <h1 class="text-xl md:text-2xl font-bold tracking-tight mt-0.5">Ürün Analitik &amp; Gelir Panosu</h1>
       </div>
@@ -195,9 +196,28 @@ document.getElementById('rangeTabs').addEventListener('click', (e) => {
 
 txSearch.addEventListener('input', () => renderServices(txSearch.value));
 
+async function syncMockTelemetry() {
+  const pill = document.getElementById('apiStatusPill');
+  try {
+    const res = await fetch('/api/telemetry');
+    const payload = await res.json();
+    if (!res.ok) throw new Error('HTTP ' + res.status + (payload.error ? ' — ' + payload.error : ''));
+    if (pill) {
+      pill.textContent = \`Mock API 200 · \${payload.region} · \${payload.activeUsers} aktif\`;
+    }
+  } catch (err) {
+    if (pill) {
+      pill.textContent = 'API Hatası: ' + err.message;
+      pill.className = 'text-amber-400';
+    }
+    console.warn('Mock API durum testi:', err.message);
+  }
+}
+
 renderRange('7d');
 renderServices();
-console.info('SaaS Analitik Panosu yüklendi! Konsol REPL satırına JS yazarak canlı test edebilirsin.');`,
+      syncMockTelemetry();
+console.info('SaaS Analitik Panosu yüklendi! Sol Mock API panelinden /api/telemetry durumunu 500 yapıp test edebilirsin.');`,
     },
   },
   {
@@ -208,7 +228,7 @@ console.info('SaaS Analitik Panosu yüklendi! Konsol REPL satırına JS yazarak 
     customCdns: [],
     activeFile: 'App.jsx',
     files: {
-      'index.html': `<div id="root"></div>`,
+      'index.html': `<div id="root"></div> `,
       'styles.css': `body { background: #090f16; color: #f1f5f9; font-family: system-ui, sans-serif; }`,
       'App.jsx': `const { useState } = React;
 
@@ -304,7 +324,7 @@ function KanbanApp() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<KanbanApp />);
-console.info('React 18 JSX bileşeni tarayıcıda canlı derlendi!');`,
+console.info('React 18 JSX bileşeni tarayıcıda canlı derlendi!'); `,
     },
   },
   {
@@ -316,13 +336,13 @@ console.info('React 18 JSX bileşeni tarayıcıda canlı derlendi!');`,
     activeFile: 'app.js',
     files: {
       'index.html': `<div id="canvasHost"></div>
-<div class="hud">
-  <span class="badge">THREE.JS · WEBGL</span>
-  <h1>3D Geometrik Sahne</h1>
-  <p>Fareyi sahne üzerinde hareket ettirerek kamerayı kontrol et.</p>
-  <label>Dönüş Hızı <input id="speed" type="range" min="0" max="4" step="0.2" value="1.2"></label>
-  <button id="wireBtn">Tel Kafes (Wireframe)</button>
-</div>`,
+  <div class="hud">
+    <span class="badge">THREE.JS · WEBGL</span>
+    <h1>3D Geometrik Sahne</h1>
+    <p>Fareyi sahne üzerinde hareket ettirerek kamerayı kontrol et.</p>
+    <label>Dönüş Hızı <input id="speed" type="range" min="0" max="4" step="0.2" value="1.2"></label>
+    <button id="wireBtn">Tel Kafes (Wireframe)</button>
+  </div>`,
       'styles.css': `* { box-sizing: border-box; margin: 0; padding: 0; }
 body { overflow: hidden; background: #070d14; font-family: system-ui, sans-serif; color: #f1f5f9; }
 #canvasHost { position: fixed; inset: 0; }
@@ -341,7 +361,7 @@ input[type="range"] { accent-color: #22d3ee; }
 button {
   padding: 9px; border: 0; border-radius: 9px; background: #10b981;
   color: #04131c; font-weight: 700; cursor: pointer;
-}`,
+} `,
       'app.js': `const host = document.getElementById('canvasHost');
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
@@ -398,7 +418,7 @@ function tick() {
   renderer.render(scene, camera);
 }
 tick();
-console.info('Three.js WebGL sahnesi 60 FPS aktif!');`,
+console.info('Three.js WebGL sahnesi 60 FPS aktif!'); `,
     },
   },
   {
@@ -429,8 +449,8 @@ console.info('Three.js WebGL sahnesi 60 FPS aktif!');`,
       <div class="feat-card p-5 rounded-2xl bg-slate-900 border border-slate-800"><strong class="text-amber-400 font-mono text-sm">03 / ZIP EXPORT</strong><p class="text-xs text-slate-400 mt-2">Çok dosyalı gerçek proje arşivi çıktısı.</p></div>
     </div>
   </div>
-</div>`,
-      'styles.css': `body { font-family: system-ui, sans-serif; }`,
+</div> `,
+      'styles.css': `body { font-family: system-ui, sans-serif; } `,
       'app.js': `function playIntro() {
   const tl = gsap.timeline();
   tl.fromTo('.hero-item', { y: 24, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 0.55, ease: 'power3.out' })
@@ -439,7 +459,7 @@ console.info('Three.js WebGL sahnesi 60 FPS aktif!');`,
 }
 
 document.getElementById('replayBtn').addEventListener('click', playIntro);
-playIntro();`,
+playIntro(); `,
     },
   },
   {
@@ -458,19 +478,19 @@ playIntro();`,
     <label>Komisyon (%)<input id="fee" type="number" value="15" min="0" max="50"></label>
   </div>
   <div id="result" class="result"></div>
-</main>`,
+</main> `,
       'styles.css': `* { box-sizing: border-box; margin: 0; padding: 0; }
 body { min-height: 100vh; display: grid; place-items: center; background: #0b121a; color: #f1f5f9; font-family: system-ui, sans-serif; padding: 20px; }
-.app { width: min(460px, 100%); padding: 28px; border-radius: 18px; background: #111b27; border: 1px solid rgba(56,189,248,0.28); display: flex; flex-direction: column; gap: 16px; }
+.app { width: min(460px, 100%); padding: 28px; border-radius: 18px; background: #111b27; border: 1px solid rgba(56, 189, 248, 0.28); display: flex; flex-direction: column; gap: 16px; }
 .tag { font: 700 11px monospace; color: #22d3ee; letter-spacing: 0.1em; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #cbd5e1; }
-input { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(148,184,218,0.28); background: #0a1017; color: #fff; font-size: 15px; }
-.result { padding: 16px; border-radius: 12px; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.38); font-size: 15px; line-height: 1.6; }`,
+input { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(148, 184, 218, 0.28); background: #0a1017; color: #fff; font-size: 15px; }
+.result { padding: 16px; border-radius: 12px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.38); font-size: 15px; line-height: 1.6; } `,
       'utils.js': `export function computeNet(amount, feePct) {
   const cut = (amount * feePct) / 100;
   return { cut: cut.toFixed(2), net: (amount - cut).toFixed(2) };
-}`,
+} `,
       'app.js': `import { computeNet } from './utils.js';
 
 const amt = document.getElementById('amt');
@@ -488,21 +508,21 @@ fee.addEventListener('input', update);
 update();`,
     },
   },
-  {
-    id: 'blank',
+{
+  id: 'blank',
     name: 'Boş Proje (Sıfırdan Başla)',
-    badge: 'Boş',
-    packages: [],
-    customCdns: [],
-    activeFile: 'index.html',
-    files: {
-      'index.html': `<main class="center">
+      badge: 'Boş',
+        packages: [],
+          customCdns: [],
+            activeFile: 'index.html',
+              files: {
+    'index.html': `<main class="center">
   <h1>Merhaba HaKING WEB Studio!</h1>
   <p>Sol dosya ağacından yeni dosya ekle veya paket yöneticisinden Tailwind / React etkinleştir.</p>
 </main>`,
       'styles.css': `body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0c1219; color: #f8fafc; font-family: system-ui, sans-serif; }
 .center { text-align: center; padding: 24px; }`,
-      'app.js': `console.log('Boş proje hazır!');`,
+        'app.js': `console.log('Boş proje hazır!');`,
     },
-  },
+},
 ];

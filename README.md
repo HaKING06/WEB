@@ -1,30 +1,35 @@
-# HaKING WEB Studio PRO (`web.haking.tr`) — v4.0
+# HaKING WEB Studio PRO (v5.0)
 
-![HaKING WEB Studio PRO Resmi Afişi](assets/images/brand/poster-web.webp)
+**Canlı Uygulama:** [web.haking.tr](https://web.haking.tr/) · **Hakkında & Karşılaştırma:** [web.haking.tr/hakkinda.html](https://web.haking.tr/hakkinda.html)
 
-**HaKING WEB Studio PRO**, tarayıcı içinde kurulum ve üyelik gerektirmeden çalışan, **VS Code Monaco Editor**, **Prettier 3 AST biçimlendirici**, **çok dosyalı sanal ES modül paketleyici**, **React 18 JSX (Babel) / Tailwind CSS / Chart.js / Three.js / GSAP CDN yöneticisi**, **canlı JS REPL konsolu**, **DOM Öğe İnceleyici** ve **`.ZIP` proje dışa aktarıcısı** sunan tam kapsamlı web geliştirme stüdyosudur.
+Kayıtsız, limitsiz ve %100 ücretsiz tarayıcı içi Frontend Geliştirme, Çoklu Cihaz Test ve Sanal API Laboratuvarı — **CodePen + Polypane + Sanal Mock API + Monaco Diff + AES-GCM Şifreli Paylaşım** tek sekmede.
 
-- **Canlı Stüdyo:** [https://web.haking.tr/](https://web.haking.tr/)
-- **Ana Yayın & Proje Merkezi:** [https://haking.tr/](https://haking.tr/)
-- **Bağımsız Yapay Zekâ Platformu:** [https://ai.haking.tr/](https://ai.haking.tr/)
+![HaKING WEB Studio PRO](assets/images/brand/poster-web.webp)
 
-## Mimari & Üretim Kütüphaneleri
+## Diğer Platformlardan Ayıran 6 Ücretsiz Yenilik
 
-- **Editör Motoru:** Resmi VS Code **Monaco Editor (`0.52.2`)** — IntelliSense, dosya bazlı geri alma geçmişi, çoklu imleç, kod katlama, hata tanılama, özel Blueprint Dark/Light temaları.
-- **Kod Biçimlendirici:** Yerel paketlenmiş **Prettier 3** (`html`, `postcss`, `babel`, `estree`) — `Shift+Alt+F`.
-- **Çok Dosyalı Paketleyici (`bundler.js`):** `.html`, `.css`, `.js`, `.jsx`, `.json` dosyaları arasında sanal modül çözümleme (`import data from './data.json'`) + gerektiğinde otomatik `@babel/standalone` React JSX derlemesi.
-- **Paket & CDN Yöneticisi:** 10 hazır framework (Tailwind CSS, React 18, Chart.js, Three.js, GSAP 3, Lucide, Alpine.js, Bootstrap 5, Animate.css, Confetti) + canlı **`cdnjs` API araması**.
-- **3 Sekmeli DevTools:** Canlı JavaScript **REPL (`>`)** konsolu, Chrome DevTools tarzı **DOM Öğe İnceleyici (`Öğe Seç`)** ve anlık **DOM / Erişilebilirlik Denetimi**.
-- **Dışa / İçe Aktarma & Paylaşım:** **JSZip** ile çok dosyalı `.ZIP` arşivi, tek dosya `.HTML`, yerel `.ZIP / .HTML / .JS` içe aktarma ve **LZ-String** sıkıştırılmış paylaşım bağlantıları (`#lz=...`).
+1. **Polypane Tarzı Eşzamanlı 3 Cihaz Matrisi (`Matris 3×`) + Görme/WCAG Simülatörü**
+   - Mobil (`390px`), Tablet (`768px`) ve Masaüstü (`1280px`) ekranlarını aynı anda yan yana senkron kaydırmayla test edin.
+   - Protanopi, Deuteranopi, Tritanopi, Akromatopsi ve Düşük Görme simülasyonu + CSS Izgara Röntgeni + gerçek WCAG 2.1 kontrast oranı denetimi.
+2. **Tarayıcı İçi Sanal Mock REST API Sunucusu + Canlı `Ağ (Network)` Sekmesi**
+   - Backend kurmadan `/api/...` uç noktaları (`GET`, `POST`, `PUT`, `DELETE`), özel JSON gövdesi, HTTP durum kodu (`200/404/429/500`), yapay ağ gecikmesi (`0–2000ms`) ve Kaos Modu (`503`) tanımlayın.
+3. **Canlı Görsel Düzenleyici & Otomatik Tasarım Token Çıkarıcı**
+   - Önizlemede metne tıklayıp anında düzenleyin (`index.html`'e işlenir), öğe kaydırıcılarıyla canlı stil verip `styles.css`'e ekleyin, projenin renk/tipografi/yarıçap token'larını **`:root CSS`**, **Tailwind** veya **W3C Design Tokens JSON** olarak dışa aktarın.
+4. **Zaman Yolculuğu Snapshot & Gerçek Monaco Yan Yana Diff**
+   - Sürüm anlık görüntüleri alın, önceki sürümleri gerçek VS Code Diff editöründe satır satır kıyaslayıp tek tıkla geri yükleyin.
+5. **AES-GCM 256-Bit Parolalı Özel Paylaşım (`#enc=`) + Mobil QR Kod**
+   - Web Crypto API (`PBKDF2` + `AES-GCM 256`) ile kodunuzu tarayıcıda şifreleyip sunucusuz paylaşın ve canlı QR kodunu telefonunuzdan okutup test edin.
+6. **2. Monitörde Canlı Hot-Reload Sekmesi (`live.html`) + Gerçek `.ZIP` Export**
+   - `BroadcastChannel` üzerinden çift monitörde kod yazdıkça yenilenen tam ekran Debug sekmesi + JSZip ile çok dosyalı proje arşivi.
 
-## Geliştirici Komutları
+## Kurulum & Doğrulama
 
 ```bash
 npm install
-npm run sync-vendor
+npm run sync:vendor
 npm run verify
 ```
 
-## Lisans
+---
 
-[MIT Lisansı](LICENSE) — Halit Güneş (`HaKING06`).
+Geliştirici: **Halit Güneş** · [haking.tr](https://haking.tr/) · [ai.haking.tr](https://ai.haking.tr/)
