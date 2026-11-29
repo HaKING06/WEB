@@ -108,7 +108,7 @@ export async function createCodeEditor({ container, initialFiles, activeFile, th
   let fallbackTa = null;
   let suppressChange = false;
 
-  const opts = { fontSize: 13, minimap: false, wordWrap: 'off', tabSize: 2 };
+  const opts = { fontSize: 13, minimap: false, wordWrap: 'on', tabSize: 2 };
 
   try {
     // Suppress benign Monaco CancellationError rejections emitted when rapidly switching models/starters
@@ -196,6 +196,8 @@ export async function createCodeEditor({ container, initialFiles, activeFile, th
           suppressChange = false;
         }
         editor.setModel(m);
+        editor.setScrollPosition({ scrollTop: 0, scrollLeft: 0 });
+        editor.layout();
         editor.focus();
         const pos = editor.getPosition();
         if (pos) onCursor?.(pos.lineNumber, pos.column);

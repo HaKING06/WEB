@@ -1,14 +1,17 @@
-// TUVAL (web.haking.tr) — Dual-Mode Orchestrator (v6.0)
+// TUVAL v7.0 — Dual-Mode Orchestrator + Mobile Live QR Preview + Prettier Code Sync + Mock API Guide + SPA History Router
 import { STARTERS } from './data/starters.js';
 import { CURATED_PACKAGES, searchCdnjs } from './data/packages.js';
 import { initTheme } from './modules/theme.js';
 import { createCodeEditor, languageForFile } from './modules/monaco-editor.js';
 import { formatWithPrettier } from './modules/prettier-fmt.js';
+import { buildPreviewDocument } from './modules/bundler.js';
 import { createRunner } from './modules/runner.js';
 import { initViewportAndSplitter } from './modules/viewport.js';
 import {
   decodeSharedHash,
   buildShareUrl,
+  buildVisualShareUrl,
+  stripInlineDataImages,
   saveActiveState,
   loadActiveState,
   getSavedSlots,
@@ -31,6 +34,7 @@ import {
 } from './modules/crypto-share.js';
 import { createVisualStudio } from './modules/visual-studio.js';
 import { exportProductionSeoZip, createDiskFolderSync } from './modules/publish-and-disk.js';
+import { createStudioRouter } from './modules/router.js';
 
 const extClass = (name) => {
   const e = String(name || '').split('.').pop().toLowerCase();
@@ -56,6 +60,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   let studioMode = 'visual';
+  let currentStarterId = starter0.id;
   let autoRun = true;
   let debounceTimer = null;
   let editorApi = null;
@@ -65,6 +70,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   let xrayOn = false;
   let matrixOn = false;
   let activeSidebar = window.innerWidth > 960 ? 'explorer' : null;
+  let activeModal = '';
+  let inStandalonePreview = false;
 
   const toastEl = document.getElementById('studio-toast');
   let toastTimer = null;
@@ -73,7 +80,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     toastEl.textContent = msg;
     toastEl.classList.add('is-show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2500);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2800);
   };
 
   const themeCtrl = initTheme((mode) => {
@@ -82,7 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const shared = decodeSharedHash();
   const persisted = shared || (!hasEncryptedHash() ? loadActiveState() : null);
-  if (persisted) {
+  if (persisted && persisted.files) {
     state.name = persisted.name || state.name;
     state.packages = Array.isArray(persisted.packages) ? persisted.packages : [];
     state.customCdns = Array.isArray(persisted.customCdns) ? persisted.customCdns : [];
@@ -92,8 +99,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.files = { ...persisted.files };
     state.activeFile =
       state.files[persisted.activeFile] !== undefined ? persisted.activeFile : Object.keys(state.files)[0];
-    if (shared) showToast('Paylaşılan çok dosyalı proje yüklendi ✓');
   }
+
+  const studioShell = document.getElementById('studio-shell');
+  const livePreviewShell = document.getElementById('live-preview-shell');
+  const standaloneFrame = document.getElementById('standalone-preview-frame');
+  const livePreviewBadge = document.getElementById('live-preview-badge');
 
   const visualShell = document.getElementById('visual-shell');
   const codeShell = document.getElementById('code-shell');
@@ -131,12 +142,81 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   let tokensCtrl = null;
+  let router = null;
+
+  const getCurrentStage = (extra = {}) => {
+    const vMeta = visualApi?.getStateMeta?.() || {};
+    return {
+      view: inStandalonePreview ? 'preview' : '',
+      mode: studioMode,
+      tpl: studioMode === 'visual' ? vMeta.tplId || '' : '',
+      remix: studioMode === 'visual' ? vMeta.remixId || '' : '',
+      starter: studioMode === 'code' ? currentStarterId : '',
+      file: studioMode === 'code' ? state.activeFile : '',
+      panel: studioMode === 'code' ? activeSidebar || '' : '',
+      matrix: studioMode === 'code' ? matrixOn : false,
+      modal: '',
+      keepHash: inStandalonePreview,
+      ...extra,
+    };
+  };
+
+  const pushHistory = (extra = {}) => router?.pushStage(getCurrentStage(extra));
+  const replaceHistory = (extra = {}) => router?.replaceStage(getCurrentStage(extra));
+
+  const enterStandalonePreview = (projectData) => {
+    if (!livePreviewShell || !standaloneFrame) return;
+    inStandalonePreview = true;
+    const docHtml = buildPreviewDocument({
+      files: projectData.files,
+      packages: projectData.packages || [],
+      customCdns: projectData.customCdns || [],
+      mockRoutes: projectData.mockRoutes || [],
+      runId: Date.now(),
+      includeBridge: false,
+    });
+    standaloneFrame.srcdoc = docHtml;
+    livePreviewShell.hidden = false;
+    if (studioShell) studioShell.hidden = true;
+    document.title = `${projectData.name || 'TUVAL Önizleme'} — TUVAL`;
+  };
+
+  const exitStandalonePreview = async (decodedData) => {
+    inStandalonePreview = false;
+    if (livePreviewShell) livePreviewShell.hidden = true;
+    if (studioShell) studioShell.hidden = false;
+    document.title = 'TUVAL — Ücretsiz Kodsuz Web Sitesi Oluşturucu & Online Kod Editörü | web.haking.tr';
+    if (decodedData?.kind === 'visual') {
+      await setStudioMode('visual', { push: false });
+      visualApi.loadFromCode(decodedData.html, decodedData.files['styles.css'], {
+        remixId: decodedData.remixId,
+        name: decodedData.name,
+      });
+      pushHistory({ keepHash: false });
+      showToast('Paylaşılan site Kodsuz Tasarım Tuvalinde açıldı ✓');
+    } else {
+      await setStudioMode('code', { skipAutoRun: false, push: false });
+      editorApi?.syncAllFiles(state.files, state.activeFile);
+      renderPackages();
+      scheduleRun(true);
+      pushHistory({ keepHash: false });
+      showToast("Paylaşılan proje Monaco Kod IDE'de açıldı ✓");
+    }
+  };
+
+  document.getElementById('lp-close-badge-btn')?.addEventListener('click', () => {
+    if (livePreviewBadge) livePreviewBadge.hidden = true;
+  });
+  let lastPreviewProject = shared;
+  document.getElementById('lp-edit-btn')?.addEventListener('click', () => {
+    exitStandalonePreview(lastPreviewProject);
+  });
 
   const injectCssSnippet = (snippet, label = 'CSS') => {
     const cssFile = Object.keys(state.files).find((f) => f.endsWith('.css')) || 'styles.css';
     state.files[cssFile] = `${(state.files[cssFile] || '').trim()}\n\n/* ${label} */\n${snippet}\n`;
     editorApi?.syncAllFiles(state.files, cssFile);
-    openFile(cssFile);
+    openFile(cssFile, false);
     scheduleRun(true);
     showToast(`${label} ${cssFile} dosyasına eklendi ✓`);
   };
@@ -273,15 +353,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  const openFile = (fname) => {
+  const openFile = (fname, push = true) => {
     if (!(fname in state.files)) return;
     state.activeFile = fname;
     editorApi?.openFile(fname, state.files[fname]);
     renderFileUI();
     saveActiveState(state);
+    if (push) pushHistory();
   };
 
-  // Production SEO .ZIP Publish Wizard Modal
   const publishModal = document.getElementById('publish-modal');
   const pubTitle = document.getElementById('pub-title');
   const pubDesc = document.getElementById('pub-desc');
@@ -289,24 +369,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   const pubAuthor = document.getElementById('pub-author');
   let publishPayloadOverride = null;
 
+  const closeAllModals = () => {
+    activeModal = '';
+    if (publishModal) publishModal.hidden = true;
+    if (shareModal) shareModal.hidden = true;
+    if (mockHelpModal) mockHelpModal.hidden = true;
+    if (cmdModal) cmdModal.hidden = true;
+  };
+
   const openPublishModal = (overrideCode = null) => {
     publishPayloadOverride = overrideCode;
     if (pubTitle) pubTitle.value = overrideCode?.name || state.name || 'Web Sitem';
     if (publishModal) publishModal.hidden = false;
+    activeModal = 'publish';
   };
 
-  document.getElementById('publish-open-btn')?.addEventListener('click', () => {
+  document.getElementById('publish-open-btn')?.addEventListener('click', async () => {
     if (studioMode === 'visual' && visualApi.isInitialized()) {
-      openPublishModal(visualApi.getCleanCode());
+      openPublishModal(await visualApi.getCleanCode());
     } else {
       openPublishModal(null);
     }
   });
-  document.getElementById('publish-close-btn')?.addEventListener('click', () => {
-    if (publishModal) publishModal.hidden = true;
-  });
+  document.getElementById('publish-close-btn')?.addEventListener('click', () => closeAllModals());
   publishModal?.addEventListener('click', (e) => {
-    if (e.target === publishModal) publishModal.hidden = true;
+    if (e.target === publishModal) closeAllModals();
   });
 
   document.getElementById('publish-form')?.addEventListener('submit', async (e) => {
@@ -324,38 +411,56 @@ document.addEventListener('DOMContentLoaded', async () => {
         packages: publishPayloadOverride ? [] : state.packages,
         customCdns: publishPayloadOverride ? [] : state.customCdns,
       });
-      if (publishModal) publishModal.hidden = true;
+      closeAllModals(true);
       showToast('Yayına hazır SEO .ZIP paketi indirildi 🚀');
     } catch (err) {
       showToast('Paketleme hatası: ' + err.message);
     }
   });
 
-  // MODE 1: No-Code Visual Studio
+  const syncVisualIntoCodeState = async (codeObj) => {
+    const code = codeObj || (await visualApi.getCleanCode());
+    if (!code) return false;
+    state.name = code.name || 'TUVAL Görsel Proje';
+    state.packages = [];
+    state.customCdns = [];
+    state.files = {
+      'index.html': code.html,
+      'styles.css': code.css,
+      'app.js': '// TUVAL Görsel Tasarımından temiz biçimlendirilmiş olarak aktarıldı\nconsole.info("TUVAL görsel tasarım kodu hazır!");\n',
+    };
+    state.activeFile = 'index.html';
+    currentStarterId = '';
+    if (nameInput) nameInput.value = state.name;
+    visualApi.clearDirty();
+    return true;
+  };
+
   const visualApi = createVisualStudio({
     showToast,
     onOpenPublish: (code) => openPublishModal(code),
+    onOpenQr: () => openShareModal('preview'),
+    onStateChange: ({ pushHistory: shouldPush }) => {
+      if (shouldPush && studioMode === 'visual') pushHistory();
+    },
     onSyncToCode: async (code) => {
-      state.name = code.name || 'TUVAL Görsel Proje';
-      state.packages = [];
-      state.customCdns = [];
-      state.files = {
-        'index.html': code.html,
-        'styles.css': code.css,
-        'app.js': '// TUVAL Görsel Tasarımından aktarıldı\nconsole.info("TUVAL görsel site kodu Monaco IDE\'de hazır!");\n',
-      };
-      state.activeFile = 'index.html';
-      if (nameInput) nameInput.value = state.name;
-      await setStudioMode('code', true);
+      await syncVisualIntoCodeState(code);
+      await setStudioMode('code', { skipAutoRun: true, push: true, fromVisualSync: true });
       editorApi?.syncAllFiles(state.files, 'index.html');
       renderPackages();
       scheduleRun(true);
-      showToast('Görsel tasarım temiz HTML/CSS olarak Monaco IDE\'ye aktarıldı ✓');
+      showToast('Görsel tasarımınız Prettier ile temiz çok satırlı HTML/CSS olarak aktarıldı ✓');
     },
   });
 
-  const setStudioMode = async (mode, skipAutoRun = false) => {
-    studioMode = mode === 'code' ? 'code' : 'visual';
+  const setStudioMode = async (mode, { skipAutoRun = false, push = true, fromVisualSync = false } = {}) => {
+    const nextMode = mode === 'code' ? 'code' : 'visual';
+
+    if (nextMode === 'code' && studioMode === 'visual' && !fromVisualSync && visualApi.isInitialized() && visualApi.isDirty()) {
+      await syncVisualIntoCodeState();
+    }
+
+    studioMode = nextMode;
     modeBtns.forEach((b) => {
       const on = b.dataset.studioMode === studioMode;
       b.classList.toggle('is-active', on);
@@ -373,6 +478,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isCode) {
       if (nameInput) nameInput.value = state.name;
       await ensureCodeEditor();
+      editorApi?.syncAllFiles(state.files, state.activeFile);
       renderPackages();
       renderFileUI();
       requestAnimationFrame(() => {
@@ -382,12 +488,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     } else {
       if (fileLangEl) fileLangEl.textContent = 'TUVAL · Kodsuz Tasarım Tuvali';
-      if (cursorPosEl) cursorPosEl.textContent = 'Sürükle-Bırak · 10 Marka Remix';
+      if (cursorPosEl) cursorPosEl.textContent = 'Kolay Düzenle · 10 Marka Remix';
       visualApi.ensureInit();
     }
+
+    if (push) pushHistory();
   };
 
-  modeBtns.forEach((btn) => btn.addEventListener('click', () => setStudioMode(btn.dataset.studioMode)));
+  modeBtns.forEach((btn) =>
+    btn.addEventListener('click', () => setStudioMode(btn.dataset.studioMode, { push: true }))
+  );
 
   document.getElementById('code-to-visual-btn')?.addEventListener('click', async () => {
     const html = state.files['index.html'] || '';
@@ -395,8 +505,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       .filter(([k]) => k.endsWith('.css'))
       .map(([, v]) => v)
       .join('\n\n');
-    await setStudioMode('visual');
-    visualApi.loadFromCode(html, css);
+    await setStudioMode('visual', { push: true });
+    visualApi.loadFromCode(html, css, { name: state.name });
     showToast('Kodunuz Görsel Tasarım Tuvaline aktarıldı 🎨');
   });
 
@@ -449,7 +559,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     const sel = e.target.closest('[data-select-file]');
-    if (sel) openFile(sel.dataset.selectFile);
+    if (sel) openFile(sel.dataset.selectFile, true);
   };
 
   fileTreeEl?.addEventListener('click', handleFileSelect);
@@ -475,6 +585,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     editorApi?.syncAllFiles(state.files, clean);
     renderFileUI();
     scheduleRun(true);
+    pushHistory();
     showToast(`${clean} oluşturuldu ✓`);
   });
 
@@ -495,7 +606,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     settings: { title: 'IDE Ayarları', wide: false },
   };
 
-  const openSidebar = (key, forceOpen = false) => {
+  const openSidebar = (key, forceOpen = false, push = true) => {
     activeSidebar = !forceOpen && activeSidebar === key ? null : key;
     railBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.rail === activeSidebar));
     if (!sidebarEl) return;
@@ -515,14 +626,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (activeSidebar === 'tokens') runner.requestTokens();
       if (activeSidebar === 'history') snapCtrl.render();
     }
+    if (push && studioMode === 'code') pushHistory();
     setTimeout(() => {
       editorApi?.layout();
       vpCtrl.applyViewport();
     }, 40);
   };
 
-  railBtns.forEach((b) => b.addEventListener('click', () => openSidebar(b.dataset.rail)));
-  document.getElementById('sidebar-close-btn')?.addEventListener('click', () => openSidebar(activeSidebar));
+  railBtns.forEach((b) => b.addEventListener('click', () => openSidebar(b.dataset.rail, false, true)));
+  document.getElementById('sidebar-close-btn')?.addEventListener('click', () => openSidebar(activeSidebar, false, true));
 
   const mockCtrl = initMockApiPanel({
     getRoutes: () => state.mockRoutes,
@@ -531,6 +643,56 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderFileUI();
       scheduleRun(immediate);
     },
+  });
+
+  const mockHelpModal = document.getElementById('mock-help-modal');
+  const openMockHelpModal = () => {
+    if (!mockHelpModal) return;
+    mockHelpModal.hidden = false;
+    activeModal = 'mock-help';
+  };
+  document.getElementById('mock-help-btn')?.addEventListener('click', () => openMockHelpModal());
+  document.getElementById('quick-mock-help-btn')?.addEventListener('click', () => openMockHelpModal());
+  document.getElementById('mock-help-close-btn')?.addEventListener('click', () => closeAllModals());
+  mockHelpModal?.addEventListener('click', (e) => {
+    if (e.target === mockHelpModal) closeAllModals();
+  });
+  document.getElementById('mock-copy-demo-btn')?.addEventListener('click', async () => {
+    const demoCode = `const yanit = await fetch('/api/urunler');\nconst urunler = await yanit.json();\nconsole.log('Gelen ürünler:', urunler);`;
+    try {
+      await navigator.clipboard.writeText(demoCode);
+      showToast('Örnek fetch() kodu kopyalandı ✓');
+    } catch {}
+  });
+  document.getElementById('mock-try-demo-btn')?.addEventListener('click', async () => {
+    if (!state.mockRoutes.some((r) => r.path === '/api/urunler')) {
+      state.mockRoutes.unshift({
+        id: `mock_demo_${Date.now()}`,
+        enabled: true,
+        method: 'GET',
+        path: '/api/urunler',
+        status: 200,
+        delayMs: 180,
+        chaos: false,
+        body: JSON.stringify(
+          [
+            { id: 1, ad: 'Mekanik Klavye', fiyat: 2490, stok: true },
+            { id: 2, ad: '4K Stüdyo Monitör', fiyat: 12900, stok: true },
+          ],
+          null,
+          2
+        ),
+      });
+    }
+    closeAllModals(false);
+    await setStudioMode('code', { skipAutoRun: false, push: false });
+    openSidebar('mockapi', true, true);
+    switchDtTab('network');
+    scheduleRun(true);
+    setTimeout(() => {
+      runner.evalRepl("fetch('/api/urunler').then(r => r.json()).then(d => console.log('Mock API /api/urunler:', d))");
+    }, 350);
+    showToast('⚡ /api/urunler eklendi ve canlı çağrıldı — Ağ sekmesine bak!');
   });
 
   const snapCtrl = initSnapshots({
@@ -553,7 +715,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (activeSidebar) {
     const initKey = activeSidebar;
     activeSidebar = null;
-    openSidebar(initKey, true);
+    openSidebar(initKey, true, false);
   } else if (sidebarEl) {
     sidebarEl.hidden = true;
   }
@@ -644,9 +806,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  const loadStarter = (starterId) => {
+  const loadStarter = (starterId, push = true) => {
     const s = STARTERS.find((x) => x.id === starterId);
     if (!s) return;
+    currentStarterId = s.id;
     state.name = s.name;
     state.packages = [...s.packages];
     state.customCdns = [...s.customCdns];
@@ -657,9 +820,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     editorApi?.syncAllFiles(state.files, state.activeFile);
     renderPackages();
     scheduleRun(true);
+    if (push) pushHistory();
     showToast(`Şablon açıldı: ${s.name}`);
   };
-  starterSelect?.addEventListener('change', () => loadStarter(starterSelect.value));
+  starterSelect?.addEventListener('change', () => loadStarter(starterSelect.value, true));
   nameInput?.addEventListener('input', () => {
     state.name = nameInput.value;
     saveActiveState(state);
@@ -687,7 +851,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let prevLayoutBeforeMatrix = 'horizontal';
   let prevSidebarBeforeMatrix = null;
 
-  const setMatrixMode = (enabled) => {
+  const setMatrixMode = (enabled, push = true) => {
     matrixOn = Boolean(enabled);
     runner.setMatrixMode(matrixOn);
     matrixBtn?.classList.toggle('is-active', matrixOn);
@@ -699,14 +863,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (matrixOn) {
       prevLayoutBeforeMatrix = workspaceEl?.dataset.layout || 'horizontal';
       prevSidebarBeforeMatrix = activeSidebar;
-      if (activeSidebar) openSidebar(activeSidebar);
+      if (activeSidebar) openSidebar(activeSidebar, false, false);
       if (workspaceEl) workspaceEl.dataset.layout = 'preview';
       if (window.innerWidth <= 960 && workspaceEl) workspaceEl.dataset.mobilePane = 'preview';
       showToast('3 Cihaz Senkron Matrisi aktif (Mobil + Tablet + Masaüstü) ⚡');
       scheduleRun(true);
     } else {
       if (workspaceEl) workspaceEl.dataset.layout = prevLayoutBeforeMatrix === 'preview' ? 'horizontal' : prevLayoutBeforeMatrix;
-      if (prevSidebarBeforeMatrix && window.innerWidth > 960) openSidebar(prevSidebarBeforeMatrix, true);
+      if (prevSidebarBeforeMatrix && window.innerWidth > 960) openSidebar(prevSidebarBeforeMatrix, true, false);
       document.querySelector('[data-vp="fluid"]')?.classList.add('is-active');
       requestAnimationFrame(() => {
         editorApi?.layout();
@@ -714,19 +878,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         scheduleRun(true);
       });
     }
+    if (push && studioMode === 'code') pushHistory();
   };
 
-  matrixBtn?.addEventListener('click', () => setMatrixMode(!matrixOn));
-  document.getElementById('matrix-exit-btn')?.addEventListener('click', () => setMatrixMode(false));
+  matrixBtn?.addEventListener('click', () => setMatrixMode(!matrixOn, true));
+  document.getElementById('matrix-exit-btn')?.addEventListener('click', () => setMatrixMode(false, true));
   document.querySelectorAll('[data-vp]').forEach((b) => {
     b.addEventListener('click', () => {
-      if (matrixOn) setMatrixMode(false);
+      if (matrixOn) setMatrixMode(false, true);
     });
   });
 
-  document.getElementById('quick-matrix-btn')?.addEventListener('click', () => setMatrixMode(true));
-  document.getElementById('quick-mock-btn')?.addEventListener('click', () => openSidebar('mockapi', true));
-  document.getElementById('quick-tokens-btn')?.addEventListener('click', () => openSidebar('tokens', true));
+  document.getElementById('quick-matrix-btn')?.addEventListener('click', () => setMatrixMode(true, true));
+  document.getElementById('quick-mock-btn')?.addEventListener('click', () => openSidebar('mockapi', true, true));
+  document.getElementById('quick-tokens-btn')?.addEventListener('click', () => openSidebar('tokens', true, true));
 
   const openLiveTab = () => {
     try {
@@ -759,42 +924,89 @@ document.addEventListener('DOMContentLoaded', async () => {
   const shareUrlOut = document.getElementById('share-url-output');
   const shareQrBox = document.getElementById('share-qr-box');
   const shareMeta = document.getElementById('share-meta-info');
+  const shareOpenLink = document.getElementById('share-open-link');
+  const shareQrTitle = document.getElementById('share-qr-title');
+  const shareQrDesc = document.getElementById('share-qr-desc');
   const sharePwWrap = document.getElementById('share-pw-wrap');
   const sharePwInput = document.getElementById('share-pw-input');
   const shareModeTabs = [...document.querySelectorAll('[data-share-mode]')];
-  let shareMode = 'public';
+  let shareMode = 'preview';
 
   const getActiveSharePayload = () => {
     if (studioMode === 'visual' && visualApi.isInitialized()) {
-      const v = visualApi.getCleanCode();
-      if (v) {
-        return {
-          name: v.name,
-          packages: [],
-          customCdns: [],
-          mockRoutes: [],
-          activeFile: 'index.html',
-          files: { 'index.html': v.html, 'styles.css': v.css },
-        };
-      }
+      const v = visualApi.getShareData();
+      if (v) return v;
     }
-    return state;
+    return { kind: 'code', ...state };
   };
 
-  const refreshSharePublic = () => {
-    const url = buildShareUrl(getActiveSharePayload());
+  const refreshShareOpen = (viewMode) => {
+    const payload = getActiveSharePayload();
+    let url = '';
+    let qrLiteUrl = '';
+
+    if (payload.kind === 'visual') {
+      url = buildVisualShareUrl({
+        name: payload.name,
+        remixId: payload.remixId,
+        html: payload.html,
+        extraCss: payload.extraCss,
+        viewMode,
+      });
+      const stripped = stripInlineDataImages(payload.html);
+      if (stripped.stripped) {
+        qrLiteUrl = buildVisualShareUrl({
+          name: payload.name,
+          remixId: payload.remixId,
+          html: stripped.html,
+          extraCss: payload.extraCss,
+          viewMode,
+        });
+      }
+    } else {
+      url = buildShareUrl(payload, viewMode);
+    }
+
     if (shareUrlOut) shareUrlOut.value = url;
-    if (shareMeta) shareMeta.textContent = `LZ-String sıkıştırılmış açık link · ${url.length} karakter`;
-    renderQrSvg(shareQrBox, url);
+    if (shareOpenLink) {
+      shareOpenLink.href = url;
+      shareOpenLink.hidden = false;
+    }
+    if (shareQrTitle) {
+      shareQrTitle.textContent =
+        viewMode === 'preview' ? 'Telefondan Canlı Siteyi Test Et (QR)' : 'Düzenlenebilir Stüdyo Linki (QR)';
+    }
+    if (shareQrDesc) {
+      shareQrDesc.innerHTML =
+        viewMode === 'preview'
+          ? 'QR kodu okuttuğunda yaptığın site doğrudan telefon ekranında <strong>tam ekran canlı önizleme</strong> olarak açılır. Hiçbir veri sunucuya gönderilmez.'
+          : 'Bu bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.';
+    }
+
+    const res = renderQrSvg(shareQrBox, url, { qrLiteUrl });
+    if (shareMeta) {
+      shareMeta.textContent = res.ok
+        ? `✓ ${viewMode === 'preview' ? 'Mobil Canlı Önizleme' : 'Stüdyo Linki'} · ${url.length} karakter · QR birebir eşleşti`
+        : `${url.length} karakter (QR sınırı 2850 bayt — üstten kopyalayın)`;
+    }
   };
 
-  const openShareModal = () => {
+  const openShareModal = (initialTab = 'preview') => {
     if (!shareModal) return;
-    shareMode = 'public';
-    shareModeTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.shareMode === 'public'));
-    if (sharePwWrap) sharePwWrap.hidden = true;
+    shareMode = initialTab;
+    shareModeTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.shareMode === shareMode));
+    if (sharePwWrap) sharePwWrap.hidden = shareMode !== 'private';
     shareModal.hidden = false;
-    refreshSharePublic();
+    activeModal = 'share';
+    if (shareMode === 'private') {
+      if (shareUrlOut) shareUrlOut.value = 'Parola girip "Şifrele" düğmesine tıklayın…';
+      if (shareOpenLink) shareOpenLink.hidden = true;
+      if (shareMeta) shareMeta.textContent = 'PBKDF2 (100k) + AES-GCM 256-bit yerel şifreleme';
+      if (shareQrBox) shareQrBox.innerHTML = '<div style="padding:14px;font-size:0.72rem;color:var(--ink-muted);text-align:center;">🔒 Şifreleme sonrası QR oluşur</div>';
+      sharePwInput?.focus();
+    } else {
+      refreshShareOpen(shareMode);
+    }
   };
 
   shareModeTabs.forEach((tab) => {
@@ -802,13 +1014,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       shareMode = tab.dataset.shareMode;
       shareModeTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
       if (sharePwWrap) sharePwWrap.hidden = shareMode !== 'private';
-      if (shareMode === 'public') {
-        refreshSharePublic();
-      } else {
+      if (shareMode === 'private') {
         if (shareUrlOut) shareUrlOut.value = 'Parola girip "Şifrele" düğmesine tıklayın…';
+        if (shareOpenLink) shareOpenLink.hidden = true;
         if (shareMeta) shareMeta.textContent = 'PBKDF2 (100k) + AES-GCM 256-bit yerel şifreleme';
         if (shareQrBox) shareQrBox.innerHTML = '<div style="padding:14px;font-size:0.72rem;color:var(--ink-muted);text-align:center;">🔒 Şifreleme sonrası QR oluşur</div>';
         sharePwInput?.focus();
+      } else {
+        refreshShareOpen(shareMode);
       }
     });
   });
@@ -820,10 +1033,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     try {
-      const encUrl = await buildEncryptedShareUrl(getActiveSharePayload(), pw);
+      const encUrl = await buildEncryptedShareUrl(getActiveSharePayload(), pw, 'studio');
       if (shareUrlOut) shareUrlOut.value = encUrl;
-      if (shareMeta) shareMeta.textContent = `🔒 AES-GCM 256 şifreli özel link · ${encUrl.length} karakter`;
-      renderQrSvg(shareQrBox, encUrl);
+      if (shareOpenLink) {
+        shareOpenLink.href = encUrl;
+        shareOpenLink.hidden = false;
+      }
+      const res = renderQrSvg(shareQrBox, encUrl);
+      if (shareMeta) {
+        shareMeta.textContent = res.ok
+          ? `🔒 AES-GCM 256 şifreli özel link · ${encUrl.length} karakter · QR hazır`
+          : `🔒 AES-GCM 256 şifreli özel link · ${encUrl.length} karakter`;
+      }
       showToast('AES-GCM 256 şifreli özel link oluşturuldu 🔒');
     } catch (e) {
       showToast('Şifreleme başarısız: ' + e.message);
@@ -841,12 +1062,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  document.getElementById('share-btn')?.addEventListener('click', openShareModal);
-  document.getElementById('share-close-btn')?.addEventListener('click', () => {
-    if (shareModal) shareModal.hidden = true;
-  });
+  document.getElementById('share-btn')?.addEventListener('click', () => openShareModal('preview'));
+  document.getElementById('share-close-btn')?.addEventListener('click', () => closeAllModals());
   shareModal?.addEventListener('click', (e) => {
-    if (e.target === shareModal) shareModal.hidden = true;
+    if (e.target === shareModal) closeAllModals();
   });
 
   const decryptModal = document.getElementById('decrypt-modal');
@@ -870,12 +1089,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         state.files = { ...decoded.files };
         state.activeFile = state.files[decoded.activeFile] !== undefined ? decoded.activeFile : Object.keys(state.files)[0];
         if (nameInput) nameInput.value = state.name;
-        await setStudioMode('code', true);
-        editorApi?.syncAllFiles(state.files, state.activeFile);
-        renderPackages();
-        mockCtrl.render();
-        scheduleRun(true);
         if (decryptModal) decryptModal.hidden = true;
+
+        if (decoded.kind === 'visual') {
+          await setStudioMode('visual', { push: true });
+          visualApi.loadFromCode(decoded.html || decoded.files['index.html'], decoded.files['styles.css'], {
+            remixId: decoded.remixId,
+            name: decoded.name,
+          });
+        } else {
+          await setStudioMode('code', { skipAutoRun: true, push: true });
+          editorApi?.syncAllFiles(state.files, state.activeFile);
+          renderPackages();
+          mockCtrl.render();
+          scheduleRun(true);
+        }
         showToast('🔒 Şifreli proje çözüldü ve yüklendi ✓');
       }
     } catch {
@@ -1065,7 +1293,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         state.files[jsFile] = `${(state.files[jsFile] || '').trim()}\n\n// ${comp.name}\n${comp.js}\n`;
       }
       editorApi?.syncAllFiles(state.files, 'index.html');
-      openFile('index.html');
+      openFile('index.html', false);
       scheduleRun(true);
       showToast(`"${comp.name}" projeye eklendi ✓`);
     },
@@ -1088,20 +1316,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   const cmdList = document.getElementById('cmd-list');
 
   const COMMANDS = [
-    { label: 'Kodsuz Görsel Tasarım Tuvaline Geç (GrapesJS)', kbd: 'Visual', run: () => setStudioMode('visual') },
-    { label: 'Kod & Test IDE Moduna Geç (Monaco)', kbd: 'Code', run: () => setStudioMode('code') },
-    { label: 'Yayına Hazır SEO .ZIP Paketi Oluştur', kbd: 'SEO ZIP', run: () => openPublishModal(studioMode === 'visual' ? visualApi.getCleanCode() : null) },
-    { label: '3 Cihaz Senkron Matrisini Aç/Kapat (Polypane)', kbd: 'Matris 3×', run: async () => { await setStudioMode('code', true); setMatrixMode(!matrixOn); } },
-    { label: 'Sanal Mock REST API Sunucusunu Aç', kbd: 'Mock API', run: async () => { await setStudioMode('code'); openSidebar('mockapi', true); } },
-    { label: 'Otomatik Tasarım Token Çıkarıcıyı Aç', kbd: 'Tokens', run: async () => { await setStudioMode('code'); openSidebar('tokens', true); } },
-    { label: 'Zaman Çizelgesi Snapshot & Monaco Diff', kbd: 'Diff', run: async () => { await setStudioMode('code'); openSidebar('history', true); } },
-    { label: 'Şifreli Özel Paylaşım (AES-GCM 256) & QR', kbd: 'AES-GCM', run: openShareModal },
+    { label: 'Kodsuz Görsel Tasarım Tuvaline Geç', kbd: 'Visual', run: () => setStudioMode('visual', { push: true }) },
+    { label: 'Kod & Test IDE Moduna Geç (Monaco)', kbd: 'Code', run: () => setStudioMode('code', { push: true }) },
+    { label: 'Mobil Canlı QR Önizleme & Paylaşım', kbd: 'QR', run: () => openShareModal('preview', true) },
+    { label: 'Yayına Hazır SEO .ZIP Paketi Oluştur', kbd: 'SEO ZIP', run: async () => openPublishModal(studioMode === 'visual' ? await visualApi.getCleanCode() : null, true) },
+    { label: '3 Cihaz Senkron Matrisini Aç/Kapat (Polypane)', kbd: 'Matris 3×', run: async () => { await setStudioMode('code', { skipAutoRun: true, push: false }); setMatrixMode(!matrixOn, true); } },
+    { label: 'Sanal Mock REST API Sunucusunu Aç', kbd: 'Mock API', run: async () => { await setStudioMode('code', { push: false }); openSidebar('mockapi', true, true); } },
+    { label: 'Sanal Mock REST API Nasıl Kullanılır?', kbd: 'Rehber', run: () => openMockHelpModal(true) },
+    { label: 'Otomatik Tasarım Token Çıkarıcıyı Aç', kbd: 'Tokens', run: async () => { await setStudioMode('code', { push: false }); openSidebar('tokens', true, true); } },
+    { label: 'Zaman Çizelgesi Snapshot & Monaco Diff', kbd: 'Diff', run: async () => { await setStudioMode('code', { push: false }); openSidebar('history', true, true); } },
     { label: '2. Monitörde Canlı Hot-Reload Sekmesi Aç', kbd: 'Live Tab', run: openLiveTab },
     { label: 'Prettier 3 ile Kodu Biçimlendir', kbd: 'Shift+Alt+F', run: runPrettier },
     { label: 'Temayı Değiştir (Mat Grafit / İsviçre Kâğıt)', kbd: 'Theme', run: () => themeCtrl.toggle() },
     { label: 'TUVAL Hakkında & Platform Karşılaştırması', kbd: 'Hakkında', run: () => { window.location.href = 'hakkinda.html'; } },
     { label: '12+ Ücretsiz Hazır Şablon Galerisi', kbd: 'Şablonlar', run: () => { window.location.href = 'sablonlar.html'; } },
-    ...STARTERS.map((s) => ({ label: `Kod Şablonu: ${s.name}`, kbd: s.badge, run: async () => { await setStudioMode('code', true); loadStarter(s.id); } })),
+    ...STARTERS.map((s) => ({ label: `Kod Şablonu: ${s.name}`, kbd: s.badge, run: async () => { await setStudioMode('code', { skipAutoRun: true, push: false }); loadStarter(s.id, true); } })),
   ];
 
   let cmdIdx = 0;
@@ -1182,43 +1411,107 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b' && studioMode === 'code') {
       e.preventDefault();
-      openSidebar('explorer');
+      openSidebar('explorer', false, true);
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j' && studioMode === 'code') {
       e.preventDefault();
       devtoolsPanel?.classList.toggle('is-collapsed');
     } else if (e.key === 'Escape') {
-      closeCmd();
-      if (shareModal) shareModal.hidden = true;
-      if (publishModal) publishModal.hidden = true;
+      closeAllModals(true);
       snapCtrl.closeDiff();
     }
   });
 
-  // Boot routing (skip double-run when loading explicit starter!)
+  router = createStudioRouter({
+    onApplyStage: async (stage) => {
+      closeAllModals(false);
+
+      if (stage.view === 'preview' && lastPreviewProject) {
+        enterStandalonePreview(lastPreviewProject);
+        return;
+      }
+      if (inStandalonePreview) {
+        inStandalonePreview = false;
+        if (livePreviewShell) livePreviewShell.hidden = true;
+        if (studioShell) studioShell.hidden = false;
+      }
+
+      if (stage.mode === 'code') {
+        await setStudioMode('code', { skipAutoRun: Boolean(stage.starter), push: false, fromVisualSync: true });
+        if (stage.starter && stage.starter !== currentStarterId) loadStarter(stage.starter, false);
+        if (stage.file && stage.file in state.files && stage.file !== state.activeFile) openFile(stage.file, false);
+        if (stage.panel && SIDEBAR_META[stage.panel]) openSidebar(stage.panel, true, false);
+        else if (!stage.panel && activeSidebar) openSidebar(activeSidebar, false, false);
+        if (Boolean(stage.matrix) !== matrixOn) setMatrixMode(Boolean(stage.matrix), false);
+      } else {
+        await setStudioMode('visual', { push: false });
+        const meta = visualApi.getStateMeta();
+        if (stage.tpl && stage.tpl !== meta.tplId) {
+          visualApi.loadTemplate(stage.tpl, { silent: true, pushHistory: false, remixOverride: stage.remix || '' });
+        } else if (stage.remix && stage.remix !== meta.remixId) {
+          visualApi.applyRemix(stage.remix, { silent: true, pushHistory: false });
+        }
+      }
+
+      if (stage.modal === 'share') openShareModal('preview', false);
+      else if (stage.modal === 'publish') openPublishModal(null, false);
+      else if (stage.modal === 'mock-help') openMockHelpModal(false);
+    },
+  });
+
   const params = new URLSearchParams(window.location.search);
+  const reqView = params.get('view');
   const reqMode = params.get('mode');
   const reqStarter = params.get('starter');
   const reqTpl = params.get('tpl');
+  const reqRemix = params.get('remix');
   const reqPanel = params.get('panel');
+  const reqFile = params.get('file');
+  const reqMatrix = params.get('matrix') === '1' || reqMode === 'matrix';
+
+  if (reqView === 'preview' && shared) {
+    lastPreviewProject = shared;
+    enterStandalonePreview(shared);
+    replaceHistory({ view: 'preview', keepHash: true });
+    return;
+  }
+
+  if (shared && shared.kind === 'visual') {
+    await setStudioMode('visual', { push: false });
+    visualApi.loadFromCode(shared.html, shared.files['styles.css'], {
+      remixId: shared.remixId,
+      name: shared.name,
+    });
+    replaceHistory({ mode: 'visual', remix: shared.remixId, keepHash: true });
+    showToast(`Paylaşılan görsel tasarım yüklendi: ${shared.name} ✓`);
+    return;
+  }
 
   const wantsCode =
     reqMode === 'code' ||
-    reqMode === 'matrix' ||
+    reqMatrix ||
     Boolean(reqStarter) ||
     Boolean(reqPanel) ||
-    Boolean(shared) ||
+    Boolean(shared && shared.kind === 'code') ||
     hasEncryptedHash();
 
   if (wantsCode) {
-    await setStudioMode('code', Boolean(reqStarter) || reqMode === 'matrix');
-    if (reqStarter) loadStarter(reqStarter);
-    if (reqMode === 'matrix') setMatrixMode(true);
-    if (reqPanel && SIDEBAR_META[reqPanel]) openSidebar(reqPanel, true);
+    await setStudioMode('code', { skipAutoRun: Boolean(reqStarter) || reqMatrix, push: false, fromVisualSync: true });
+    if (reqStarter) loadStarter(reqStarter, false);
+    if (reqFile && reqFile in state.files) openFile(reqFile, false);
+    if (reqMatrix) setMatrixMode(true, false);
+    if (reqPanel && SIDEBAR_META[reqPanel]) openSidebar(reqPanel, true, false);
+    replaceHistory({ keepHash: Boolean(shared || hasEncryptedHash()) });
+    if (shared) showToast('Paylaşılan çok dosyalı proje yüklendi ✓');
   } else {
-    await setStudioMode('visual');
-    if (reqTpl) visualApi.loadTemplate(reqTpl, true);
+    await setStudioMode('visual', { push: false });
+    if (reqTpl) {
+      visualApi.loadTemplate(reqTpl, { silent: true, pushHistory: false, remixOverride: reqRemix || '' });
+    } else if (reqRemix) {
+      visualApi.applyRemix(reqRemix, { silent: true, pushHistory: false });
+    }
+    replaceHistory();
   }
 
-  if (params.get('modal') === 'share') setTimeout(openShareModal, 220);
-  if (params.get('modal') === 'publish') setTimeout(() => openPublishModal(null), 220);
+  if (params.get('modal') === 'share') setTimeout(() => openShareModal('preview', false), 220);
+  if (params.get('modal') === 'publish') setTimeout(() => openPublishModal(null, false), 220);
 });

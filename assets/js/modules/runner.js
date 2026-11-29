@@ -337,12 +337,20 @@ const renderAudit = (d, ms) => {
           includeBridge: true,
         };
 
+        const replaceFrameDoc = (fr, docHtml) => {
+          if (!fr || !fr.parentNode) return fr;
+          const fresh = fr.cloneNode(false);
+          fresh.srcdoc = docHtml;
+          fr.replaceWith(fresh);
+          return fresh;
+        };
+
         if (matrixMode) {
           Object.entries(matrixFrames).forEach(([paneKey, fr]) => {
-            if (fr) fr.srcdoc = buildPreviewDocument({ ...baseOpts, paneId: paneKey });
+            if (fr) matrixFrames[paneKey] = replaceFrameDoc(fr, buildPreviewDocument({ ...baseOpts, paneId: paneKey }));
           });
         } else if (iframe) {
-          iframe.srcdoc = buildPreviewDocument({ ...baseOpts, paneId: 'main' });
+          iframe = replaceFrameDoc(iframe, buildPreviewDocument({ ...baseOpts, paneId: 'main' }));
         }
 
         // Broadcast hot-reload to any Dual-Monitor Live Tab!
