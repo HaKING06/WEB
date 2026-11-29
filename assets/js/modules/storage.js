@@ -1,129 +1,158 @@
-// Auto-save, multi-project slots, UTF-8 safe URL hash sharing & standalone HTML export
+// Multi-file Project Persistence, LZ-String URL Sharing, Real .ZIP Project Export (JSZip) & File/ZIP Importer
 
-const ACTIVE_KEY = 'haking_studio_active_v3';
-const SLOTS_KEY = 'haking_studio_slots_v3';
+import { buildPreviewDocument } from './bundler.js';
 
-function toBase64Utf8(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function fromBase64Utf8(b64) {
-  const pad = b64.replace(/-/g, '+').replace(/_/g, '/');
-  const bin = atob(pad);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
+const ACTIVE_KEY = 'haking_studio_pro_active_v4';
+const SLOTS_KEY = 'haking_studio_pro_slots_v4';
 
 export function decodeSharedHash() {
   try {
     const h = window.location.hash || '';
-    if (!h.startsWith('#s=')) return null;
-    const raw = fromBase64Utf8(h.slice(3));
-    const parsed = JSON.parse(raw);
-    if (typeof parsed.html === 'string' && typeof parsed.css === 'string' && typeof parsed.js === 'string') {
-      return parsed;
-    }
-  } catch {}
-  return null;
-}
+      if (h.startsWith('#lz=') && window.LZString) {
+        const json = window.LZString.decompressFromEncodedURIComponent(h.slice(4));
+        if (!json) return null;
+        const parsed = JSON.parse(json);
+        if (parsed && parsed.files && typeof parsed.files === 'object') return parsed;
+      }
+    } catch { }
+    return null;
+  }
 
 export function buildShareUrl(state) {
-  const payload = JSON.stringify({
-    name: state.name || 'HaKING Çalışması',
-    html: state.html,
-    css: state.css,
-    js: state.js,
-  });
-  const encoded = toBase64Utf8(payload);
-  const base = `${window.location.origin}${window.location.pathname}`;
-  return `${base}#s=${encoded}`;
-}
-
-export function saveActiveState(state) {
-  try {
-    localStorage.setItem(ACTIVE_KEY, JSON.stringify(state));
-  } catch {}
-}
-
-export function loadActiveState() {
-  try {
-    const raw = localStorage.getItem(ACTIVE_KEY);
-    if (!raw) return null;
-    const p = JSON.parse(raw);
-    if (typeof p.html === 'string') return p;
-  } catch {}
-  return null;
-}
-
-export function getSavedSlots() {
-  try {
-    return JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]');
-  } catch {
-    return [];
+    const payload = JSON.stringify({
+      name: state.name,
+      packages: state.packages,
+      customCdns: state.customCdns,
+      activeFile: state.activeFile,
+      files: state.files,
+    });
+    const compressed = window.LZString
+      ? window.LZString.compressToEncodedURIComponent(payload)
+      : encodeURIComponent(payload);
+    return `${window.location.origin}${window.location.pathname}#lz=${compressed}`;
   }
-}
 
-export function saveSlot(state) {
-  const list = getSavedSlots();
-  const id = `slot_${Date.now()}`;
-  const entry = {
-    id,
-    name: (state.name || 'Adsız Çalışma').trim() || 'Adsız Çalışma',
-    savedAt: new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }),
-    html: state.html,
-    css: state.css,
-    js: state.js,
-  };
-  const next = [entry, ...list.filter((x) => x.name !== entry.name)].slice(0, 20);
-  localStorage.setItem(SLOTS_KEY, JSON.stringify(next));
-  return next;
-}
+  export function saveActiveState(state) {
+    try {
+      localStorage.setItem(ACTIVE_KEY, JSON.stringify(state));
+    } catch { }
+  }
 
-export function deleteSlot(id) {
-  const next = getSavedSlots().filter((x) => x.id !== id);
-  localStorage.setItem(SLOTS_KEY, JSON.stringify(next));
-  return next;
-}
+  export function loadActiveState() {
+    try {
+      const raw = localStorage.getItem(ACTIVE_KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      if (p && p.files && Object.keys(p.files).length) return p;
+    } catch { }
+    return null;
+  }
 
-export function buildStandaloneHtml(state) {
-  const title = (state.name || 'HaKING WEB Studio Çalışması').replace(/</g, '&lt;');
-  return `<!doctype html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-  <style>
-${state.css}
-  </style>
-</head>
-<body>
-${state.html}
-  <script>
-${state.js}
-  <\/script>
-</body>
-</html>
-`;
-}
+  export function getSavedSlots() {
+    try {
+      return JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
 
-export function downloadStandaloneHtml(state) {
-  const content = buildStandaloneHtml(state);
-  const slug = (state.name || 'haking-calisma')
-    .toLocaleLowerCase('tr-TR')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'haking-calisma';
-  const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${slug}.html`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+  export function saveSlot(state) {
+    const list = getSavedSlots();
+    const entry = {
+      id: `ws_${Date.now()}`,
+      name: (state.name || 'Adsız Proje').trim() || 'Adsız Proje',
+      savedAt: new Date().toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }),
+      fileCount: Object.keys(state.files).length,
+      packages: [...(state.packages || [])],
+      customCdns: [...(state.customCdns || [])],
+      activeFile: state.activeFile,
+      files: { ...state.files },
+    };
+    const next = [entry, ...list.filter((x) => x.name !== entry.name)].slice(0, 20);
+    localStorage.setItem(SLOTS_KEY, JSON.stringify(next));
+    return next;
+  }
+
+  export function deleteSlot(id) {
+    const next = getSavedSlots().filter((x) => x.id !== id);
+    localStorage.setItem(SLOTS_KEY, JSON.stringify(next));
+    return next;
+  }
+
+    function slugify(name) {
+      return (
+        String(name || 'haking-project')
+          .toLocaleLowerCase('tr-TR')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'haking-project'
+      );
+    }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }
+
+      export function exportSingleHtml(state) {
+        const html = buildPreviewDocument({
+          files: state.files,
+          packages: state.packages,
+          customCdns: state.customCdns,
+          runId: 0,
+          includeBridge: false,
+        });
+        triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), `${slugify(state.name)}.html`);
+      }
+
+      export async function exportProjectZip(state) {
+        if (!window.JSZip) throw new Error('JSZip yüklenemedi');
+        const zip = new window.JSZip();
+        const folder = zip.folder(slugify(state.name));
+
+        // Add complete standalone index.html + all separate source files + README.md
+        Object.entries(state.files).forEach(([fname, content]) => {
+          folder.file(fname, content);
+        });
+
+        folder.file(
+          'standalone-bundle.html',
+          buildPreviewDocument({
+            files: state.files,
+            packages: state.packages,
+            customCdns: state.customCdns,
+            runId: 0,
+            includeBridge: false,
+          })
+        );
+
+        folder.file(
+          'README.md',
+          `# ${state.name}\n\nBu proje [HaKING WEB Studio](https://web.haking.tr/) ile oluşturulup dışa aktarıldı.\n\n## Dosyalar\n${Object.keys(state.files).map((f) => `- \`${f}\``).join('\n')}\n- \`standalone-bundle.html\` (Doğrudan tarayıcıda açılabilir birleşik sürüm)\n`
+        );
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        triggerDownload(blob, `${slugify(state.name)}.zip`);
+      }
+
+      export async function importLocalFile(file) {
+        if (file.name.toLowerCase().endsWith('.zip') && window.JSZip) {
+          const zip = await window.JSZip.loadAsync(file);
+          const files = {};
+          const entries = Object.values(zip.files).filter((f) => !f.dir && /\.(html|css|js|jsx|ts|json|svg|md)$/i.test(f.name));
+          for (const ent of entries.slice(0, 20)) {
+            const baseName = ent.name.split('/').pop();
+            if (baseName && baseName !== 'standalone-bundle.html') {
+              files[baseName] = await ent.async('string');
+            }
+          }
+          return { type: 'zip', name: file.name.replace(/\.zip$/i, ''), files };
+        }
+        const text = await file.text();
+        return { type: 'single', filename: file.name, content: text };
+      }

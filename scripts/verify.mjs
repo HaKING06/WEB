@@ -10,6 +10,7 @@ const errors = [];
 const requiredFiles = [
   'index.html',
   '404.html',
+  'package.json',
   'README.md',
   'LICENSE',
   'robots.txt',
@@ -23,13 +24,24 @@ const requiredFiles = [
   'assets/js/main.js',
   'assets/js/data/starters.js',
   'assets/js/data/components.js',
+  'assets/js/data/packages.js',
   'assets/js/modules/theme.js',
-  'assets/js/modules/syntax.js',
+  'assets/js/modules/monaco-editor.js',
+  'assets/js/modules/prettier-fmt.js',
+  'assets/js/modules/bundler.js',
   'assets/js/modules/runner.js',
   'assets/js/modules/viewport.js',
   'assets/js/modules/storage.js',
   'assets/js/modules/css-lab.js',
   'assets/js/modules/library.js',
+  'assets/vendor/jszip.min.js',
+  'assets/vendor/lz-string.min.js',
+  'assets/vendor/lucide.min.js',
+  'assets/vendor/prettier-standalone.js',
+  'assets/vendor/prettier-html.js',
+  'assets/vendor/prettier-postcss.js',
+  'assets/vendor/prettier-babel.js',
+  'assets/vendor/prettier-estree.js',
   'assets/images/brand/logo-64.png',
   'assets/images/brand/logo-192.png',
   'assets/images/brand/logo-512.png',
@@ -44,42 +56,63 @@ for (const rel of requiredFiles) {
   }
 }
 
-const jsFiles = requiredFiles.filter((f) => f.endsWith('.js'));
-for (const js of jsFiles) {
-  try {
-    execFileSync(process.execPath, ['--check', path.join(ROOT, js)], { stdio: 'pipe' });
-  } catch (err) {
-    errors.push(`JS syntax error in ${js}: ${err.message}`);
+  const ownCss = requiredFiles.filter((f) => f.startsWith('assets/css/') && f.endsWith('.css'));
+  for (const css of ownCss) {
+    const raw = fs.readFileSync(path.join(ROOT, css), 'utf8');
+    const opens = (raw.match(/\{/g) || []).length;
+    const closes = (raw.match(/\}/g) || []).length;
+    if (opens !== closes) {
+      errors.push(`Unbalanced CSS braces in ${css}: ${opens} '{' vs ${closes} '}'`);
+    }
   }
-}
 
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-if (!html.startsWith('<!doctype html>')) errors.push('index.html missing <!doctype html>');
-if (/generativelanguage\.googleapis\.com|BENIM_GIZLI_API_ANAHTARIM|ai-overlay|_AI_SOHBET|cursor:\s*none/i.test(html)) {
-  errors.push('index.html contains forbidden legacy AI chat / secret / cursor:none code');
-}
-
-const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-if (!ldMatches.length) errors.push('index.html missing JSON-LD');
-for (const m of ldMatches) {
-  try { JSON.parse(m[1]); }
-  catch (e) { errors.push(`Invalid JSON-LD: ${e.message}`); }
-}
-
-const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
-for (const ref of refs) {
-  if (/^(https?:|mailto:|#|data:)/i.test(ref)) continue;
-  const clean = ref.split('#')[0].split('?')[0];
-  if (clean && !fs.existsSync(path.join(ROOT, clean))) {
-    errors.push(`Broken local reference in index.html: ${ref}`);
+  const ownJs = requiredFiles.filter((f) => f.startsWith('assets/js/') && f.endsWith('.js'));
+  for (const js of ownJs) {
+    try {
+      execFileSync(process.execPath, ['--check', path.join(ROOT, js)], { stdio: 'pipe' });
+    } catch (err) {
+      errors.push(`JS syntax error in ${js}: ${err.message}`);
+    }
   }
-}
 
-JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  if (!html.startsWith('<!doctype html>')) errors.push('index.html missing <!doctype html>');
+  if (/generativelanguage\.googleapis\.com|BENIM_GIZLI_API_ANAHTARIM|ai-overlay|_AI_SOHBET|cursor:\s*none/i.test(html)) {
+    errors.push('index.html contains forbidden legacy code');
+  }
 
-if (errors.length) {
-  console.error('VERIFY FAILED:');
-  errors.forEach((e) => console.error('  X', e));
-  process.exit(1);
-}
-console.log(`VERIFIED HaKING WEB Studio v3.0 | ${requiredFiles.length} verified files | 0 errors`);
+  const inlineScripts = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi)];
+  for (const m of inlineScripts) {
+    if (/type="application\/ld\+json"/i.test(m[0]) || /\bsrc="/i.test(m[0])) continue;
+    try {
+      new Function(m[1]);
+    } catch (e) {
+      errors.push(`Invalid inline script in index.html: ${e.message}`);
+    }
+  }
+
+  const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (!ldMatches.length) errors.push('index.html missing JSON-LD');
+  for (const m of ldMatches) {
+    try { JSON.parse(m[1]); }
+    catch (e) { errors.push(`Invalid JSON-LD: ${e.message}`); }
+  }
+
+  const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+  for (const ref of refs) {
+    if (/^(https?:|mailto:|#|data:)/i.test(ref)) continue;
+    const clean = ref.split('#')[0].split('?')[0];
+    if (clean && !fs.existsSync(path.join(ROOT, clean))) {
+      errors.push(`Broken local reference in index.html: ${ref}`);
+    }
+  }
+
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+
+  if (errors.length) {
+    console.error('VERIFY FAILED:');
+    errors.forEach((e) => console.error('  X', e));
+    process.exit(1);
+  }
+  console.log(`VERIFIED HaKING WEB Studio PRO v4.0 | ${requiredFiles.length} verified files | 0 errors`);
