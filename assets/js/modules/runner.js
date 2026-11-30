@@ -330,6 +330,7 @@ export function createRunner({
 
       const baseOpts = {
         files: projectState.files,
+        activeHtml: projectState.activeFile?.endsWith('.html') ? projectState.activeFile : 'index.html',
         packages: projectState.packages,
         customCdns: projectState.customCdns,
         mockRoutes: projectState.mockRoutes || [],

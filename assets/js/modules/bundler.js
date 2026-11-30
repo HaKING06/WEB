@@ -46,50 +46,51 @@ function resolveVirtualImports(entryCode, filesMap) {
   return rewriteImports(entryCode, new Set());
 }
 
-  export function buildPreviewDocument({
-    files,
-    packages = [],
-    customCdns = [],
-    mockRoutes = [],
-    runId = 0,
-    paneId = 'main',
-    includeBridge = true,
-  }) {
-    const fileNames = Object.keys(files);
-    const htmlFile = files['index.html'] ?? '';
-    const cssBundle = fileNames
-      .filter((f) => f.endsWith('.css'))
-      .map((f) => `/* === ${f} === */\n${files[f]}`)
-      .join('\n\n');
+export function buildPreviewDocument({
+  files,
+  activeHtml = 'index.html',
+  packages = [],
+  customCdns = [],
+  mockRoutes = [],
+  runId = 0,
+  paneId = 'main',
+  includeBridge = true,
+}) {
+  const fileNames = Object.keys(files);
+  const htmlFile = (activeHtml && activeHtml.endsWith('.html') && files[activeHtml] !== undefined ? files[activeHtml] : files['index.html']) ?? '';
+  const cssBundle = fileNames
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => `/* === ${f} === */\n${files[f]}`)
+    .join('\n\n');
 
-    const jsxFiles = fileNames.filter((f) => f.endsWith('.jsx') || f.endsWith('.tsx'));
-    const jsFiles = fileNames.filter((f) => f.endsWith('.js') || f.endsWith('.mjs'));
-    const entryJsName = jsFiles.includes('app.js') ? 'app.js' : jsFiles.includes('main.js') ? 'main.js' : jsFiles[0];
+  const jsxFiles = fileNames.filter((f) => f.endsWith('.jsx') || f.endsWith('.tsx'));
+  const jsFiles = fileNames.filter((f) => f.endsWith('.js') || f.endsWith('.mjs'));
+  const entryJsName = jsFiles.includes('app.js') ? 'app.js' : jsFiles.includes('main.js') ? 'main.js' : jsFiles[0];
 
-    const activePkgs = CURATED_PACKAGES.filter((p) => packages.includes(p.id));
-    const needsBabel = jsxFiles.length > 0 || activePkgs.some((p) => p.needsBabel);
+  const activePkgs = CURATED_PACKAGES.filter((p) => packages.includes(p.id));
+  const needsBabel = jsxFiles.length > 0 || activePkgs.some((p) => p.needsBabel);
 
-    const headStyles = [
-      ...activePkgs.flatMap((p) => p.styles || []),
-      ...customCdns.filter((c) => c.isCss).map((c) => c.url),
-    ]
-      .map((u) => `<link rel="stylesheet" href="${u}">`)
-      .join('\n');
+  const headStyles = [
+    ...activePkgs.flatMap((p) => p.styles || []),
+    ...customCdns.filter((c) => c.isCss).map((c) => c.url),
+  ]
+    .map((u) => `<link rel="stylesheet" href="${u}">`)
+    .join('\n');
 
-    const headScripts = [
-      ...activePkgs.flatMap((p) => p.scripts || []),
-      ...(needsBabel ? ['https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js'] : []),
-      ...customCdns.filter((c) => !c.isCss).map((c) => c.url),
-    ]
-      .map((u) => `<script src="${u}"><\/script>`)
-      .join('\n');
+  const headScripts = [
+    ...activePkgs.flatMap((p) => p.scripts || []),
+    ...(needsBabel ? ['https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js'] : []),
+    ...customCdns.filter((c) => !c.isCss).map((c) => c.url),
+  ]
+    .map((u) => `<script src="${u}"><\/script>`)
+    .join('\n');
 
-    const serializedRoutes = JSON.stringify(
-      (mockRoutes || []).filter((r) => r && r.enabled !== false)
-    ).replace(/<\/script>/gi, '<\\/script>');
+  const serializedRoutes = JSON.stringify(
+    (mockRoutes || []).filter((r) => r && r.enabled !== false)
+  ).replace(/<\/script>/gi, '<\\/script>');
 
-    const bridgeScript = includeBridge
-      ? `<script>
+  const bridgeScript = includeBridge
+    ? `<script>
 (function(){
   const RUN_ID = ${Number(runId) || 0};
   const PANE_ID = ${JSON.stringify(paneId)};
@@ -527,26 +528,26 @@ function resolveVirtualImports(entryCode, filesMap) {
   });
 })();
 <\/script>`
-      : '';
+    : '';
 
-    let scriptTags = '';
-    if (jsxFiles.length) {
-      scriptTags = jsxFiles
-        .map((f) => {
-          const safe = String(files[f] || '').replace(/<\/script>/gi, '<\\/script>');
-          return `<script type="text/babel" data-presets="react">\n${safe}\n<\/script>`;
-        })
-        .join('\n');
-    } else if (entryJsName) {
-      const resolved = resolveVirtualImports(files[entryJsName] || '', files);
-      const safe = resolved.replace(/<\/script>/gi, '<\\/script>');
-      const usesModule = /\b(import|export)\b/.test(files[entryJsName] || '');
-      scriptTags = usesModule
-        ? `<script type="module">\n${safe}\n<\/script>`
-        : `<script>\ntry {\n${safe}\n} catch (e) { console.error(e); }\n<\/script>`;
-    }
+  let scriptTags = '';
+  if (jsxFiles.length) {
+    scriptTags = jsxFiles
+      .map((f) => {
+        const safe = String(files[f] || '').replace(/<\/script>/gi, '<\\/script>');
+        return `<script type="text/babel" data-presets="react">\n${safe}\n<\/script>`;
+      })
+      .join('\n');
+  } else if (entryJsName) {
+    const resolved = resolveVirtualImports(files[entryJsName] || '', files);
+    const safe = resolved.replace(/<\/script>/gi, '<\\/script>');
+    const usesModule = /\b(import|export)\b/.test(files[entryJsName] || '');
+    scriptTags = usesModule
+      ? `<script type="module">\n${safe}\n<\/script>`
+      : `<script>\ntry {\n${safe}\n} catch (e) { console.error(e); }\n<\/script>`;
+  }
 
-    return `<!doctype html>
+  return `<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -563,4 +564,4 @@ ${htmlFile}
 ${scriptTags}
 </body>
 </html>`;
-  }
+}

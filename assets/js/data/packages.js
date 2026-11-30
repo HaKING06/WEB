@@ -1,4 +1,4 @@
-// Curated external frameworks & CDN libraries + live cdnjs search support
+// Curated external frameworks & CDN libraries + live cdnjs search support (16 ready libraries)
 
 export const CURATED_PACKAGES = [
   {
@@ -22,6 +22,33 @@ export const CURATED_PACKAGES = [
     ],
     styles: [],
     needsBabel: true,
+  },
+  {
+    id: 'vue3',
+    name: 'Vue 3',
+    version: '3.5.13',
+    category: 'Framework',
+    desc: 'Reaktif ve sade şablon sözdizimine sahip modern JavaScript framework.',
+    scripts: ['https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js'],
+    styles: [],
+  },
+  {
+    id: 'htmx',
+    name: 'HTMX',
+    version: '2.0.4',
+    category: 'Framework',
+    desc: 'JS yazmadan doğrudan HTML nitelikleriyle (hx-get, hx-swap) dinamik arayüzler.',
+    scripts: ['https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js'],
+    styles: [],
+  },
+  {
+    id: 'alpinejs',
+    name: 'Alpine.js',
+    version: '3.14.8',
+    category: 'Framework',
+    desc: 'HTML içinde doğrudan reaktif x-data / x-on sözdizimi sunan hafif framework.',
+    scripts: ['https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js'],
+    styles: [],
   },
   {
     id: 'chartjs',
@@ -51,21 +78,39 @@ export const CURATED_PACKAGES = [
     styles: [],
   },
   {
+    id: 'aos',
+    name: 'AOS (Scroll Animasyon)',
+    version: '2.3.4',
+    category: 'Animasyon',
+    desc: 'Sayfayı kaydırdıkça öğelere otomatik giriş animasyonu ekler (data-aos).',
+    styles: ['https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css'],
+    scripts: ['https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js'],
+  },
+  {
+    id: 'swiper',
+    name: 'Swiper.js Slider',
+    version: '11.2.4',
+    category: 'Bileşen',
+    desc: 'Dokunmatik uyumlu modern görsel karusel ve ürün kaydırıcı kütüphanesi.',
+    styles: ['https://cdn.jsdelivr.net/npm/swiper@11.2.4/swiper-bundle.min.css'],
+    scripts: ['https://cdn.jsdelivr.net/npm/swiper@11.2.4/swiper-bundle.min.js'],
+  },
+  {
+    id: 'leaflet',
+    name: 'Leaflet Harita',
+    version: '1.9.4',
+    category: 'Harita',
+    desc: 'API anahtarı gerektirmeden ücretsiz OpenStreetMap etkileşimli haritalar ekler.',
+    styles: ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'],
+    scripts: ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'],
+  },
+  {
     id: 'lucide',
     name: 'Lucide Icons',
     version: '0.469.0',
     category: 'İkon',
     desc: '1.500+ keskin, özelleştirilebilir açık kaynak SVG arayüz ikonu.',
     scripts: ['https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js'],
-    styles: [],
-  },
-  {
-    id: 'alpinejs',
-    name: 'Alpine.js',
-    version: '3.14.8',
-    category: 'Framework',
-    desc: 'HTML içinde doğrudan reaktif x-data / x-on sözdizimi sunan hafif framework.',
-    scripts: ['https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js'],
     styles: [],
   },
   {
@@ -85,6 +130,15 @@ export const CURATED_PACKAGES = [
     desc: 'Tek CSS sınıfıyla eklenen hazır giriş/vurgulama animasyonları.',
     styles: ['https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css'],
     scripts: [],
+  },
+  {
+    id: 'marked',
+    name: 'Marked (Markdown)',
+    version: '15.0.6',
+    category: 'Yardımcı',
+    desc: 'Markdown metinlerini tarayıcıda anında temiz HTML çıktısına dönüştürür.',
+    scripts: ['https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js'],
+    styles: [],
   },
   {
     id: 'confetti',

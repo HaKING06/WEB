@@ -14,6 +14,10 @@ const requiredFiles = [
   'ucretsiz-kod-editoru.html',
   'sablonlar.html',
   'rehber.html',
+  'cv-sitesi-yap.html',
+  'isletme-sitesi-yap.html',
+  'codepen-alternatifi.html',
+  'iletisim.html',
   'live.html',
   '404.html',
   'package.json',
@@ -56,6 +60,7 @@ const requiredFiles = [
   'assets/js/modules/publish-and-disk.js',
   'assets/js/modules/code-cleaner.js',
   'assets/js/modules/router.js',
+  'assets/js/modules/site-audit.js',
   'assets/vendor/grapes.min.js',
   'assets/vendor/grapes.min.css',
   'assets/vendor/jszip.min.js',
@@ -73,6 +78,12 @@ const requiredFiles = [
   'assets/images/brand/apple-touch-icon.png',
   'assets/images/brand/poster-web.webp',
   'assets/images/brand/og-web.png',
+  'assets/images/templates/cv-portrait.webp',
+  'assets/images/templates/agency-studio.webp',
+  'assets/images/templates/cafe-artisan.webp',
+  'assets/images/templates/boutique-product.webp',
+  'assets/images/templates/workspace-laptop.webp',
+  'assets/images/templates/editorial-grid.webp',
 ];
 
 for (const rel of requiredFiles) {
@@ -111,6 +122,10 @@ const indexableHtmls = [
   'ucretsiz-kod-editoru.html',
   'sablonlar.html',
   'rehber.html',
+  'cv-sitesi-yap.html',
+  'isletme-sitesi-yap.html',
+  'codepen-alternatifi.html',
+  'iletisim.html',
 ];
 
 for (const htmlRel of [...indexableHtmls, 'live.html', '404.html']) {
@@ -144,7 +159,7 @@ for (const htmlRel of [...indexableHtmls, 'live.html', '404.html']) {
 
   const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
   for (const ref of refs) {
-    if (/^(https?:|mailto:|#|data:)/i.test(ref)) continue;
+    if (/^(https?:|mailto:|tel:|#|data:)/i.test(ref)) continue;
     const clean = ref.split('#')[0].split('?')[0];
     if (clean && !fs.existsSync(path.join(ROOT, clean))) {
       errors.push(`Broken local reference in ${htmlRel}: ${ref}`);
@@ -160,4 +175,4 @@ if (errors.length) {
   errors.forEach((e) => console.error('  X', e));
   process.exit(1);
 }
-console.log(`VERIFIED TUVAL v7.0 | ${requiredFiles.length} verified files | 0 errors`);
+console.log(`VERIFIED TUVAL v8.0 | ${requiredFiles.length} verified files | ${indexableHtmls.length} SEO pages | 0 errors`);

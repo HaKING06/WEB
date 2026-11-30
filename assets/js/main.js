@@ -1,4 +1,4 @@
-// TUVAL v7.0 — Dual-Mode Orchestrator + Mobile Live QR Preview + Prettier Code Sync + Mock API Guide + SPA History Router
+// TUVAL v8.0 — Dual-Mode Orchestrator + Multi-Page No-Code + Live SEO Audit + Instant-Scan QR + Prettier Sync + SPA History Router
 import { STARTERS } from './data/starters.js';
 import { CURATED_PACKAGES, searchCdnjs } from './data/packages.js';
 import { initTheme } from './modules/theme.js';
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     toastEl.textContent = msg;
     toastEl.classList.add('is-show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2800);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2900);
   };
 
   const themeCtrl = initTheme((mode) => {
@@ -242,12 +242,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     },
     onTokens: (tokens) => tokensCtrl?.update(tokens),
     onTextEdited: ({ oldText, newText }) => {
-      const html = state.files['index.html'] || '';
+      const targetHtml = state.activeFile?.endsWith('.html') ? state.activeFile : 'index.html';
+      const html = state.files[targetHtml] || '';
       if (oldText && html.includes(oldText)) {
-        state.files['index.html'] = html.replace(oldText, newText);
+        state.files[targetHtml] = html.replace(oldText, newText);
         editorApi?.syncAllFiles(state.files, state.activeFile);
         saveActiveState(state);
-        showToast("Görsel düzenleme index.html'e işlendi ✓");
+        showToast(`Görsel düzenleme ${targetHtml}'e işlendi ✓`);
       }
     },
     onCommitCssRule: (cssRule, hasChanges) => {
@@ -355,10 +356,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const openFile = (fname, push = true) => {
     if (!(fname in state.files)) return;
+    const prevWasHtml = state.activeFile?.endsWith('.html');
     state.activeFile = fname;
     editorApi?.openFile(fname, state.files[fname]);
     renderFileUI();
     saveActiveState(state);
+    if (fname.endsWith('.html') || prevWasHtml) scheduleRun(true);
     if (push) pushHistory();
   };
 
@@ -375,6 +378,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (shareModal) shareModal.hidden = true;
     if (mockHelpModal) mockHelpModal.hidden = true;
     if (cmdModal) cmdModal.hidden = true;
+    const auditM = document.getElementById('audit-modal');
+    if (auditM) auditM.hidden = true;
+    const newPgM = document.getElementById('new-page-modal');
+    if (newPgM) newPgM.hidden = true;
   };
 
   const openPublishModal = (overrideCode = null) => {
@@ -408,11 +415,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         domain: pubDomain?.value,
         author: pubAuthor?.value,
         files: filesForPub,
+        pages: publishPayloadOverride?.pages || null,
         packages: publishPayloadOverride ? [] : state.packages,
         customCdns: publishPayloadOverride ? [] : state.customCdns,
       });
-      closeAllModals(true);
-      showToast('Yayına hazır SEO .ZIP paketi indirildi 🚀');
+      closeAllModals();
+      const count = publishPayloadOverride?.pages?.length || 1;
+      showToast(`Yayına hazır SEO .ZIP + README (${count} sayfa) indirildi 🚀`);
     } catch (err) {
       showToast('Paketleme hatası: ' + err.message);
     }
@@ -424,11 +433,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.name = code.name || 'TUVAL Görsel Proje';
     state.packages = [];
     state.customCdns = [];
-    state.files = {
-      'index.html': code.html,
-      'styles.css': code.css,
-      'app.js': '// TUVAL Görsel Tasarımından temiz biçimlendirilmiş olarak aktarıldı\nconsole.info("TUVAL görsel tasarım kodu hazır!");\n',
-    };
+    const nextFiles = {};
+    if (Array.isArray(code.pages) && code.pages.length) {
+      code.pages.forEach((pg) => {
+        nextFiles[pg.filename] = pg.html;
+      });
+    } else {
+      nextFiles['index.html'] = code.html;
+    }
+    nextFiles['styles.css'] = code.css;
+    nextFiles['app.js'] = '// TUVAL Görsel Tasarımından Prettier ile temiz aktarıldı\nconsole.info("TUVAL çok sayfalı proje hazır!");\n';
+    state.files = nextFiles;
     state.activeFile = 'index.html';
     currentStarterId = '';
     if (nameInput) nameInput.value = state.name;
@@ -449,7 +464,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       editorApi?.syncAllFiles(state.files, 'index.html');
       renderPackages();
       scheduleRun(true);
-      showToast('Görsel tasarımınız Prettier ile temiz çok satırlı HTML/CSS olarak aktarıldı ✓');
+      const pgCount = code.pages?.length || 1;
+      showToast(`Görsel tasarımınız (${pgCount} sayfa) temiz çok satırlı HTML/CSS olarak Monaco IDE'ye aktarıldı ✓`);
     },
   });
 
@@ -488,7 +504,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     } else {
       if (fileLangEl) fileLangEl.textContent = 'TUVAL · Kodsuz Tasarım Tuvali';
-      if (cursorPosEl) cursorPosEl.textContent = 'Kolay Düzenle · 10 Marka Remix';
+      if (cursorPosEl) cursorPosEl.textContent = 'Serbest Sürükle · Çok Sayfalı · 10 Şablon';
       visualApi.ensureInit();
     }
 
@@ -500,7 +516,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   );
 
   document.getElementById('code-to-visual-btn')?.addEventListener('click', async () => {
-    const html = state.files['index.html'] || '';
+    const htmlFile = state.activeFile?.endsWith('.html') ? state.activeFile : 'index.html';
+    const html = state.files[htmlFile] || '';
     const css = Object.entries(state.files)
       .filter(([k]) => k.endsWith('.css'))
       .map(([, v]) => v)
@@ -566,7 +583,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   openTabsEl?.addEventListener('click', handleFileSelect);
 
   document.getElementById('new-file-btn')?.addEventListener('click', () => {
-    const raw = window.prompt('Yeni dosya adı (ör. helpers.js, theme.css, data.json, Card.jsx):', 'module.js')?.trim();
+    const raw = window.prompt('Yeni dosya adı (ör. hakkimizda.html, helpers.js, theme.css, Card.jsx):', 'module.js')?.trim();
     if (!raw) return;
     const clean = raw.replace(/[^a-zA-Z0-9._-]/g, '');
     if (!clean || clean in state.files) {
@@ -577,9 +594,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? '{\n  "title": "Yeni Veri"\n}\n'
       : clean.endsWith('.css')
         ? '/* Yeni stil dosyası */\n'
-        : clean.endsWith('.jsx')
-          ? 'function YeniBilesen() {\n  return <div className="p-4">Merhaba JSX</div>;\n}\n'
-          : '// Yeni modül\nexport const version = "1.0";\n';
+        : clean.endsWith('.html')
+          ? '<section class="tv-hero"><div class="tv-wrap"><h1 class="tv-h1">Yeni Sayfa</h1></div></section>\n'
+          : clean.endsWith('.jsx')
+            ? 'function YeniBilesen() {\n  return <div className="p-4">Merhaba JSX</div>;\n}\n'
+            : '// Yeni modül\nexport const version = "1.0";\n';
     state.files[clean] = starterContent;
     state.activeFile = clean;
     editorApi?.syncAllFiles(state.files, clean);
@@ -597,7 +616,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const SIDEBAR_META = {
     explorer: { title: 'Dosya Gezgini', wide: false },
     mockapi: { title: 'Sanal Mock REST API', wide: true },
-    packages: { title: 'Paketler & CDN', wide: true },
+    packages: { title: '16 Framework & CDN', wide: true },
     tokens: { title: 'Tasarım Token Çıkarıcı', wide: true },
     history: { title: 'Zaman Çizelgesi & Diff', wide: true },
     library: { title: 'UI Bileşenleri', wide: true },
@@ -684,7 +703,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ),
       });
     }
-    closeAllModals(false);
+    closeAllModals();
     await setStudioMode('code', { skipAutoRun: false, push: false });
     openSidebar('mockapi', true, true);
     switchDtTab('network');
@@ -945,7 +964,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     let url = '';
     let imagesStripped = false;
 
-    // Uploaded photos (base64) can be MBs — they must NEVER be placed into a link/QR.
     if (payload.kind === 'visual') {
       const strippedHtml = stripInlineDataImages(payload.html);
       const strippedCss = stripInlineDataImages(payload.extraCss || '');
@@ -984,7 +1002,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ? 'QR kodu okuttuğunda yaptığın site doğrudan telefon ekranında <strong>tam ekran canlı önizleme</strong> olarak açılır. Hiçbir veri sunucuya gönderilmez.'
           : 'Bu bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
         (imagesStripped
-          ? '<br><br><strong style="color:var(--warn);">📷 Not:</strong> Yüklediğin fotoğraflar link/QR içine sığmaz; telefonda yer tutucu görsel görünür. Fotoğraflı tam siteyi görmek için <strong>.ZIP İndir</strong> ile yayınla.'
+          ? '<br><br><strong style="color:var(--warn);">📷 Not:</strong> Yüklediğin fotoğraflar link/QR içine sığmaz; telefonda yer tutucu görsel görünür. Fotoğraflı tam siteyi yayınlamak için <strong>.ZIP İndir</strong> kullan.'
           : '');
     }
 
@@ -1323,18 +1341,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   const COMMANDS = [
     { label: 'Kodsuz Görsel Tasarım Tuvaline Geç', kbd: 'Visual', run: () => setStudioMode('visual', { push: true }) },
     { label: 'Kod & Test IDE Moduna Geç (Monaco)', kbd: 'Code', run: () => setStudioMode('code', { push: true }) },
-    { label: 'Mobil Canlı QR Önizleme & Paylaşım', kbd: 'QR', run: () => openShareModal('preview', true) },
-    { label: 'Yayına Hazır SEO .ZIP Paketi Oluştur', kbd: 'SEO ZIP', run: async () => openPublishModal(studioMode === 'visual' ? await visualApi.getCleanCode() : null, true) },
+    { label: 'Canlı Site Sağlık, Boş Link & Google SEO Röntgeni', kbd: 'Skor', run: async () => { await setStudioMode('visual', { push: false }); visualApi.openAuditModal(); } },
+    { label: 'Fotoğraflı Pro Kişisel CV Şablonunu Aç', kbd: 'Pro CV', run: async () => { await setStudioMode('visual', { push: false }); visualApi.loadTemplate('kisisel-cv'); } },
+    { label: 'Mobil Canlı QR Önizleme & Paylaşım', kbd: 'QR', run: () => openShareModal('preview') },
+    { label: 'Yayına Hazır Çok Sayfalı SEO .ZIP + README İndir', kbd: 'SEO ZIP', run: async () => openPublishModal(studioMode === 'visual' ? await visualApi.getCleanCode() : null) },
     { label: '3 Cihaz Senkron Matrisini Aç/Kapat (Polypane)', kbd: 'Matris 3×', run: async () => { await setStudioMode('code', { skipAutoRun: true, push: false }); setMatrixMode(!matrixOn, true); } },
     { label: 'Sanal Mock REST API Sunucusunu Aç', kbd: 'Mock API', run: async () => { await setStudioMode('code', { push: false }); openSidebar('mockapi', true, true); } },
-    { label: 'Sanal Mock REST API Nasıl Kullanılır?', kbd: 'Rehber', run: () => openMockHelpModal(true) },
+    { label: 'Sanal Mock REST API Nasıl Kullanılır?', kbd: 'Rehber', run: () => openMockHelpModal() },
+    { label: '16 Framework & CDN Paket Yöneticisini Aç', kbd: 'CDN', run: async () => { await setStudioMode('code', { push: false }); openSidebar('packages', true, true); } },
     { label: 'Otomatik Tasarım Token Çıkarıcıyı Aç', kbd: 'Tokens', run: async () => { await setStudioMode('code', { push: false }); openSidebar('tokens', true, true); } },
     { label: 'Zaman Çizelgesi Snapshot & Monaco Diff', kbd: 'Diff', run: async () => { await setStudioMode('code', { push: false }); openSidebar('history', true, true); } },
     { label: '2. Monitörde Canlı Hot-Reload Sekmesi Aç', kbd: 'Live Tab', run: openLiveTab },
     { label: 'Prettier 3 ile Kodu Biçimlendir', kbd: 'Shift+Alt+F', run: runPrettier },
     { label: 'Temayı Değiştir (Mat Grafit / İsviçre Kâğıt)', kbd: 'Theme', run: () => themeCtrl.toggle() },
+    { label: 'Yardım, İş Birliği & Reklam (web@haking.tr)', kbd: 'İletişim', run: () => { window.location.href = 'iletisim.html'; } },
     { label: 'TUVAL Hakkında & Platform Karşılaştırması', kbd: 'Hakkında', run: () => { window.location.href = 'hakkinda.html'; } },
-    { label: '12+ Ücretsiz Hazır Şablon Galerisi', kbd: 'Şablonlar', run: () => { window.location.href = 'sablonlar.html'; } },
+    { label: '16 Ücretsiz Hazır Şablon Galerisi', kbd: 'Şablonlar', run: () => { window.location.href = 'sablonlar.html'; } },
     ...STARTERS.map((s) => ({ label: `Kod Şablonu: ${s.name}`, kbd: s.badge, run: async () => { await setStudioMode('code', { skipAutoRun: true, push: false }); loadStarter(s.id, true); } })),
   ];
 
@@ -1421,14 +1443,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       e.preventDefault();
       devtoolsPanel?.classList.toggle('is-collapsed');
     } else if (e.key === 'Escape') {
-      closeAllModals(true);
+      closeAllModals();
       snapCtrl.closeDiff();
     }
   });
 
   router = createStudioRouter({
     onApplyStage: async (stage) => {
-      closeAllModals(false);
+      closeAllModals();
 
       if (stage.view === 'preview' && lastPreviewProject) {
         enterStandalonePreview(lastPreviewProject);
@@ -1456,10 +1478,6 @@ document.addEventListener('DOMContentLoaded', async () => {
           visualApi.applyRemix(stage.remix, { silent: true, pushHistory: false });
         }
       }
-
-      if (stage.modal === 'share') openShareModal('preview', false);
-      else if (stage.modal === 'publish') openPublishModal(null, false);
-      else if (stage.modal === 'mock-help') openMockHelpModal(false);
     },
   });
 
@@ -1517,6 +1535,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     replaceHistory();
   }
 
-  if (params.get('modal') === 'share') setTimeout(() => openShareModal('preview', false), 220);
-  if (params.get('modal') === 'publish') setTimeout(() => openPublishModal(null, false), 220);
+  if (params.get('modal') === 'share') setTimeout(() => openShareModal('preview'), 220);
+  if (params.get('modal') === 'publish') setTimeout(() => openPublishModal(null), 220);
+  if (params.get('modal') === 'audit') setTimeout(() => visualApi.openAuditModal(), 350);
 });

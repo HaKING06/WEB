@@ -1,4 +1,4 @@
-// 22 Categorized No-Code Visual Blocks with Miniature Architectural Wireframes (100% Turkish UI)
+// TUVAL v8.0 — 26 Categorized No-Code Visual Blocks with Miniature Architectural Wireframes + 20 Crisp Inline SVG Icons
 
 const wf = (inner) =>
   `<svg viewBox="0 0 88 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
@@ -15,6 +15,15 @@ export const VISUAL_BLOCKS = [
     content: `<header class="tv-nav"><div class="tv-wrap tv-nav-in"><a class="tv-logo" href="#">MARKA</a><nav class="tv-links"><a href="#hizmetler">Hakkında</a><a href="#projeler">Hizmetler</a><a href="#iletisim" class="tv-btn">İletişim</a></nav></div></header>`,
   },
   {
+    id: 'sec-hero-photo',
+    label: 'Fotoğraflı Hero',
+    shortDesc: 'Sol başlık + sağda kapak görseli',
+    category: 'Hazır Bölümler',
+    catKey: 'sections',
+    thumb: wf('<rect x="6" y="10" width="38" height="6" rx="2" fill="currentColor" opacity=".8"/><rect x="6" y="19" width="32" height="4" rx="1.5" fill="currentColor" opacity=".3"/><rect x="6" y="27" width="18" height="7" rx="3" fill="var(--accent)"/><rect x="48" y="8" width="34" height="28" rx="4" fill="var(--accent)" opacity=".2" stroke="var(--accent)"/>'),
+    content: `<section class="tv-hero"><div class="tv-wrap tv-hero-split"><div><span class="tv-eyebrow">YENİ BÖLÜM</span><h1 class="tv-h1">Güçlü bir ilk izlenim için görselli giriş alanı.</h1><p class="tv-lead">Sağdaki fotoğrafa tıklayıp kendi bilgisayarınızdan görsel yükleyebilirsiniz.</p><div class="tv-actions"><a href="#iletisim" class="tv-btn">Hemen Başla →</a><a href="#hizmetler" class="tv-btn-ghost">Detaylar</a></div></div><div><img class="tv-photo" src="assets/images/templates/agency-studio.webp" alt="Kapak fotoğrafı"></div></div></section>`,
+  },
+  {
     id: 'sec-hero',
     label: 'Hero Giriş',
     shortDesc: 'Büyük başlık, açıklama ve CTA',
@@ -22,6 +31,24 @@ export const VISUAL_BLOCKS = [
     catKey: 'sections',
     thumb: wf('<rect x="8" y="7" width="22" height="4" rx="2" fill="var(--accent)" opacity=".7"/><rect x="8" y="14" width="58" height="7" rx="2" fill="currentColor" opacity=".8"/><rect x="8" y="24" width="44" height="4" rx="1.5" fill="currentColor" opacity=".3"/><rect x="8" y="32" width="22" height="7" rx="3" fill="var(--accent)"/><rect x="33" y="32" width="18" height="7" rx="3" stroke="currentColor" stroke-opacity=".35"/>'),
     content: `<section class="tv-hero"><div class="tv-wrap"><span class="tv-eyebrow">YENİ BÖLÜM</span><h1 class="tv-h1">Etkileyici ana başlığınızı buraya yazın.</h1><p class="tv-lead">Ziyaretçilere ne sunduğunuzu 2 cümlede açık ve net anlatın.</p><div class="tv-actions"><a href="#iletisim" class="tv-btn">Hemen Başla →</a><a href="#hizmetler" class="tv-btn-ghost">Detayları Gör</a></div></div></section>`,
+  },
+  {
+    id: 'sec-profile-card',
+    label: 'Profil & Portre',
+    shortDesc: 'CV / ekip üyesi portre alanı',
+    category: 'Hazır Bölümler',
+    catKey: 'sections',
+    thumb: wf('<circle cx="24" cy="22" r="11" fill="var(--accent)" opacity=".28" stroke="var(--accent)"/><rect x="41" y="13" width="34" height="5" rx="2" fill="currentColor" opacity=".75"/><rect x="41" y="21" width="28" height="4" rx="1.5" fill="currentColor" opacity=".35"/><rect x="41" y="29" width="20" height="6" rx="2.5" fill="var(--accent)"/>'),
+    content: `<section class="tv-sec"><div class="tv-wrap"><div class="tv-card" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;"><img class="tv-avatar" src="assets/images/templates/cv-portrait.webp" alt="Profil fotoğrafı"><div style="flex:1;min-width:220px;"><span class="tv-eyebrow">UZMAN / KURUCU</span><h3 style="font-size:1.25rem;">Ad Soyad</h3><p style="margin-bottom:12px;">Kısa biyografi ve uzmanlık özetinizi buraya yazın. Fotoğrafa tıklayıp değiştirebilirsiniz.</p><a href="mailto:merhaba@sitem.com" class="tv-btn">İletişime Geç →</a></div></div></div></section>`,
+  },
+  {
+    id: 'sec-gallery-3',
+    label: "3'lü Foto Galeri",
+    shortDesc: 'Görselli proje veya ürün vitrini',
+    category: 'Hazır Bölümler',
+    catKey: 'sections',
+    thumb: wf('<rect x="6" y="8" width="23" height="28" rx="4" fill="currentColor" opacity=".12"/><rect x="32.5" y="8" width="23" height="28" rx="4" fill="currentColor" opacity=".12"/><rect x="59" y="8" width="23" height="28" rx="4" fill="currentColor" opacity=".12"/><rect x="9" y="11" width="17" height="14" rx="2" fill="var(--accent)" opacity=".35"/><rect x="35.5" y="11" width="17" height="14" rx="2" fill="var(--accent)" opacity=".35"/><rect x="62" y="11" width="17" height="14" rx="2" fill="var(--accent)" opacity=".35"/>'),
+    content: `<section class="tv-sec"><div class="tv-wrap"><h2 class="tv-h2">Fotoğraf &amp; Proje Galerisi</h2><div class="tv-grid-3"><div class="tv-card"><img class="tv-card-img" src="assets/images/templates/agency-studio.webp" alt="Proje 1"><h3>Proje 01</h3><p>Kısa proje açıklaması.</p></div><div class="tv-card"><img class="tv-card-img" src="assets/images/templates/boutique-product.webp" alt="Proje 2"><h3>Proje 02</h3><p>Kısa proje açıklaması.</p></div><div class="tv-card"><img class="tv-card-img" src="assets/images/templates/cafe-artisan.webp" alt="Proje 3"><h3>Proje 03</h3><p>Kısa proje açıklaması.</p></div></div></div></section>`,
   },
   {
     id: 'sec-features',
@@ -40,6 +67,15 @@ export const VISUAL_BLOCKS = [
     catKey: 'sections',
     thumb: wf('<rect x="6" y="10" width="23" height="28" rx="4" fill="currentColor" opacity=".1"/><rect x="32.5" y="6" width="23" height="32" rx="4" fill="var(--accent)" opacity=".2" stroke="var(--accent)"/><rect x="59" y="10" width="23" height="28" rx="4" fill="currentColor" opacity=".1"/><rect x="37" y="12" width="14" height="5" rx="2" fill="var(--accent)"/>'),
     content: `<section class="tv-sec" id="fiyatlar"><div class="tv-wrap"><h2 class="tv-h2">Paketler</h2><div class="tv-grid-3"><div class="tv-card"><h3>Temel</h3><div class="tv-price">₺0</div><p>Kişisel başlangıç projeleri için.</p><a href="#iletisim" class="tv-btn-ghost" style="margin-top:12px;">Seç</a></div><div class="tv-card" style="border-color:var(--tv-accent);"><h3>Pro</h3><div class="tv-price">₺390</div><p>Büyüyen markalar ve ekipler için.</p><a href="#iletisim" class="tv-btn" style="margin-top:12px;">Hemen Başla</a></div><div class="tv-card"><h3>Kurumsal</h3><div class="tv-price">Özel</div><p>Özel destek ve yüksek trafik için.</p><a href="#iletisim" class="tv-btn-ghost" style="margin-top:12px;">Teklif Al</a></div></div></div></section>`,
+  },
+  {
+    id: 'sec-whatsapp-cta',
+    label: 'WhatsApp Bandı',
+    shortDesc: 'Doğrudan sohbet başlatan çağrı',
+    category: 'Hazır Bölümler',
+    catKey: 'sections',
+    thumb: wf('<rect x="8" y="10" width="72" height="24" rx="6" fill="#1f925c" opacity=".2" stroke="#1f925c"/><rect x="16" y="18" width="32" height="6" rx="2" fill="currentColor" opacity=".75"/><rect x="54" y="16" width="20" height="12" rx="4" fill="#1f925c"/>'),
+    content: `<section class="tv-sec"><div class="tv-wrap"><div class="tv-cta-box" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;text-align:left;"><div><h3 style="margin:0 0 4px;font-size:1.2rem;">Hızlı Bilgi &amp; WhatsApp Destek</h3><p style="margin:0;color:var(--tv-muted);">Sorularınız veya sipariş için tek tıkla mesaj gönderin.</p></div><a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn" style="background-color:#1f925c;color:#ffffff;">WhatsApp ile Yaz →</a></div></div></section>`,
   },
   {
     id: 'sec-testimonials',
@@ -66,7 +102,7 @@ export const VISUAL_BLOCKS = [
     category: 'Hazır Bölümler',
     catKey: 'sections',
     thumb: wf('<rect x="8" y="7" width="72" height="9" rx="3" fill="currentColor" opacity=".16"/><rect x="8" y="19" width="72" height="8" rx="3" fill="currentColor" opacity=".1"/><rect x="8" y="30" width="72" height="8" rx="3" fill="currentColor" opacity=".1"/><circle cx="74" cy="11.5" r="2" fill="var(--accent)"/>'),
-    content: `<section class="tv-sec"><div class="tv-wrap"><h2 class="tv-h2">Sıkça Sorulan Sorular</h2><div style="display:flex;flex-direction:column;gap:10px;"><details class="tv-card" open><summary style="font-weight:700;cursor:pointer;">Sitemi nasıl ücretsiz yayınlarım?</summary><p style="margin-top:8px;">Üstteki Yayınla (.ZIP) düğmesiyle paketi indirip Cloudflare Pages veya Netlify'a sürüklemeniz yeterli.</p></details><details class="tv-card"><summary style="font-weight:700;cursor:pointer;">Kod bilmem gerekiyor mu?</summary><p style="margin-top:8px;">Hayır! Tüm metin, renk ve düzenleri sağdaki Kolay Düzenle paneliyle anında değiştirebilirsiniz.</p></details></div></div></section>`,
+    content: `<section class="tv-sec"><div class="tv-wrap"><h2 class="tv-h2">Sıkça Sorulan Sorular</h2><div style="display:flex;flex-direction:column;gap:10px;"><details class="tv-card" open><summary style="font-weight:700;cursor:pointer;">Sitemi nasıl ücretsiz yayınlarım?</summary><p style="margin-top:8px;">Üstteki Yayınla (.ZIP) düğmesiyle paketi indirip Cloudflare Pages veya Netlify'a sürüklemeniz yeterli.</p></details><details class="tv-card"><summary style="font-weight:700;cursor:pointer;">Kod bilmem gerekiyor mu?</summary><p style="margin-top:8px;">Hayır! Tüm metin, link, renk ve konumları sağdaki Kolay Düzenle paneliyle anında değiştirebilirsiniz.</p></details></div></div></section>`,
   },
   {
     id: 'sec-contact',
@@ -156,20 +192,20 @@ export const VISUAL_BLOCKS = [
   {
     id: 'el-btn-primary',
     label: 'Ana Buton',
-    shortDesc: 'Vurgulu eylem düğmesi',
+    shortDesc: 'Link atanabilir vurgulu buton',
     category: 'Temel Öğeler',
     catKey: 'elements',
     thumb: wf('<rect x="20" y="13" width="48" height="18" rx="6" fill="var(--accent)"/><rect x="31" y="20" width="26" height="4" rx="2" fill="#fff"/>'),
-    content: `<div class="tv-wrap" style="padding-top:10px;padding-bottom:10px;"><a href="#iletisim" class="tv-btn">Buton Metni →</a></div>`,
+    content: `<div class="tv-wrap" style="padding-top:10px;padding-bottom:10px;"><a href="https://web.haking.tr/" class="tv-btn">Buton Metni →</a></div>`,
   },
   {
     id: 'el-btn-ghost',
     label: 'Çerçeveli Buton',
-    shortDesc: 'İkincil sade düğme',
+    shortDesc: 'İkincil sade bağlantı düğmesi',
     category: 'Temel Öğeler',
     catKey: 'elements',
     thumb: wf('<rect x="20" y="13" width="48" height="18" rx="6" stroke="currentColor" stroke-width="1.6" stroke-opacity=".55"/><rect x="31" y="20" width="26" height="4" rx="2" fill="currentColor" opacity=".6"/>'),
-    content: `<div class="tv-wrap" style="padding-top:10px;padding-bottom:10px;"><a href="#" class="tv-btn-ghost">İkincil Buton</a></div>`,
+    content: `<div class="tv-wrap" style="padding-top:10px;padding-bottom:10px;"><a href="#iletisim" class="tv-btn-ghost">İkincil Buton</a></div>`,
   },
   {
     id: 'el-badge',
@@ -182,17 +218,17 @@ export const VISUAL_BLOCKS = [
   },
   {
     id: 'el-image',
-    label: 'Görsel',
-    shortDesc: 'Fotoğraf veya afiş alanı',
+    label: 'Görsel / Fotoğraf',
+    shortDesc: 'Tek tıkla değiştirilebilir foto',
     category: 'Temel Öğeler',
     catKey: 'elements',
     thumb: wf('<rect x="14" y="8" width="60" height="28" rx="5" fill="currentColor" opacity=".12" stroke="currentColor" stroke-opacity=".28"/><circle cx="30" cy="18" r="3.5" fill="var(--accent)"/><path d="M20 32l12-10 9 7 10-8 15 11H20z" fill="currentColor" opacity=".32"/>'),
-    content: `<div class="tv-wrap" style="padding-top:12px;padding-bottom:12px;"><img src="https://web.haking.tr/assets/images/brand/poster-web.webp" alt="Görsel açıklaması" style="width:100%;max-height:420px;object-fit:cover;border-radius:var(--tv-radius);display:block;"></div>`,
+    content: `<div class="tv-wrap" style="padding-top:12px;padding-bottom:12px;"><img class="tv-photo" src="assets/images/templates/agency-studio.webp" alt="Görsel açıklaması" style="max-height:420px;"></div>`,
   },
   {
     id: 'el-video',
     label: 'Video Kutusu',
-    shortDesc: 'Tanıtım videosu alanı',
+    shortDesc: 'YouTube veya tanıtım videosu',
     category: 'Temel Öğeler',
     catKey: 'elements',
     thumb: wf('<rect x="14" y="8" width="60" height="28" rx="5" fill="currentColor" opacity=".14"/><circle cx="44" cy="22" r="8" fill="var(--accent)"/><path d="M42 18.5l6 3.5-6 3.5v-7z" fill="#fff"/>'),
@@ -207,4 +243,19 @@ export const VISUAL_BLOCKS = [
     thumb: wf('<rect x="14" y="8" width="60" height="28" rx="5" fill="currentColor" opacity=".12"/><path d="M44 13a6 6 0 0 0-6 6c0 4.5 6 11 6 11s6-6.5 6-11a6 6 0 0 0-6-6zm0 8a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="var(--accent)"/>'),
     content: `<div class="tv-wrap" style="padding-top:12px;padding-bottom:12px;"><div class="tv-card"><h3>📍 Konum &amp; Ulaşım</h3><p>Adres bilgilerinizi ve Google Haritalar bağlantınızı buraya ekleyin.</p><a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="tv-btn-ghost" style="margin-top:12px;">Haritada Aç ↗</a></div></div>`,
   },
+];
+
+export const QUICK_ICONS = [
+  { id: 'arrow', label: 'Ok', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' },
+  { id: 'check', label: 'Onay', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>' },
+  { id: 'star', label: 'Yıldız', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+  { id: 'phone', label: 'Telefon', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' },
+  { id: 'mail', label: 'E-posta', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>' },
+  { id: 'pin', label: 'Konum', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>' },
+  { id: 'globe', label: 'Web', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' },
+  { id: 'shield', label: 'Güven', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>' },
+  { id: 'zap', label: 'Hız', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' },
+  { id: 'briefcase', label: 'İş', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>' },
+  { id: 'clock', label: 'Saat', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' },
+  { id: 'heart', label: 'Favori', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>' },
 ];
