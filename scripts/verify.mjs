@@ -111,8 +111,11 @@ for (const js of ownJs) {
     errors.push(`JS syntax error in ${js}: ${err.message}`);
   }
   const src = fs.readFileSync(path.join(ROOT, js), 'utf8');
-  if (/<\s+(?:div|span|button|section|header|main|article|aside|footer|script|style|summary|details|pre|!--)/i.test(src)) {
+  if (/<\s+(?:!doctype|html|head|body|meta|link|title|div|span|button|section|header|main|article|aside|footer|script|style|summary|details|pre|!--|\/)|<\/[a-z0-9-]+\s+>/i.test(src)) {
     errors.push(`Corrupted spaced HTML tag in ${js}`);
+  }
+  if (/(?:max|min|padding|margin|border|font|background|text|line|letter|box)\s+-\s+(?:width|height|left|right|top|bottom|radius|color|size|weight|family|align|shadow)/i.test(src)) {
+    errors.push(`Corrupted spaced CSS property in ${js}`);
   }
 }
 

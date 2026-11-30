@@ -501,28 +501,15 @@ export function stripInlineDataImages(html = '') {
                   setTimeout(() => URL.revokeObjectURL(url), 1200);
                 }
 
-                export function exportSingleHtml(state) {
-                  const html = buildPreviewDocument({
-                    files: state.files,
-                    packages: state.packages,
-                    customCdns: state.customCdns,
-                    runId: 0,
-                    includeBridge: false,
-                  });
-                  triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), `${slugify(state.name)}.html`);
+                function absolutizeTemplateAssetsForDownload(html = '') {
+                  return String(html || '').replace(
+                    /(src|href)=(["'])assets\/images\/templates\/([^"']+)\2/gi,
+                    '$1=$2https://web.haking.tr/assets/images/templates/$3$2'
+                  );
                 }
 
-                export async function exportProjectZip(state) {
-                  if (!window.JSZip) throw new Error('JSZip yüklenemedi');
-                  const zip = new window.JSZip();
-                  const folder = zip.folder(slugify(state.name));
-
-                  Object.entries(state.files).forEach(([fname, content]) => {
-                    folder.file(fname, content);
-                  });
-
-                  folder.file(
-                    'standalone-bundle.html',
+                export function exportSingleHtml(state) {
+                  const html = absolutizeTemplateAssetsForDownload(
                     buildPreviewDocument({
                       files: state.files,
                       packages: state.packages,
@@ -530,6 +517,30 @@ export function stripInlineDataImages(html = '') {
                       runId: 0,
                       includeBridge: false,
                     })
+                  );
+                  triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), `${slugify(state.name)}.html`);
+                }
+
+                export async function exportProjectZip(state) {
+                  if (!window.JSZip) throw new Error('JSZip yüklenemedi');
+                  const zip = new window.JSZip();
+                  const folder = zip;
+
+                  Object.entries(state.files).forEach(([fname, content]) => {
+                    folder.file(fname, fname.endsWith('.html') ? absolutizeTemplateAssetsForDownload(content) : content);
+                  });
+
+                  folder.file(
+                    'standalone-bundle.html',
+                    absolutizeTemplateAssetsForDownload(
+                      buildPreviewDocument({
+                        files: state.files,
+                        packages: state.packages,
+                        customCdns: state.customCdns,
+                        runId: 0,
+                        includeBridge: false,
+                      })
+                    )
                   );
 
                   folder.file(
