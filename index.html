@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TUVAL — web.haking.tr">
   <meta property="og:title" content="TUVAL — Kodsuz Çok Sayfalı Web Tasarım Tuvali &amp; Online Kod Stüdyosu">
-  <meta property="og:description" content="10 fotoğraflı şablon (Pro CV dâhil) + Serbest Sürükle + X/Y Oynatma + Her Butona Link Ata + Çok Sayfalı SEO .ZIP + Canlı Site Skoru + VS Code Monaco, 3 Cihaz Matrisi ve Mock REST API.">
+  <meta property="og:description" content="16 fotoğraflı şablon + Otonom Çok Sayfalı Site Kurucu + 12 Hazır & WCAG Özel Renk Paleti + Son 3 Yerel Proje (F5 Korumalı) + Serbest Sürükle + Canlı SEO Röntgeni + Monaco IDE.">
   <meta property="og:url" content="https://web.haking.tr/">
   <meta property="og:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
   <meta property="og:image:width" content="1200">
@@ -26,19 +26,19 @@
   <meta name="theme-color" content="#141413">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/brand/logo-64.png?v=20261130-1">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/brand/logo-192.png?v=20261130-1">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/brand/apple-touch-icon.png?v=20261130-1">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/brand/logo-64.png?v=20261130-2">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/brand/logo-192.png?v=20261130-2">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/brand/apple-touch-icon.png?v=20261130-2">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/vendor/grapes.min.css">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261130-1">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261130-1">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261130-1">
-  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261130-1">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261130-2">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261130-2">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261130-2">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261130-2">
 
   <script src="assets/js/theme-init.js"></script>
 
@@ -53,7 +53,7 @@
   <script src="assets/vendor/prettier-postcss.js" defer></script>
   <script src="assets/vendor/prettier-babel.js" defer></script>
   <script src="assets/vendor/prettier-estree.js" defer></script>
-  <script type="module" src="assets/js/main.js?v=20261130-1"></script>
+  <script type="module" src="assets/js/main.js?v=20261130-2"></script>
 
   <script type="application/ld+json">
   {
@@ -65,7 +65,7 @@
     "applicationCategory": "DesignApplication",
     "operatingSystem": "Web",
     "inLanguage": "tr-TR",
-    "description": "Hiç kod bilmeden serbest sürükle-bırak çok sayfalı web sitesi oluşturucu (10 fotoğraflı şablon, Pro CV, her butona link atama, X/Y oynatma, canlı site sağlık & Google SEO röntgeni, README + SEO .ZIP) ve geliştiriciler için VS Code Monaco, 16 CDN kütüphanesi, 3 Cihaz Matrisi ve Sanal Mock REST API.",
+    "description": "Hiç kod bilmeden otonom çok sayfalı web sitesi oluşturucu (16 fotoğraflı şablon, 12 hazır + WCAG özel renk paleti, son 3 yerel proje F5 koruması, serbest sürükle, canlı SEO röntgeni, README + SEO .ZIP) ve geliştiriciler için VS Code Monaco, 16 CDN kütüphanesi, 3 Cihaz Matrisi ve Sanal Mock REST API.",
     "author": { "@type": "Person", "name": "Halit Güneş", "url": "https://haking.tr/hakkimda.html" },
     "contactPoint": { "@type": "ContactPoint", "email": "web@haking.tr", "contactType": "customer support" },
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
@@ -87,7 +87,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <a class="studio-brand" href="https://web.haking.tr/" aria-label="TUVAL Ana Sayfa">
-          <img src="assets/images/brand/logo-64.png?v=20261130-1" alt="TUVAL logosu" width="32" height="32">
+          <img src="assets/images/brand/logo-64.png?v=20261130-2" alt="TUVAL logosu" width="32" height="32">
           <div class="studio-brand-title">TUVAL <span>by HaKING</span></div>
         </a>
         <div class="topbar-sep"></div>
@@ -101,8 +101,17 @@
           </button>
         </div>
 
+        <button type="button" class="tbtn tbtn-xs" id="projects-open-btn" title="Yerelde kayıtlı son 3 proje arasında geçiş yap, sil veya yeni sıfır proje başlat">
+          <i data-lucide="folder-kanban"></i><span class="hide-sm">Projeler</span><span class="proj-count-badge" id="projects-count-badge">1/3</span>
+        </button>
+        <button type="button" class="tbtn tbtn-xs hide-sm" id="new-project-btn" title="Yeni sıfır proje oluştur (önceki çalışmaların son 3 proje içinde korunur)">
+          <i data-lucide="file-plus-2"></i><span class="hide-lg">Yeni</span>
+        </button>
         <label for="project-name" class="sr-only">Proje adı</label>
         <input id="project-name" class="project-name-input hide-lg" type="text" maxlength="56" value="Modern Ajans &amp; Yazılım Stüdyosu">
+        <span class="autosave-pill hide-lg" id="autosave-pill" title="Tüm değişikliklerin tarayıcı yerel belleğine otomatik kaydedilir (F5'te kaybolmaz)">
+          <i class="autosave-dot"></i><span id="autosave-text">Kaydedildi</span>
+        </span>
         <label for="starter-select" class="sr-only">Kod şablonu</label>
         <select id="starter-select" class="starter-select hide-sm" title="Kod şablonu seç" hidden></select>
       </div>
@@ -147,21 +156,25 @@
     <section class="visual-shell" id="visual-shell" aria-label="Kodsuz Görsel Web Tasarım Tuvali">
       <div class="visual-toolbar">
         <div class="visual-tb-group">
-          <button type="button" class="tbtn tbtn-xs" data-vmob-panel="left" title="Bölümler / Şablonlar">☰ Ekle</button>
+          <button type="button" class="tbtn tbtn-xs" data-vmob-panel="left" title="Bölümler ve Şablonlar"><i data-lucide="panel-left"></i><span>Ekle</span></button>
           <div class="vp-group" role="group" aria-label="Görsel cihaz boyutu">
             <button type="button" class="vp-btn is-active" data-vdev="desktop">Masaüstü</button>
             <button type="button" class="vp-btn" data-vdev="tablet">Tablet</button>
             <button type="button" class="vp-btn" data-vdev="mobile">Mobil</button>
           </div>
-          <button type="button" class="tbtn tbtn-xs" id="v-undo-btn" title="Geri Al (Ctrl+Z)">↶</button>
-          <button type="button" class="tbtn tbtn-xs" id="v-redo-btn" title="İleri Al (Ctrl+Y)">↷</button>
-          <button type="button" class="tbtn tbtn-xs" id="v-freedrag-btn" title="Figma Modu: Öğeleri tutup sayfada istediğin yere serbestçe sürükle ve boyutlandır">✥ Serbest Sürükle</button>
-          <button type="button" class="tbtn tbtn-xs hide-lg" id="v-outline-btn" title="Bölüm sınır çizgilerini göster/gizle">Izgara</button>
+          <button type="button" class="tbtn tbtn-xs" id="v-undo-btn" title="Geri Al (Ctrl+Z)" aria-label="Geri Al"><i data-lucide="undo-2"></i></button>
+          <button type="button" class="tbtn tbtn-xs" id="v-redo-btn" title="İleri Al (Ctrl+Y)" aria-label="İleri Al"><i data-lucide="redo-2"></i></button>
+          <button type="button" class="tbtn tbtn-xs" id="v-freedrag-btn" title="Serbest Yerleşim: Öğeleri tutup sayfada istediğin yere serbestçe sürükle ve boyutlandır">
+            <i data-lucide="move"></i><span>Serbest Sürükle</span>
+          </button>
+          <button type="button" class="tbtn tbtn-xs hide-lg" id="v-outline-btn" title="Bölüm sınır çizgilerini göster/gizle">
+            <i data-lucide="grid-3x3"></i><span>Izgara</span>
+          </button>
         </div>
 
         <div class="visual-tb-group">
-          <button type="button" class="tbtn tbtn-xs" id="v-wizard-btn" title="Marka adını ve sloganını yaz, 10 saniyede siteni hazırla">
-            <i data-lucide="wand-2"></i><span>Hızlı Kurulum</span>
+          <button type="button" class="tbtn tbtn-xs" id="v-wizard-btn" title="Otonom Site Kurucu: 10 saniyede 4 sayfalı hazır site oluştur">
+            <i data-lucide="wand-2"></i><span>Otonom Kur</span>
           </button>
           <label class="tbtn tbtn-xs hide-sm" style="cursor:pointer;" title="Bilgisayarından fotoğraf yükleyip tuvale ekle (otomatik WebP küçültme)">
             <i data-lucide="image-plus"></i><span>Fotoğraf</span>
@@ -171,22 +184,22 @@
             <i data-lucide="smartphone"></i><span>Mobil QR</span>
           </button>
           <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="v-to-code-btn" title="Tüm sayfaları Prettier ile biçimlendirilmiş temiz HTML/CSS olarak Monaco Kod IDE'ye aktar">
-            <i data-lucide="code-2"></i><span>Kodu Gör →</span>
+            <i data-lucide="code-2"></i><span>Kodu Gör</span>
           </button>
           <button type="button" class="tbtn tbtn-run tbtn-xs hide-sm" id="v-publish-btn" title="README + Çok Sayfalı SEO .ZIP paketi indir">
             <i data-lucide="download"></i><span>.ZIP İndir</span>
           </button>
-          <button type="button" class="tbtn tbtn-xs" data-vmob-panel="right" title="Kolay Düzenle Paneli">⚙ Düzenle</button>
+          <button type="button" class="tbtn tbtn-xs" data-vmob-panel="right" title="Kolay Düzenle Paneli"><i data-lucide="sliders-horizontal"></i><span>Düzenle</span></button>
         </div>
       </div>
 
       <div class="visual-body" id="visual-body">
-        <aside class="visual-left" aria-label="Bölümler, Hızlı Kurulum, 10 Şablon ve 10 Renk Kimliği">
+        <aside class="visual-left" aria-label="Bölümler, Otonom Kurucu, 16 Şablon ve Renk Paletleri">
           <div class="visual-pane-tabs" role="tablist">
             <button type="button" class="vpane-tab is-active" data-vleft-tab="blocks">Bölümler</button>
-            <button type="button" class="vpane-tab" data-vleft-tab="wizard">✨ Hızlı Kur</button>
-            <button type="button" class="vpane-tab" data-vleft-tab="templates">Şablon (10)</button>
-            <button type="button" class="vpane-tab" data-vleft-tab="remix">Renkler</button>
+            <button type="button" class="vpane-tab" data-vleft-tab="wizard">Otonom</button>
+            <button type="button" class="vpane-tab" data-vleft-tab="templates">Şablon (16)</button>
+            <button type="button" class="vpane-tab" data-vleft-tab="remix">Paletler</button>
           </div>
           <div class="visual-pane-scroll">
             <div data-vleft-view="blocks">
@@ -206,54 +219,113 @@
             <div data-vleft-view="wizard" hidden>
               <form id="quick-site-form" class="qw-form">
                 <div class="qw-intro">
-                  <strong>✨ 10 Saniyede Kendi Siteni Kur</strong>
-                  Markanı ve sloganını yaz, şablon ile rengini seç — tüm site tek tıkla kişiselleşsin.
+                  <strong>Otonom Çok Sayfalı Site Kurucu</strong>
+                  Bilgilerini gir, sektörünü ve paletini seç — TUVAL tüm alt sayfaları, menü bağlantılarını ve WhatsApp/e-posta butonlarını otomatik bağlasın.
                 </div>
-                <label class="qw-field">
-                  <span>Marka / İşletme / Ad Soyad</span>
-                  <input id="qw-brand" type="text" placeholder="ör. Kuzey Kahve veya Ahmet Yılmaz" required>
-                </label>
+                <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:6px;">
+                  <label class="qw-field">
+                    <span>Marka / Ad Soyad</span>
+                    <input id="qw-brand" type="text" placeholder="ör. Kuzey Kahve" required>
+                  </label>
+                  <label class="qw-field">
+                    <span>Şehir</span>
+                    <input id="qw-city" type="text" placeholder="İstanbul" value="İstanbul">
+                  </label>
+                </div>
                 <label class="qw-field">
                   <span>Ana Başlık (Slogan)</span>
                   <input id="qw-headline" type="text" placeholder="ör. Kadıköy'ün taze kavrulmuş özel kahvesi.">
                 </label>
                 <label class="qw-field">
                   <span>Kısa Açıklama</span>
-                  <textarea id="qw-sub" rows="2" placeholder="Ziyaretçilere ne sunduğunu 1-2 cümlede yaz..."></textarea>
+                  <textarea id="qw-sub" rows="2" placeholder="Ziyaretçilere sunduğun değeri 1-2 cümlede özetle..."></textarea>
                 </label>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
                   <label class="qw-field">
-                    <span>Ana Buton Yazısı</span>
-                    <input id="qw-cta" type="text" placeholder="ör. Teklif Al →">
+                    <span>E-posta</span>
+                    <input id="qw-email" type="text" placeholder="info@markam.com">
                   </label>
                   <label class="qw-field">
-                    <span>E-posta / Telefon</span>
-                    <input id="qw-contact" type="text" placeholder="info@markam.com">
+                    <span>WhatsApp / Tel</span>
+                    <input id="qw-phone" type="text" placeholder="0555 000 00 00">
                   </label>
                 </div>
                 <label class="qw-field">
-                  <span>Sayfa Türü (10 Hazır Şablon)</span>
+                  <span>Ana Buton Yazısı</span>
+                  <input id="qw-cta" type="text" placeholder="ör. Teklif Al →">
+                </label>
+                <label class="qw-field">
+                  <span>Sektör Şablonu (16 Hazır)</span>
                   <select id="qw-tpl"></select>
                 </label>
                 <label class="qw-field">
-                  <span>Marka Renk Kimliği</span>
+                  <span>Renk Paleti (12 Sistem)</span>
                   <select id="qw-remix"></select>
                 </label>
-                <button type="submit" class="tbtn tbtn-cyan" style="height:36px;width:100%;">✨ Sitemi Anında Hazırla</button>
+                <div class="qw-field">
+                  <span>Otomatik Oluşturulacak Alt Sayfalar</span>
+                  <div class="auto-pages-grid">
+                    <label class="auto-pg-chk"><input type="checkbox" data-auto-page="hakkimizda" checked>Hakkımızda</label>
+                    <label class="auto-pg-chk"><input type="checkbox" data-auto-page="hizmetler" checked>Hizmetler</label>
+                    <label class="auto-pg-chk"><input type="checkbox" data-auto-page="iletisim" checked>İletişim</label>
+                  </div>
+                </div>
+                <button type="submit" class="tbtn tbtn-cyan" style="height:36px;width:100%;">Otonom Siteyi Oluştur</button>
               </form>
             </div>
 
             <div data-vleft-view="templates" hidden>
+              <label for="vtpl-search" class="sr-only">Şablon ara</label>
+              <input id="vtpl-search" class="panel-search" type="search" placeholder="Şablon ara (CV, kafe, klinik, hukuk...)..." style="margin-bottom:6px;">
+              <div class="vtpl-filter-bar" role="tablist">
+                <button type="button" class="vblock-cat-btn is-active" data-vtpl-cat="all">Tümü (16)</button>
+                <button type="button" class="vblock-cat-btn" data-vtpl-cat="isletme">İşletme</button>
+                <button type="button" class="vblock-cat-btn" data-vtpl-cat="kisisel">CV / Portföy</button>
+                <button type="button" class="vblock-cat-btn" data-vtpl-cat="saglik">Sağlık / Hukuk</button>
+                <button type="button" class="vblock-cat-btn" data-vtpl-cat="dijital">SaaS / Eğitim</button>
+              </div>
               <div class="sidebar-hint" style="margin-bottom:8px;">
-                10 fotoğraflı, tam mobil uyumlu hazır şablondan birini seç; tüm fotoğraflara tıklayıp kendi görsellerini yükle:
+                Her şablon kartındaki renk noktalarına tıklayarak istediğin paletle doğrudan açabilirsin.
               </div>
               <div id="visual-templates-list" class="vtpl-grid"></div>
             </div>
 
             <div data-vleft-view="remix" hidden>
-              <div class="sidebar-hint" style="margin-bottom:8px;">
-                <strong>Marka Stili Remix:</strong> Tek tıkla tüm sitenin renk, yüzey, köşe ve yazı kimliğini insan tasarımı sistemlerle yenile.
+              <div class="custom-pal-box" id="custom-palette-studio">
+                <div class="custom-pal-head">
+                  <strong>Özel Marka Paleti Oluştur</strong>
+                  <span>WCAG Otomatik</span>
+                </div>
+                <div class="custom-pal-row">
+                  <span>Ana Marka Rengi</span>
+                  <label class="custom-pal-hex">
+                    <span id="cp-accent-hex">#2450E6</span>
+                    <input id="cp-accent-input" type="color" value="#2450e6" class="ei-color-input">
+                  </label>
+                </div>
+                <div class="custom-pal-row"><span>Yüzey Modu</span></div>
+                <div class="custom-pal-seg">
+                  <button type="button" class="cp-seg-btn is-active" data-cp-surface="light">Açık</button>
+                  <button type="button" class="cp-seg-btn" data-cp-surface="warm">Krem</button>
+                  <button type="button" class="cp-seg-btn" data-cp-surface="dark">Koyu</button>
+                </div>
+                <div class="custom-pal-row"><span>Köşe &amp; Yazı Tipi</span></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                  <select id="cp-radius-select" class="zoom-select" style="width:100%;height:27px;">
+                    <option value="4px">Keskin (4px)</option>
+                    <option value="12px" selected>Dengeli (12px)</option>
+                    <option value="20px">Yumuşak (20px)</option>
+                  </select>
+                  <select id="cp-font-select" class="zoom-select" style="width:100%;height:27px;">
+                    <option value="sans" selected>Modern Sans</option>
+                    <option value="serif">Editoryal Serif</option>
+                    <option value="mono">Teknik Mono</option>
+                  </select>
+                </div>
+                <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="cp-apply-btn" style="width:100%;height:30px;">Özel Paleti Tüm Siteye Uygula</button>
               </div>
+
+              <div class="explorer-section-lbl" style="margin:4px 0 8px;">12 Hazır Tasarım Sistemi</div>
               <div id="visual-remix-list" class="remix-grid"></div>
             </div>
           </div>
@@ -261,17 +333,29 @@
 
         <div class="visual-canvas-host">
           <div class="artboard-chrome">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
               <span class="artboard-dots"><i></i><i></i><i></i></span>
-              <div class="vpages-bar" id="v-pages-tabs" aria-label="Site sayfaları"></div>
               <span class="artboard-address" id="v-artboard-domain">https://modernajans.com</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
               <span class="artboard-dim hide-lg" id="v-artboard-dim">Masaüstü · 100%</span>
               <button type="button" class="tbtn tbtn-xs" id="v-audit-btn" title="Canlı Site Sağlık, Boş Link & Google SEO Röntgeni">
-                ⚡ Skor: <span class="audit-score-pill" id="v-audit-score-pill">--</span>
+                <i data-lucide="shield-check"></i><span>Skor:</span><span class="audit-score-pill" id="v-audit-score-pill">--</span>
               </button>
-              <button type="button" class="tbtn tbtn-xs" id="v-artboard-qr-btn" title="Bu tasarımı telefonunda canlı test et">📱 Telefonda Gör</button>
+              <button type="button" class="tbtn tbtn-xs" id="v-artboard-qr-btn" title="Bu tasarımı telefonunda canlı test et">
+                <i data-lucide="smartphone"></i><span>Telefonda Gör</span>
+              </button>
+            </div>
+          </div>
+          <div class="vpages-strip" aria-label="Çok sayfalı site yönetimi">
+            <div class="vpages-bar" id="v-pages-tabs" role="tablist"></div>
+            <div class="vpages-actions">
+              <button type="button" class="vpage-add-btn" id="v-sync-nav-btn" title="Üst menüdeki sayfa bağlantılarını tüm sayfalara otomatik eşitle">
+                <i data-lucide="refresh-cw" style="width:11px;height:11px;"></i><span class="hide-lg">Menüyü Eşitle</span>
+              </button>
+              <button type="button" class="vpage-add-btn" id="vpage-add-trigger" title="Siteye yeni alt sayfa ekle (Hakkımızda, Hizmetler, İletişim...)">
+                <i data-lucide="plus" style="width:12px;height:12px;"></i><span>Sayfa Ekle</span>
+              </button>
             </div>
           </div>
           <div class="artboard-stage">
@@ -336,28 +420,28 @@
           <div data-sidebar-view="explorer" style="display:flex;flex-direction:column;gap:8px;">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
               <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="new-file-btn" style="height:28px;">+ Yeni Dosya</button>
-              <button type="button" class="tbtn tbtn-xs" id="open-disk-folder-btn" style="height:28px;" title="Bilgisayarındaki gerçek proje klasörünü aç">📂 PC Klasörü</button>
+              <button type="button" class="tbtn tbtn-xs" id="open-disk-folder-btn" style="height:28px;" title="Bilgisayarındaki gerçek proje klasörünü aç">PC Klasörü</button>
             </div>
-            <button type="button" class="tbtn tbtn-run tbtn-xs" id="save-disk-folder-btn" style="height:28px;width:100%;" hidden>💾 Değişiklikleri Diske Kaydet</button>
+            <button type="button" class="tbtn tbtn-run tbtn-xs" id="save-disk-folder-btn" style="height:28px;width:100%;" hidden>Değişiklikleri Diske Kaydet</button>
             <div class="file-tree" id="file-tree"></div>
             <div class="explorer-section-lbl">Aktif CDN Paketleri</div>
             <div id="explorer-active-pkgs" style="display:flex;flex-wrap:wrap;gap:5px;padding:2px 4px;"></div>
             <div class="explorer-section-lbl">Hızlı Araçlar</div>
             <div style="display:flex;flex-direction:column;gap:5px;">
-              <button type="button" class="tbtn tbtn-xs" id="code-to-visual-btn" style="justify-content:flex-start;">🎨 Bu Kodu Görsel Tuvalde Düzenle</button>
-              <button type="button" class="tbtn tbtn-xs" id="quick-matrix-btn" style="justify-content:flex-start;">📱 3 Cihaz Matrisi (Polypane Modu)</button>
+              <button type="button" class="tbtn tbtn-xs" id="code-to-visual-btn" style="justify-content:flex-start;">Bu Kodu Görsel Tuvalde Düzenle</button>
+              <button type="button" class="tbtn tbtn-xs" id="quick-matrix-btn" style="justify-content:flex-start;">3 Cihaz Matrisi (Polypane Modu)</button>
               <div style="display:flex;gap:4px;">
-                <button type="button" class="tbtn tbtn-xs" id="quick-mock-btn" style="justify-content:flex-start;flex:1;">⚡ Sanal Mock REST API</button>
+                <button type="button" class="tbtn tbtn-xs" id="quick-mock-btn" style="justify-content:flex-start;flex:1;">Sanal Mock REST API</button>
                 <button type="button" class="tbtn tbtn-xs" id="quick-mock-help-btn" title="Sanal Mock REST API nasıl kullanılır?" aria-label="Mock API nasıl kullanılır" style="width:26px;padding:0;font-weight:800;">?</button>
               </div>
-              <button type="button" class="tbtn tbtn-xs" id="quick-tokens-btn" style="justify-content:flex-start;">🧩 Tasarım Token'larını Çıkar</button>
+              <button type="button" class="tbtn tbtn-xs" id="quick-tokens-btn" style="justify-content:flex-start;">Tasarım Token'larını Çıkar</button>
             </div>
           </div>
 
           <div data-sidebar-view="mockapi" hidden style="display:flex;flex-direction:column;gap:10px;">
             <div class="sidebar-hint" style="display:flex;flex-direction:column;gap:7px;">
               <div>Backend kurmadan <code>fetch('/api/...')</code> çağrılarını tarayıcıda simüle edin. Durum kodu (<code>500</code>/<code>429</code>), gecikme ve <strong>Kaos Modu</strong> ile arayüzünüzü test edin.</div>
-              <button type="button" class="tbtn tbtn-xs" id="mock-help-btn" style="align-self:flex-start;">❓ Nasıl Kullanılır? (3 Adım Rehber)</button>
+              <button type="button" class="tbtn tbtn-xs" id="mock-help-btn" style="align-self:flex-start;">Nasıl Kullanılır? (3 Adım Rehber)</button>
             </div>
             <button type="button" class="tbtn tbtn-cyan" id="mock-add-btn" style="width:100%;">+ Yeni Mock API Uç Noktası</button>
             <div id="mock-api-list" style="display:flex;flex-direction:column;gap:9px;"></div>
@@ -485,24 +569,24 @@
 
           <div class="matrix-stage" id="matrix-stage" hidden>
             <div class="matrix-banner">
-              <span><strong>⚡ 3 Cihaz Senkron Matrisi</strong> — Bir ekranı kaydırdığınızda Mobil, Tablet ve Masaüstü aynı anda senkron hareket eder.</span>
+              <span><strong>3 Cihaz Senkron Matrisi</strong> — Bir ekranı kaydırdığınızda Mobil, Tablet ve Masaüstü aynı anda senkron hareket eder.</span>
               <button type="button" class="tbtn tbtn-xs" id="matrix-exit-btn">Tek Ekrana Dön</button>
             </div>
             <div class="matrix-grid">
               <div class="matrix-device">
-                <div class="matrix-device-head"><span>📱 Mobil</span><code>390 × 680</code></div>
+                <div class="matrix-device-head"><span>Mobil</span><code>390 × 680</code></div>
                 <div class="matrix-frame-wrap" style="width:222px;height:388px;">
                   <iframe id="matrix-mobile" title="Mobil 390 Önizleme" sandbox="allow-scripts allow-modals allow-forms" style="width:390px;height:680px;transform:scale(0.57);"></iframe>
                 </div>
               </div>
               <div class="matrix-device">
-                <div class="matrix-device-head"><span>📲 Tablet</span><code>768 × 840</code></div>
+                <div class="matrix-device-head"><span>Tablet</span><code>768 × 840</code></div>
                 <div class="matrix-frame-wrap" style="width:354px;height:388px;">
                   <iframe id="matrix-tablet" title="Tablet 768 Önizleme" sandbox="allow-scripts allow-modals allow-forms" style="width:768px;height:840px;transform:scale(0.46);"></iframe>
                 </div>
               </div>
               <div class="matrix-device">
-                <div class="matrix-device-head"><span>🖥️ Masaüstü</span><code>1280 × 940</code></div>
+                <div class="matrix-device-head"><span>Masaüstü</span><code>1280 × 940</code></div>
                 <div class="matrix-frame-wrap" style="width:525px;height:388px;">
                   <iframe id="matrix-desktop" title="Masaüstü 1280 Önizleme" sandbox="allow-scripts allow-modals allow-forms" style="width:1280px;height:940px;transform:scale(0.41);"></iframe>
                 </div>
@@ -555,7 +639,7 @@
     <footer class="statusbar">
       <div class="status-group">
         <span id="file-lang-status">TUVAL · Kodsuz Tasarım Tuvali</span>
-        <span id="cursor-pos" class="hide-sm">Serbest Sürükle · Çok Sayfalı · 10 Şablon</span>
+        <span id="cursor-pos" class="hide-sm">Otonom Kurucu · 16 Şablon · Son 3 Yerel Proje</span>
         <span id="diag-status" style="color:var(--run);font-weight:700;">0 Hata</span>
         <label class="auto-toggle" id="auto-run-wrap" hidden><input id="auto-run-chk" type="checkbox" checked> Otomatik Çalıştır</label>
       </div>
@@ -587,14 +671,14 @@
   <div class="modal-center" id="share-modal" hidden>
     <div class="cmd-modal-card share-modal-card" role="dialog" aria-modal="true" aria-label="Paylaşım ve Mobil QR Önizleme">
       <div class="sidebar-head" style="height:44px;">
-        <span>📱 Mobil QR Önizleme · Link &amp; Şifreli Paylaşım</span>
+        <span>Mobil QR Önizleme · Link &amp; Şifreli Paylaşım</span>
         <button type="button" class="mini-icon-btn" id="share-close-btn" aria-label="Kapat">✕</button>
       </div>
       <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;">
         <div class="pill-tabs">
-          <button type="button" class="pill-tab is-active" data-share-mode="preview">📱 Mobil Canlı Önizleme</button>
-          <button type="button" class="pill-tab" data-share-mode="studio">✏️ Stüdyoda Paylaş</button>
-          <button type="button" class="pill-tab" data-share-mode="private">🔒 Parolalı (#enc)</button>
+          <button type="button" class="pill-tab is-active" data-share-mode="preview">Mobil Canlı Önizleme</button>
+          <button type="button" class="pill-tab" data-share-mode="studio">Stüdyoda Paylaş</button>
+          <button type="button" class="pill-tab" data-share-mode="private">Parolalı (#enc)</button>
         </div>
         <div id="share-pw-wrap" hidden style="display:flex;gap:8px;align-items:center;">
           <label for="share-pw-input" class="sr-only">Şifreleme parolası</label>
@@ -623,7 +707,7 @@
   <div class="modal-center" id="publish-modal" hidden>
     <div class="cmd-modal-card share-modal-card" role="dialog" aria-modal="true" aria-label="Yayına Hazır SEO Site Paketi">
       <div class="sidebar-head" style="height:44px;">
-        <span>🚀 Yayına Hazır Çok Sayfalı SEO Paketi (.ZIP + README)</span>
+        <span>Yayına Hazır Çok Sayfalı SEO Paketi (.ZIP + README)</span>
         <button type="button" class="mini-icon-btn" id="publish-close-btn" aria-label="Kapat">✕</button>
       </div>
       <form class="publish-form" id="publish-form">
@@ -639,7 +723,7 @@
           <div class="publish-target-card"><strong>Netlify Drop</strong>Ücretsiz · 10 saniyede HTTPS</div>
           <div class="publish-target-card"><strong>GitHub Pages</strong>Ücretsiz · Açık kaynak depo</div>
         </div>
-        <button type="submit" class="tbtn tbtn-run" style="height:36px;width:100%;">⬇ Yayına Hazır SEO .ZIP + README İndir</button>
+        <button type="submit" class="tbtn tbtn-run" style="height:36px;width:100%;">Yayına Hazır SEO .ZIP + README İndir</button>
       </form>
     </div>
   </div>
@@ -652,7 +736,7 @@
         <div style="display:flex;align-items:center;gap:8px;">
           <label for="diff-file-select" class="sr-only">Karşılaştırılacak dosya</label>
           <select id="diff-file-select" class="zoom-select"></select>
-          <button type="button" class="tbtn tbtn-run tbtn-xs" id="diff-restore-btn">⏪ Bu Sürüme Geri Dön</button>
+          <button type="button" class="tbtn tbtn-run tbtn-xs" id="diff-restore-btn">Bu Sürüme Geri Dön</button>
           <button type="button" class="mini-icon-btn" id="diff-close-btn" aria-label="Kapat">✕</button>
         </div>
       </div>
@@ -664,7 +748,7 @@
   <div class="modal-center" id="decrypt-modal" hidden>
     <div class="cmd-modal-card" style="width:min(420px,100%);" role="dialog" aria-modal="true" aria-label="Şifreli Proje Kilidini Aç">
       <div class="sidebar-head" style="height:44px;">
-        <span>🔒 Şifreli Özel Proje (#enc)</span>
+        <span>Şifreli Özel Proje (#enc)</span>
         <button type="button" class="mini-icon-btn" id="decrypt-close-btn" aria-label="Kapat">✕</button>
       </div>
       <form id="decrypt-form" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
@@ -681,7 +765,7 @@
   <div class="modal-center" id="mock-help-modal" hidden>
     <div class="cmd-modal-card share-modal-card" role="dialog" aria-modal="true" aria-label="Sanal Mock REST API Nasıl Kullanılır?">
       <div class="sidebar-head" style="height:44px;">
-        <span>⚡ Sanal Mock REST API — 3 Adımda Nasıl Kullanılır?</span>
+        <span>Sanal Mock REST API — 3 Adımda Nasıl Kullanılır?</span>
         <button type="button" class="mini-icon-btn" id="mock-help-close-btn" aria-label="Kapat">✕</button>
       </div>
       <div class="mock-guide-body">
@@ -708,7 +792,7 @@ console.log('Gelen ürünler:', urunler);</pre>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="tbtn tbtn-cyan" id="mock-try-demo-btn" style="flex:1;height:34px;">⚡ Örnek /api/urunler Ekle &amp; Dene</button>
+          <button type="button" class="tbtn tbtn-cyan" id="mock-try-demo-btn" style="flex:1;height:34px;">Örnek /api/urunler Ekle &amp; Dene</button>
           <button type="button" class="tbtn" id="mock-copy-demo-btn" style="height:34px;">Örnek Kodu Kopyala</button>
         </div>
       </div>
@@ -719,7 +803,7 @@ console.log('Gelen ürünler:', urunler);</pre>
   <div class="modal-center" id="audit-modal" hidden>
     <div class="cmd-modal-card share-modal-card" role="dialog" aria-modal="true" aria-label="Canlı Site Sağlık & SEO Röntgeni">
       <div class="sidebar-head" style="height:44px;">
-        <span>⚡ Canlı Site Sağlık, Boş Link &amp; Google SEO Röntgeni</span>
+        <span>Canlı Site Sağlık, Boş Link &amp; Google SEO Röntgeni</span>
         <button type="button" class="mini-icon-btn" id="audit-close-btn" aria-label="Kapat">✕</button>
       </div>
       <div class="audit-modal-body" id="audit-modal-body"></div>
@@ -730,7 +814,7 @@ console.log('Gelen ürünler:', urunler);</pre>
   <div class="modal-center" id="new-page-modal" hidden>
     <div class="cmd-modal-card" style="width:min(460px,100%);" role="dialog" aria-modal="true" aria-label="Siteye Yeni Alt Sayfa Ekle">
       <div class="sidebar-head" style="height:44px;">
-        <span>📄 Siteye Yeni Alt Sayfa Ekle (Çok Sayfalı Site)</span>
+        <span>Siteye Yeni Alt Sayfa Ekle (Çok Sayfalı Site)</span>
         <button type="button" class="mini-icon-btn" id="new-page-close-btn" aria-label="Kapat">✕</button>
       </div>
       <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
@@ -746,6 +830,53 @@ console.log('Gelen ürünler:', urunler);</pre>
           <input id="custom-page-name" class="panel-search" type="text" placeholder="Veya özel sayfa adı yaz (ör. Galeri, Blog)...">
           <button type="submit" class="tbtn tbtn-cyan">Ekle</button>
         </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal 9: Local Projects (Son 3 Yerel Proje) & New Clean Project -->
+  <div class="modal-center" id="projects-modal" hidden>
+    <div class="cmd-modal-card projects-modal-card" role="dialog" aria-modal="true" aria-label="Yerel Projelerim ve Yeni Proje">
+      <div class="sidebar-head" style="height:44px;">
+        <span>Yerel Projelerim (Son 3 Proje · F5 Korumalı)</span>
+        <button type="button" class="mini-icon-btn" id="projects-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="projects-modal-body">
+        <div class="explorer-section-lbl" style="margin:0;">Tarayıcıda Kayıtlı Son 3 Projen</div>
+        <div class="projects-list" id="projects-modal-list"></div>
+
+        <div class="explorer-section-lbl" style="margin:2px 0 0;">Yeni Sıfır Proje Başlat</div>
+        <div class="new-proj-grid">
+          <button type="button" class="new-proj-card" data-new-project="blank">
+            <strong>Sıfırdan Boş Proje</strong>
+            <small>Temiz tuval ve sade üst menüyle kendin tasarla</small>
+          </button>
+          <button type="button" class="new-proj-card" data-new-project="autonomous">
+            <strong>Otonom Çok Sayfalı Site Kurucu</strong>
+            <small>Markanı gir, 4 sayfalı hazır site otomatik kurulsun</small>
+          </button>
+          <button type="button" class="new-proj-card" data-new-project="tpl:kisisel-cv">
+            <strong>Fotoğraflı Pro CV &amp; Portföy</strong>
+            <small>Portre alanı, yetenek barları ve proje kartları</small>
+          </button>
+          <button type="button" class="new-proj-card" data-new-project="tpl:ajans-portfoy">
+            <strong>Modern Ajans &amp; Kurumsal</strong>
+            <small>Kapak görseli, hizmet kartları ve iletişim</small>
+          </button>
+          <button type="button" class="new-proj-card" data-new-project="tpl:kafe-restoran">
+            <strong>Zanaat Kafe &amp; Restoran</strong>
+            <small>Menü fiyatları, mekân görseli ve rezervasyon</small>
+          </button>
+          <button type="button" class="new-proj-card" data-new-project="tpl:hukuk-finans">
+            <strong>Hukuk &amp; Mali Müşavirlik</strong>
+            <small>Uzmanlık alanları, ortak profili ve danışma</small>
+          </button>
+        </div>
+
+        <div class="proj-privacy-note">
+          <strong>Yerel Depolama &amp; Gizlilik:</strong> Çalışmaların yalnızca kendi tarayıcının yerel belleğinde (<code>localStorage</code>) saklanır ve F5 yenilemesinde korunur. Üçüncü taraf takip çerezi kullanılmaz. <a href="hakkinda.html#cerezler">Çerez ve Depolama Politikası</a>
+        </div>
       </div>
     </div>
   </div>

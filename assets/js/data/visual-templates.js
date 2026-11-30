@@ -1,4 +1,4 @@
-// TUVAL v8.0 — 10 Human-Crafted Brand Style Remix Systems + 10 Photo-Rich Professional Website Templates
+// TUVAL v9.0 — 12 Brand Style Systems + WCAG Custom Palette Engine + 16 Flawless Visual Templates + Autonomous Multi-Page Builder
 // + Multi-Page Sub-Page Starters (All using explicit longhand CSS so GrapesJS preserves every style cleanly!)
 
 export const BRAND_REMIX_THEMES = [
@@ -152,10 +152,88 @@ export const BRAND_REMIX_THEMES = [
       radius: '12px',
     },
   },
+  {
+    id: 'ocean-slate',
+    name: 'Okyanus Arduvaz & Petrol',
+    font: "'Plus Jakarta Sans', system-ui, sans-serif",
+    vars: {
+      bg: '#f2f6f8',
+      surface: '#ffffff',
+      ink: '#0f1f2b',
+      muted: '#4d6475',
+      accent: '#0c6b8a',
+      accentInk: '#ffffff',
+      border: 'rgba(15, 31, 43, 0.13)',
+      radius: '12px',
+    },
+  },
+  {
+    id: 'rose-clay',
+    name: 'Kil Gülü & Fildişi',
+    font: "Georgia, 'Times New Roman', serif",
+    vars: {
+      bg: '#faf5f4',
+      surface: '#ffffff',
+      ink: '#24181a',
+      muted: '#6f5a5e',
+      accent: '#a93b52',
+      accentInk: '#ffffff',
+      border: 'rgba(36, 24, 26, 0.13)',
+      radius: '14px',
+    },
+  },
 ];
 
-export function buildBaseSiteCss(remixId = 'swiss-paper') {
-  const r = BRAND_REMIX_THEMES.find((x) => x.id === remixId) || BRAND_REMIX_THEMES[0];
+function hexToRgb(hex = '#2450e6') {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(String(hex || '').trim());
+  if (!m) return { r: 36, g: 80, b: 230 };
+  return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) };
+}
+
+export function contrastInkForHex(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const toLin = (c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+  return lum > 0.42 ? '#141413' : '#ffffff';
+}
+
+export function resolveSiteTheme(remixId = 'swiss-paper', customPalette = null) {
+  const base = BRAND_REMIX_THEMES.find((x) => x.id === remixId) || BRAND_REMIX_THEMES[0];
+  if (!customPalette || !customPalette.accent) return base;
+
+  const mode = customPalette.surfaceMode || 'light';
+  const surfaces =
+    mode === 'dark'
+      ? { bg: '#131416', surface: '#1c1e22', ink: '#f4f4f1', muted: '#9fa2a8', border: 'rgba(244, 244, 241, 0.14)' }
+      : mode === 'warm'
+        ? { bg: '#f8f4ec', surface: '#fffdf9', ink: '#1d1a16', muted: '#665e55', border: 'rgba(29, 26, 22, 0.13)' }
+        : { bg: '#f7f8fa', surface: '#ffffff', ink: '#14161a', muted: '#5a606c', border: 'rgba(20, 22, 26, 0.12)' };
+
+  const fonts = {
+    sans: "'Plus Jakarta Sans', system-ui, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    mono: "'JetBrains Mono', ui-monospace, monospace",
+  };
+
+  const accent = /^#[0-9a-f]{6}$/i.test(customPalette.accent) ? customPalette.accent : base.vars.accent;
+  return {
+    id: 'custom',
+    name: customPalette.name || 'Özel Marka Paleti',
+    font: fonts[customPalette.fontStyle] || base.font,
+    vars: {
+      ...surfaces,
+      accent,
+      accentInk: contrastInkForHex(accent),
+      radius: customPalette.radius || '12px',
+    },
+  };
+}
+
+export function buildBaseSiteCss(remixId = 'swiss-paper', customPalette = null) {
+  const r = resolveSiteTheme(remixId, customPalette);
   const v = r.vars;
   return `/* TUVAL Marka Stil Sistemi: ${r.name} */
 :root {
@@ -392,7 +470,7 @@ export const VISUAL_TEMPLATES = [
     </div>
     <div style="text-align:center;">
       <img class="tv-avatar-lg" src="assets/images/templates/cv-portrait.webp" alt="Emre Yılmaz profil portre fotoğrafı">
-      <p style="margin-top:10px;font-size:0.82rem;color:var(--tv-muted);">📷 Fotoğrafa tıklayıp sağdan kendi fotoğrafını yükle</p>
+      <p style="margin-top:10px;font-size:0.82rem;color:var(--tv-muted);">Fotoğrafa tıklayıp sağ panelden kendi portrenizi yükleyebilirsiniz</p>
     </div>
   </div>
 </section>
@@ -1009,4 +1087,625 @@ export const VISUAL_TEMPLATES = [
   </div>
 </footer>`,
   },
+  {
+    id: 'hukuk-finans',
+    name: 'Hukuk & Mali Müşavirlik',
+    tag: 'Hukuk / Finans',
+    desc: 'Kurumsal hukuk bürosu ve mali danışmanlık için güven odaklı yapı, uzmanlık alanları ve randevu.',
+    defaultRemix: 'monochrome-ink',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">KARAHAN HUKUK &amp; DANIŞMANLIK</a>
+    <nav class="tv-links">
+      <a href="#alanlar">Uzmanlıklar</a>
+      <a href="#ekip">Ortaklar</a>
+      <a href="#iletisim" class="tv-btn">Randevu Talep Et</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL · TİCARET, BİLİŞİM VE SÖZLEŞME HUKUKU</span>
+      <h1 class="tv-h1">Şirketiniz için öngörülebilir hukuki koruma ve stratejik danışmanlık.</h1>
+      <p class="tv-lead">18 yıllık kurumsal tecrübemizle teknoloji girişimleri, sanayi kuruluşları ve aile şirketlerine şeffaf, çözüm odaklı hukuk desteği sunuyoruz.</p>
+      <div class="tv-actions">
+        <a href="#iletisim" class="tv-btn">Ön Görüşme Planla →</a>
+        <a href="#alanlar" class="tv-btn-ghost">Çalışma Alanları</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/agency-studio.webp" alt="Hukuk bürosu çalışma odası">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="alanlar">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Başlıca Çalışma Alanlarımız</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Şirketler &amp; Ticaret Hukuku</h3><p>Kuruluş, pay sahipleri sözleşmeleri, yatırım turları ve ticari uyuşmazlık yönetimi.</p></div>
+      <div class="tv-card"><h3>KVKK &amp; Bilişim Hukuku</h3><p>Veri uyum süreçleri, SaaS/yazılım lisans sözleşmeleri ve dijital fikri mülkiyet koruması.</p></div>
+      <div class="tv-card"><h3>İş &amp; Vergi Danışmanlığı</h3><p>İş sözleşmeleri, arabuluculuk süreçleri ve kurumsal vergi yapılandırma danışmanlığı.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="ekip">
+  <div class="tv-wrap tv-grid-2" style="align-items:center;">
+    <div style="text-align:center;">
+      <img class="tv-avatar-lg" src="assets/images/templates/cv-portrait.webp" alt="Kurucu ortak portresi">
+    </div>
+    <div class="tv-card">
+      <span class="tv-eyebrow">KURUCU ORTAK</span>
+      <h3>Av. Hakan Karahan, LL.M.</h3>
+      <p style="margin-bottom:14px;">İstanbul Barosu'na kayıtlı; 250'den fazla ticari sözleşme ve şirket devralma sürecine liderlik etmiştir.</p>
+      <div class="tv-chip-row">
+        <span class="tv-chip">18+ Yıl Tecrübe</span>
+        <span class="tv-chip">Türkçe &amp; İngilizce</span>
+        <span class="tv-chip">Gizlilik Taahhüdü</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="iletisim">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">Gizlilik içinde ilk değerlendirme görüşmesi</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Levent / İstanbul ofisimizde veya çevrim içi toplantı ile durumunuzu değerlendirelim.</p>
+      <a href="mailto:danisma@karahanhukuk.com" class="tv-btn">danisma@karahanhukuk.com →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Karahan Hukuk &amp; Danışmanlık</span>
+    <span>Levent, İstanbul · +90 212 000 00 00</span>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'spor-fitness',
+    name: 'Spor Salonu & Kişisel Antrenör',
+    tag: 'Spor / Fitness',
+    desc: 'Butik spor stüdyosu veya kişisel antrenör için program kartları, üyelik paketleri ve deneme dersi.',
+    defaultRemix: 'matte-graphite',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">FORGE ATHLETICS</a>
+    <nav class="tv-links">
+      <a href="#programlar">Programlar</a>
+      <a href="#paketler">Üyelik</a>
+      <a href="#deneme" class="tv-btn">Ücretsiz Deneme</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">KİŞİSEL ANTRENMAN &amp; FONKSİYONEL STÜDYO</span>
+      <h1 class="tv-h1">Ölçülebilir güç, disiplinli program ve birebir koçluk.</h1>
+      <p class="tv-lead">Kalabalık salonlarda vakit kaybetmeyin. Vücut analizi, kişiye özel antrenman takvimi ve haftalık beslenme takibiyle hedeflerinize net ulaşın.</p>
+      <div class="tv-actions">
+        <a href="#deneme" class="tv-btn">İlk Seansı Planla →</a>
+        <a href="#paketler" class="tv-btn-ghost">Paketleri İncele</a>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <img class="tv-avatar-lg" src="assets/images/templates/cv-portrait.webp" alt="Baş antrenör portresi">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="programlar">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Antrenman Programları</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Birebir PT Koçluğu</h3><p>Haftada 3 gün tam odaklanmış teknik form düzeltme ve aşamalı yüklenme programı.</p></div>
+      <div class="tv-card"><h3>Yağ Yakımı &amp; Kondisyon</h3><p>8 haftalık metabolik güç, kardiyo dengesi ve sürdürülebilir makro rehberliği.</p></div>
+      <div class="tv-card"><h3>Uzaktan Online Takip</h3><p>Haftalık video form kontrolü, uygulama içi antrenman günlüğü ve WhatsApp destek.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="paketler">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Üyelik Paketleri</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Online Koçluk</h3><div class="tv-price">₺1.800/ay</div><ul class="tv-list"><li>Kişiye özel program</li><li>Haftalık check-in</li><li>Beslenme kılavuzu</li></ul><a href="#deneme" class="tv-btn-ghost" style="width:100%;text-align:center;">Başvur</a></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><h3>Stüdyo Birebir PT</h3><div class="tv-price">₺6.400/ay</div><ul class="tv-list"><li>12 birebir özel ders</li><li>Aylık InBody analizi</li><li>Öncelikli saat seçimi</li></ul><a href="#deneme" class="tv-btn" style="width:100%;text-align:center;">Hemen Başla →</a></div>
+      <div class="tv-card"><h3>İkili Duo Paket</h3><div class="tv-price">₺4.900/kişi</div><ul class="tv-list"><li>Arkadaşınla ortak PT</li><li>12 ortak seans</li><li>Tam performans takibi</li></ul><a href="#deneme" class="tv-btn-ghost" style="width:100%;text-align:center;">Bilgi Al</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="deneme">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">Ücretsiz tanışma &amp; vücut analizi seansı</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">WhatsApp üzerinden uygun gün ve saatinizi seçin, 45 dakikalık başlangıç değerlendirmenizi ayıralım.</p>
+      <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp ile Randevu Al →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Forge Athletics Studio</span>
+    <span>Hafta içi 07:00 – 22:00</span>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'fotograf-studyo',
+    name: 'Fotoğrafçı & Video Prodüksiyon',
+    tag: 'Fotoğraf / Video',
+    desc: 'Ticari ürün, portre ve düğün fotoğrafçıları için geniş görsel vitrini ve çekim paketleri.',
+    defaultRemix: 'artisan-espresso',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">KADRAJ STÜDYO</a>
+    <nav class="tv-links">
+      <a href="#galeri">Seçki</a>
+      <a href="#paketler">Çekim Paketleri</a>
+      <a href="#rezervasyon" class="tv-btn">Tarih Sor</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">ÜRÜN · MİMARİ · PORTRE PRODÜKSİYON</span>
+      <h1 class="tv-h1">Markanızın hikâyesini zamansız karelerle anlatıyoruz.</h1>
+      <p class="tv-lead">Doğal ışık kontrollü stüdyomuzda e-ticaret ürün çekimi, kurumsal portre, mekân fotoğrafçılığı ve 4K tanıtım filmi üretimi.</p>
+      <div class="tv-actions">
+        <a href="#rezervasyon" class="tv-btn">Çekim Teklifi Al →</a>
+        <a href="#galeri" class="tv-btn-ghost">Son Çalışmalar</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/boutique-product.webp" alt="Stüdyo ürün çekimi örneği">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="galeri">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Seçilmiş Prodüksiyonlar</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/boutique-product.webp" alt="Seramik ürün çekimi"><h3>Butik Ürün Kataloğu</h3><p>Doğal dokulu stilize e-ticaret lookbook serisi.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/cafe-artisan.webp" alt="Kafe mekân çekimi"><h3>Mekân &amp; Gastronomi</h3><p>Restoran ve oteller için atmosferik menü fotoğrafçılığı.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/agency-studio.webp" alt="Mimari iç mekân"><h3>Mimari &amp; Ofis</h3><p>İç mimarlık projeleri için geniş açı ve detay çekimi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="paketler">
+  <div class="tv-wrap tv-grid-2">
+    <div class="tv-card"><h3>Yarım Gün Stüdyo Paketi</h3><div class="tv-price">₺8.500</div><p>25 rötuşlu yüksek çözünürlüklü kare, stil danışmanlığı ve 48 saatte dijital teslim.</p></div>
+    <div class="tv-card" style="border-color:var(--tv-accent);"><h3>Tam Gün Marka Prodüksiyonu</h3><div class="tv-price">₺16.900</div><p>60+ fotoğraf, 3 adet dikey Reels/Shorts 4K video ve ticari kullanım lisansı.</p></div>
+  </div>
+</section>
+
+<section class="tv-sec" id="rezervasyon">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">Çekim tarihinizi birlikte planlayalım</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Kısa briefinizi gönderin, aynı gün detaylı çekim planı ve bütçe iletelim.</p>
+      <a href="mailto:booking@kadrajstudyo.com" class="tv-btn">booking@kadrajstudyo.com →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Kadraj Stüdyo</span>
+    <span>Karaköy, İstanbul</span>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'dis-klinigi',
+    name: 'Diş Kliniği & Estetik Merkezi',
+    tag: 'Sağlık / Diş',
+    desc: 'Diş hekimleri ve estetik klinikleri için güven veren tedavi kartları, hekim profili ve randevu.',
+    defaultRemix: 'ocean-slate',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">NORD DENTAL KLİNİK</a>
+    <nav class="tv-links">
+      <a href="#tedaviler">Tedaviler</a>
+      <a href="#surec">Süreç</a>
+      <a href="#randevu" class="tv-btn">Hızlı Randevu</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">DİJİTAL GÜLÜŞ TASARIMI · AĞRISIZ TEDAVİ</span>
+      <h1 class="tv-h1">Sağlıklı ve doğal gülüşünüz için modern diş hekimliği.</h1>
+      <p class="tv-lead">3 boyutlu ağız içi tarama, dijital implant planlaması ve sakin klinik atmosferiyle her randevuyu konforlu hale getiriyoruz.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Randevu →</a>
+        <a href="#tedaviler" class="tv-btn-ghost">Tedavi Seçenekleri</a>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <img class="tv-avatar-lg" src="assets/images/templates/cv-portrait.webp" alt="Başhekim portresi">
+      <p style="margin-top:8px;font-size:0.82rem;color:var(--tv-muted);">Dt. Kerem Arslan · Estetik &amp; İmplantoloji</p>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="tedaviler">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Öne Çıkan Tedaviler</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>İmplant &amp; Protez</h3><p>3D tomografi destekli, ömür boyu garantili titanyum implant uygulamaları.</p></div>
+      <div class="tv-card"><h3>Zirkonyum &amp; Lamine</h3><p>Doğal ışık geçirgenliğine sahip, minimum aşındırmalı porselen gülüş tasarımı.</p></div>
+      <div class="tv-card"><h3>Şeffaf Plak (Ortodonti)</h3><p>Telsiz, çıkarılabilir şeffaf plaklarla öngörülebilir diş hizalama tedavisi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="surec">
+  <div class="tv-wrap tv-grid-3">
+    <div class="tv-card"><span class="tv-eyebrow">01</span><h3>Dijital Tarama</h3><p>Ölçü kaşığı olmadan 3 dakikada 3B ağız içi modelleme.</p></div>
+    <div class="tv-card"><span class="tv-eyebrow">02</span><h3>Şeffaf Plan &amp; Bütçe</h3><p>Tedavi süresi ve net ücretlendirme sürprizsiz paylaşılır.</p></div>
+    <div class="tv-card"><span class="tv-eyebrow">03</span><h3>Konforlu Uygulama</h3><p>Ağrısız lokal anestezi ve tedavi sonrası düzenli kontrol.</p></div>
+  </div>
+</section>
+
+<section class="tv-sec" id="randevu">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">İlk muayene ve dijital tarama için randevu alın</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Pazartesi – Cumartesi 09:30 – 19:30 · Bağdat Caddesi, İstanbul</p>
+      <a href="tel:+902160000000" class="tv-btn">+90 216 000 00 00 →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Nord Dental Klinik</span>
+    <span>Sağlık Bakanlığı Ruhsatlı Klinik</span>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'oto-detailing',
+    name: 'Oto Detailing & Seramik Stüdyosu',
+    tag: 'Otomotiv',
+    desc: 'PPF boya koruma, seramik kaplama ve oto bakım stüdyoları için paket ve hızlı teklif sayfası.',
+    defaultRemix: 'midnight-brass',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">APEX DETAILING GARAGE</a>
+    <nav class="tv-links">
+      <a href="#hizmetler">Uygulamalar</a>
+      <a href="#paketler">Fiyatlar</a>
+      <a href="#teklif" class="tv-btn">Fiyat Al</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">PPF ŞEFFAF KORUMA · 9H SERAMİK KAPLAMA</span>
+      <h1 class="tv-h1">Aracınız için showroom parlaklığı ve uzun ömürlü boya koruması.</h1>
+      <p class="tv-lead">Tozsuz klimalı uygulama kabininde mikron boya ölçümü, çok aşamalı çizik giderme, 10 yıl garantili TPU PPF ve iç mekân ozon bakımı.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Hızlı Teklif →</a>
+        <a href="#paketler" class="tv-btn-ghost">Uygulama Paketleri</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/editorial-grid.webp" alt="Oto detailing stüdyo aydınlatması">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="hizmetler">
+  <div class="tv-wrap tv-grid-3">
+    <div class="tv-card"><h3>TPU PPF Şeffaf Kaplama</h3><p>Taş izi, sürtme ve UV sararmasına karşı kendi kendini yenileyen 190 mikron koruma.</p></div>
+    <div class="tv-card"><h3>Çok Aşamalı Pasta &amp; Seramik</h3><p>Hologramsız çizik giderme sonrası 3 yıl hidrofobik seramik katman uygulaması.</p></div>
+    <div class="tv-card"><h3>Detaylı İç Bakım &amp; Deri Koruma</h3><p>Buharlı sterilizasyon, mat deri besleme ve kumaş su itici koruma.</p></div>
+  </div>
+</section>
+
+<section class="tv-sec" id="paketler">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Popüler Uygulama Paketleri</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Detaylı İç + Dış Bakım</h3><div class="tv-price">₺4.500</div><p>Demir tozu temizliği, kil, motor bakımı ve detaylı iç hijyen.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><h3>3 Yıl Seramik + Pasta</h3><div class="tv-price">₺14.500</div><p>3 kademe boya düzeltme + çift kat seramik + cam su itici.</p></div>
+      <div class="tv-card"><h3>Tam Araç TPU PPF</h3><div class="tv-price">₺58.000</div><p>Bilgisayarlı kesim, falçatasız uygulama ve 10 yıl yazılı garanti.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="teklif">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">Araç modelinizi yazın, 5 dakikada net fiyat alın</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Maslak Atatürk Oto Sanayi 2. Kısım · Randevulu Çalışma</p>
+      <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp'tan Yaz →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Apex Detailing Garage</span>
+    <span>Maslak, İstanbul</span>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'mobil-uygulama',
+    name: 'Mobil Uygulama & AI Ürün Vitrini',
+    tag: 'Uygulama / Teknoloji',
+    desc: 'iOS/Android mobil uygulamalar ve dijital ürünler için indirme CTA, özellikler ve kullanıcı yorumları.',
+    defaultRemix: 'swiss-paper',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">FOKUS APP</a>
+    <nav class="tv-links">
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#yorumlar">Yorumlar</a>
+      <a href="#indir" class="tv-btn">Ücretsiz İndir</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">iOS &amp; ANDROID · 4.9 PUAN · 120.000+ KULLANICI</span>
+      <h1 class="tv-h1">Günlük planlamanı, notlarını ve alışkanlıklarını tek sakin ekranda topla.</h1>
+      <p class="tv-lead">Karmaşık bildirimler yok. Çevrimdışı çalışan, uçtan uca şifreli ve tüm cihazlarında milisaniyede senkronlanan üretkenlik uygulaması.</p>
+      <div class="tv-actions">
+        <a href="#indir" class="tv-btn">App Store'dan İndir →</a>
+        <a href="#indir" class="tv-btn-ghost">Google Play</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/workspace-laptop.webp" alt="Fokus App arayüz önizlemesi">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="ozellikler">
+  <div class="tv-wrap tv-grid-3">
+    <div class="tv-card"><h3>Sıfır Gecikmeli Senkron</h3><p>Telefon, tablet ve masaüstü arasında internetsiz çalışır, bağlanınca anında eşitler.</p></div>
+    <div class="tv-card"><h3>Akıllı Odak Zamanlayıcı</h3><p>Derin çalışma bloklarını otomatik takvimine işler ve dikkat dağıtıcıları susturur.</p></div>
+    <div class="tv-card"><h3>%100 Veri Gizliliği</h3><p>Notlarınız yalnızca kendi cihazlarınızda şifrelenir; reklam profili çıkarılmaz.</p></div>
+  </div>
+</section>
+
+<section class="tv-sec" id="yorumlar">
+  <div class="tv-wrap tv-grid-2">
+    <div class="tv-card"><p style="font-size:1rem;color:var(--tv-ink);margin-bottom:10px;">"Üç farklı görev uygulamasını silip tek buna geçtim. Hızı ve sadeliği benzersiz."</p><small>— Selin K., Ürün Yöneticisi</small></div>
+    <div class="tv-card"><p style="font-size:1rem;color:var(--tv-ink);margin-bottom:10px;">"Tıpkı kâğıt defter gibi sade ama takvim ve hatırlatıcı gücüyle çok daha verimli."</p><small>— Murat A., Yazılım Mimarı</small></div>
+  </div>
+</section>
+
+<section class="tv-sec" id="indir">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">Bugün ücretsiz deneyin — hesap açmak zorunlu değil</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">iOS 16+, Android 12+ ve Web tarayıcı desteği.</p>
+      <div class="tv-actions" style="justify-content:center;">
+        <a href="https://apps.apple.com" target="_blank" rel="noopener" class="tv-btn">App Store →</a>
+        <a href="https://play.google.com" target="_blank" rel="noopener" class="tv-btn-ghost">Google Play</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Fokus App</span>
+    <span>Gizlilik · Destek</span>
+  </div>
+</footer>`,
+  },
 ];
+
+export const BLANK_PROJECT_TEMPLATE = {
+  id: 'bos-proje',
+  name: 'Sıfırdan Boş Proje',
+  tag: 'Boş Tuval',
+  desc: 'Sadece üst menü ve temiz başlangıç bölümüyle kendi yapınızı sıfırdan oluşturun.',
+  defaultRemix: 'swiss-paper',
+  html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">MARKAM</a>
+    <nav class="tv-links">
+      <a href="#ust">Ana Sayfa</a>
+      <a href="#iletisim" class="tv-btn">İletişim</a>
+    </nav>
+  </div>
+</header>
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap">
+    <span class="tv-eyebrow">YENİ PROJE</span>
+    <h1 class="tv-h1">Kendi web sitenizi buradan inşa edin.</h1>
+    <p class="tv-lead">Sol paneldeki 26 hazır bölümü sürükleyip ekleyin, metinlere tıklayıp düzenleyin veya sağ panelden link ve renk atayın.</p>
+    <div class="tv-actions">
+      <a href="#iletisim" class="tv-btn">Hemen Başla →</a>
+    </div>
+  </div>
+</section>
+<footer class="tv-footer" id="iletisim">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Markam</span>
+    <a href="mailto:merhaba@sitem.com">merhaba@sitem.com</a>
+  </div>
+</footer>`,
+};
+
+// Recommended 4 quick-switch color palettes per template card
+export const TEMPLATE_PALETTE_PRESETS = {
+  'ajans-portfoy': ['swiss-paper', 'matte-graphite', 'bauhaus-ochre', 'monochrome-ink'],
+  'kisisel-cv': ['nordic-forest', 'swiss-paper', 'ocean-slate', 'matte-graphite'],
+  'kafe-restoran': ['warm-terracotta', 'artisan-espresso', 'mediterranean-olive', 'bauhaus-ochre'],
+  'butik-magaza': ['rose-clay', 'mediterranean-olive', 'warm-terracotta', 'monochrome-ink'],
+  'saas-urun': ['matte-graphite', 'swiss-paper', 'ocean-slate', 'midnight-brass'],
+  'klinik-danismanlik': ['ocean-slate', 'nordic-forest', 'swiss-paper', 'rose-clay'],
+  'mimarlik-emlak': ['monochrome-ink', 'bauhaus-ochre', 'warm-terracotta', 'midnight-brass'],
+  'etkinlik-lansman': ['studio-vermilion', 'matte-graphite', 'swiss-paper', 'midnight-brass'],
+  'kurs-egitim': ['artisan-espresso', 'swiss-paper', 'nordic-forest', 'ocean-slate'],
+  'link-in-bio': ['matte-graphite', 'swiss-paper', 'rose-clay', 'nordic-forest'],
+  'hukuk-finans': ['monochrome-ink', 'ocean-slate', 'midnight-brass', 'swiss-paper'],
+  'spor-fitness': ['matte-graphite', 'studio-vermilion', 'midnight-brass', 'nordic-forest'],
+  'fotograf-studyo': ['artisan-espresso', 'monochrome-ink', 'matte-graphite', 'warm-terracotta'],
+  'dis-klinigi': ['ocean-slate', 'swiss-paper', 'nordic-forest', 'rose-clay'],
+  'oto-detailing': ['midnight-brass', 'matte-graphite', 'studio-vermilion', 'monochrome-ink'],
+  'mobil-uygulama': ['swiss-paper', 'matte-graphite', 'ocean-slate', 'nordic-forest'],
+};
+
+function sanitizePhoneDigits(raw = '') {
+  const digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (!digits) return '905550000000';
+  if (digits.startsWith('0') && digits.length === 11) return `9${digits}`;
+  if (digits.length === 10) return `90${digits}`;
+  return digits;
+}
+
+/**
+ * Autonomous 0-Code Multi-Page Website Generator:
+ * Generates 1 to 4 fully cross-linked, brand-personalized pages (Ana Sayfa, Hakkımızda, Hizmetler, İletişim)
+ * with consistent navbar/footer, working mailto/tel/WhatsApp links, and 95-100/100 SEO hygiene.
+ */
+export function generateAutonomousMultiPageSite({
+  tplId = 'ajans-portfoy',
+  brand = 'Markam',
+  city = 'İstanbul',
+  headline = '',
+  sub = '',
+  cta = 'İletişime Geç →',
+  email = '',
+  phone = '',
+  includePages = ['hakkimizda', 'hizmetler', 'iletisim'],
+}) {
+  const tpl =
+    VISUAL_TEMPLATES.find((t) => t.id === tplId) ||
+    (tplId === 'bos-proje' ? BLANK_PROJECT_TEMPLATE : VISUAL_TEMPLATES[0]);
+  const cleanBrand = String(brand || tpl.name).trim();
+  const cleanCity = String(city || 'İstanbul').trim();
+  const cleanEmail = String(email || '').trim();
+  const cleanPhone = String(phone || '').trim();
+  const waDigits = sanitizePhoneDigits(cleanPhone);
+  const contactHref = cleanEmail
+    ? `mailto:${cleanEmail}`
+    : cleanPhone
+      ? `https://wa.me/${waDigits}`
+      : includePages.includes('iletisim')
+        ? 'iletisim.html'
+        : '#iletisim';
+
+  const navItems = [
+    { filename: 'index.html', title: 'Ana Sayfa' },
+    ...includePages
+      .map((id) => EXTRA_PAGE_STARTERS.find((s) => s.id === id))
+      .filter(Boolean)
+      .map((s) => ({ filename: s.filename, title: s.title })),
+  ];
+
+  const navLinksHtml = navItems
+    .map((item, idx) =>
+      idx === navItems.length - 1 && navItems.length > 1
+        ? `<a href="${item.filename}" class="tv-btn">${item.title}</a>`
+        : `<a href="${item.filename}">${item.title}</a>`
+    )
+    .join('');
+
+  const buildPersonalizedHtml = (rawHtml, isHome) => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(`<div>${rawHtml}</div>`, 'text/html');
+    const root = doc.body.firstElementChild;
+
+    const logo = root.querySelector('.tv-logo');
+    if (logo) {
+      logo.textContent = cleanBrand.toLocaleUpperCase('tr-TR');
+      logo.setAttribute('href', 'index.html');
+    }
+
+    const nav = root.querySelector('.tv-links');
+    if (nav && navItems.length > 1) {
+      nav.innerHTML = navLinksHtml;
+    }
+
+    if (isHome) {
+      const eyebrow = root.querySelector('.tv-eyebrow');
+      if (eyebrow && cleanCity) {
+        eyebrow.textContent = `${cleanCity.toLocaleUpperCase('tr-TR')} · ${tpl.tag.toLocaleUpperCase('tr-TR')}`;
+      }
+      const h1 = root.querySelector('h1');
+      if (h1 && headline) h1.textContent = headline.trim();
+      const lead = root.querySelector('.tv-lead');
+      if (lead && sub) lead.textContent = sub.trim();
+      const heroBtn = root.querySelector('.tv-hero .tv-btn');
+      if (heroBtn) {
+        if (cta) heroBtn.textContent = cta.trim();
+        heroBtn.setAttribute('href', contactHref);
+      }
+    }
+
+    // Wire real mailto / tel / WhatsApp links everywhere
+    root.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
+      if (cleanEmail) {
+        a.setAttribute('href', `mailto:${cleanEmail}`);
+        if (a.textContent.includes('@')) a.textContent = `${cleanEmail} →`;
+      }
+    });
+    root.querySelectorAll('a[href*="wa.me"]').forEach((a) => {
+      if (cleanPhone) a.setAttribute('href', `https://wa.me/${waDigits}`);
+    });
+    root.querySelectorAll('a[href^="tel:"]').forEach((a) => {
+      if (cleanPhone) {
+        a.setAttribute('href', `tel:+${waDigits}`);
+        a.textContent = `${cleanPhone} →`;
+      }
+    });
+
+    const footerSpan = root.querySelector('.tv-footer span');
+    if (footerSpan) {
+      footerSpan.textContent = `© 2026 ${cleanBrand} · ${cleanCity}`;
+    }
+
+    return root.innerHTML;
+  };
+
+  const pages = [
+    {
+      id: 'index',
+      title: 'Ana Sayfa',
+      filename: 'index.html',
+      html: buildPersonalizedHtml(tpl.html, true),
+    },
+  ];
+
+  includePages.forEach((pid) => {
+    const starter = EXTRA_PAGE_STARTERS.find((s) => s.id === pid);
+    if (!starter) return;
+    pages.push({
+      id: starter.id,
+      title: starter.title,
+      filename: starter.filename,
+      html: buildPersonalizedHtml(starter.html, false),
+    });
+  });
+
+  return pages;
+}

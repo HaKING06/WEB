@@ -8,7 +8,16 @@
 // - Entrance Animations + Brand-Harmonized Color Swatches + 10-Second Quick Brand Wizard!
 
 import { VISUAL_BLOCKS, QUICK_ICONS } from '../data/visual-blocks.js';
-import { VISUAL_TEMPLATES, EXTRA_PAGE_STARTERS, BRAND_REMIX_THEMES, buildBaseSiteCss } from '../data/visual-templates.js';
+import {
+  BRAND_REMIX_THEMES,
+  VISUAL_TEMPLATES,
+  BLANK_PROJECT_TEMPLATE,
+  EXTRA_PAGE_STARTERS,
+  TEMPLATE_PALETTE_PRESETS,
+  buildBaseSiteCss,
+  resolveSiteTheme,
+  generateAutonomousMultiPageSite,
+} from '../data/visual-templates.js';
 import { cleanVisualHtml, extractExtraVisualCss, buildFormattedVisualCode } from './code-cleaner.js';
 import { analyzeVisualDocument } from './site-audit.js';
 
@@ -108,10 +117,59 @@ function slugifyFile(name) {
   return `${s || 'sayfa'}.html`;
 }
 
-export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onStateChange, showToast }) {
+function titleFromFilename(fname = '') {
+  const map = {
+    'index.html': 'Ana Sayfa',
+    'hakkimizda.html': 'Hakkımızda',
+    'hizmetler.html': 'Hizmetler',
+    'iletisim.html': 'İletişim',
+    'projeler.html': 'Projeler',
+    'galeri.html': 'Galeri',
+    'blog.html': 'Blog',
+  };
+  if (map[fname]) return map[fname];
+  const base = String(fname || 'sayfa').replace(/\.html$/i, '').replace(/[-_]+/g, ' ').trim();
+  return base ? base.charAt(0).toLocaleUpperCase('tr-TR') + base.slice(1) : 'Sayfa';
+}
+
+function extractBodyContent(html = '') {
+  const s = String(html || '');
+  const m = /<body[^>]*>([\s\S]*?)<\/body>/i.exec(s);
+  return m ? m[1].trim() : s.trim();
+}
+
+const TPL_CAT_MAP = {
+  'ajans-portfoy': 'isletme',
+  'kafe-restoran': 'isletme',
+  'butik-magaza': 'isletme',
+  'mimarlik-emlak': 'isletme',
+  'oto-detailing': 'isletme',
+  'kisisel-cv': 'kisisel',
+  'link-in-bio': 'kisisel',
+  'fotograf-studyo': 'kisisel',
+  'klinik-danismanlik': 'saglik',
+  'hukuk-finans': 'saglik',
+  'dis-klinigi': 'saglik',
+  'spor-fitness': 'saglik',
+  'saas-urun': 'dijital',
+  'etkinlik-lansman': 'dijital',
+  'kurs-egitim': 'dijital',
+  'mobil-uygulama': 'dijital',
+};
+
+export function createVisualStudio({
+  onSyncToCode,
+  onOpenPublish,
+  onOpenQr,
+  onStateChange,
+  onPagesChanged,
+  onWorkspaceMutated,
+  showToast,
+}) {
   let editor = null;
   let currentTemplateId = VISUAL_TEMPLATES[0].id;
   let currentRemixId = VISUAL_TEMPLATES[0].defaultRemix;
+  let customPalette = null;
   let currentSiteName = VISUAL_TEMPLATES[0].name;
   let appendedBlocks = [];
   let initialized = false;
@@ -119,12 +177,16 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
   let selectedComp = null;
   let freeDragOn = false;
   let auditTimer = null;
+  let suppressMutation = false;
 
-  // Multi-Page Site State (starts with Ana Sayfa = index.html; users can add Hakkımızda, İletişim, etc.!)
+  // Multi-Page Site State (Ana Sayfa + unlimited sub-pages, 2-way synced with Code IDE!)
   let pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: VISUAL_TEMPLATES[0].html }];
   let activePageIdx = 0;
 
+  const getActiveBaseCss = () => buildBaseSiteCss(currentRemixId, customPalette);
+
   const markDirty = (notifyRouter = false) => {
+    if (suppressMutation) return;
     dirty = true;
     scheduleAuditScore();
     onStateChange?.({
@@ -134,6 +196,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       dirty: true,
       pushHistory: notifyRouter,
     });
+    onWorkspaceMutated?.();
   };
 
   const getSimulatedDomain = () => {
@@ -167,16 +230,19 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
   const renderPageTabs = () => {
     const host = document.getElementById('v-pages-tabs');
     if (!host) return;
-    host.innerHTML =
-      pages
-        .map(
-          (pg, i) => `<span class="vpage-pill${i === activePageIdx ? ' is-active' : ''}" data-vpage-i="${i}" title="${pg.filename}">
-            <button type="button" class="vpage-switch" data-vpage-switch="${i}">${pg.title}</button>
-            ${i > 0 ? `<button type="button" class="vpage-del" data-vpage-del="${i}" title="Sayfayı sil">×</button>` : ''}
-          </span>`
-        )
-        .join('') +
-      `<button type="button" class="vpage-add-btn" id="vpage-add-trigger" title="Yeni alt sayfa ekle (Hakkımızda, İletişim, Hizmetler...)">+ Sayfa</button>`;
+    host.innerHTML = pages
+      .map(
+        (pg, i) => `<span class="vpage-pill${i === activePageIdx ? ' is-active' : ''}" data-vpage-i="${i}" title="${pg.filename} (Çift tıkla yeniden adlandır)">
+          <button type="button" class="vpage-switch" data-vpage-switch="${i}" role="tab" aria-selected="${i === activePageIdx}">${pg.title}</button>
+          ${i > 0 ? `<button type="button" class="vpage-del" data-vpage-del="${i}" title="${pg.title} sayfasını sil" aria-label="${pg.title} sayfasını sil">×</button>` : ''}
+        </span>`
+      )
+      .join('');
+    // Scroll active pill into view smoothly so users never lose track of active page
+    const activePill = host.querySelector('.vpage-pill.is-active');
+    try {
+      activePill?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    } catch {}
   };
 
   const saveCurrentCanvasToActivePage = () => {
@@ -190,14 +256,20 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     if (!editor || idx < 0 || idx >= pages.length || idx === activePageIdx) return;
     saveCurrentCanvasToActivePage();
     activePageIdx = idx;
-    const baseCss = buildBaseSiteCss(currentRemixId);
+    const baseCss = getActiveBaseCss();
     const extraCss = extractExtraVisualCss(editor.getCss() || '', currentRemixId);
-    editor.setComponents(pages[activePageIdx].html);
-    editor.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
+    suppressMutation = true;
+    try {
+      editor.setComponents(pages[activePageIdx].html);
+      editor.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
+    } finally {
+      suppressMutation = false;
+    }
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
     scheduleAuditScore();
+    onWorkspaceMutated?.();
     showToast(`Sayfa açıldı: ${pages[activePageIdx].title} (${pages[activePageIdx].filename})`);
   };
 
@@ -208,26 +280,100 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     const st = EXTRA_PAGE_STARTERS.find((x) => x.id === starterId) || EXTRA_PAGE_STARTERS[0];
     const title = (customTitle || st.title).trim() || 'Yeni Sayfa';
     let filename = customTitle ? slugifyFile(title) : st.filename;
+    const stem = filename.replace(/\.html$/i, '');
     let n = 2;
     while (pages.some((p) => p.filename === filename)) {
-      filename = filename.replace(/\.html$/, '') + `-${n++}.html`;
+      filename = `${stem}-${n++}.html`;
     }
     const brandName = (currentSiteName || 'MARKA').split('—')[0].trim().toUpperCase();
     const pageHtml = st.html.replace(/>MARKA</g, `>${brandName}<`);
-    pages.push({ id: `pg_${Date.now()}`, title, filename, html: pageHtml });
+    pages.push({ id: `pg_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, title, filename, html: pageHtml });
     activePageIdx = pages.length - 1;
-    const baseCss = buildBaseSiteCss(currentRemixId);
-    ed.setComponents(pageHtml);
-    ed.setStyle(baseCss);
+    const baseCss = getActiveBaseCss();
+    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
+    suppressMutation = true;
+    try {
+      ed.setComponents(pageHtml);
+      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
+    } finally {
+      suppressMutation = false;
+    }
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
+    onPagesChanged?.(pages, { added: filename });
     markDirty(false);
-    showToast(`Yeni sayfa eklendi: ${title} (${filename}) ✓`);
+    showToast(`Yeni sayfa eklendi: ${title} (${filename})`);
+  };
+
+  const deletePage = (idx) => {
+    if (idx <= 0 || idx >= pages.length) {
+      showToast('Ana Sayfa (index.html) silinemez');
+      return false;
+    }
+    const ed = ensureInit();
+    if (!ed) return false;
+    saveCurrentCanvasToActivePage();
+    const removed = pages[idx];
+    pages.splice(idx, 1);
+    if (activePageIdx === idx) {
+      activePageIdx = Math.max(0, idx - 1);
+    } else if (activePageIdx > idx) {
+      activePageIdx -= 1;
+    }
+    const baseCss = getActiveBaseCss();
+    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
+    suppressMutation = true;
+    try {
+      ed.setComponents(pages[activePageIdx].html);
+      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
+    } finally {
+      suppressMutation = false;
+    }
+    renderPageTabs();
+    updateArtboardMeta();
+    renderEasyInspector(null);
+    onPagesChanged?.(pages, { deleted: removed.filename });
+    markDirty(false);
+    showToast(`"${removed.title}" (${removed.filename}) silindi`);
+    return true;
+  };
+
+  const syncNavbarAcrossPages = () => {
+    const ed = ensureInit();
+    if (!ed) return;
+    saveCurrentCanvasToActivePage();
+    const navLinksHtml = pages
+      .map((pg, idx) =>
+        idx === pages.length - 1 && pages.length > 1
+          ? `<a href="${pg.filename}" class="tv-btn">${pg.title}</a>`
+          : `<a href="${pg.filename}">${pg.title}</a>`
+      )
+      .join('');
+    const parser = new DOMParser();
+    pages = pages.map((pg) => {
+      const doc = parser.parseFromString(`<div>${pg.html}</div>`, 'text/html');
+      const root = doc.body.firstElementChild;
+      const nav = root.querySelector('.tv-links');
+      if (nav) nav.innerHTML = navLinksHtml;
+      return { ...pg, html: root.innerHTML };
+    });
+    const baseCss = getActiveBaseCss();
+    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
+    suppressMutation = true;
+    try {
+      ed.setComponents(pages[activePageIdx].html);
+      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
+    } finally {
+      suppressMutation = false;
+    }
+    onPagesChanged?.(pages, { syncedNav: true });
+    markDirty(false);
+    showToast(`Üst menü ${pages.length} sayfanın tamamına eşitlendi`);
   };
 
   const getCurrentPaletteSwatches = () => {
-    const theme = BRAND_REMIX_THEMES.find((x) => x.id === currentRemixId) || BRAND_REMIX_THEMES[0];
+    const theme = resolveSiteTheme(currentRemixId, customPalette);
     const v = theme.vars;
     return [v.ink, v.muted, v.accent, v.bg, v.surface, '#e85d2a', '#1f925c'];
   };
@@ -278,7 +424,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     if (!host) return;
 
     if (!comp || comp.get('type') === 'wrapper') {
-      const theme = BRAND_REMIX_THEMES.find((x) => x.id === currentRemixId) || BRAND_REMIX_THEMES[0];
+      const theme = resolveSiteTheme(currentRemixId, customPalette);
       host.innerHTML = `
         <div class="ei-empty">
           <div class="ei-empty-badge">KOLAY DÜZENLEME MODU</div>
@@ -287,16 +433,16 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
           <ol class="ei-steps">
             <li><strong>1.</strong> Değiştirmek istediğin butona, yazıya veya fotoğrafa tıkla.</li>
             <li><strong>2.</strong> Sağdan <strong>Link Ata</strong>, <strong>← → X/Y Oynat</strong> veya <strong>Fotoğraf Değiştir</strong>.</li>
-            <li><strong>3.</strong> Üstten <strong>✥ Serbest Sürükle</strong> açarak Figma gibi istediğin yere taşı!</li>
+            <li><strong>3.</strong> Üstten <strong>Serbest Sürükle</strong> açarak öğeleri sayfada istediğin konuma taşı.</li>
           </ol>
           <div class="ei-active-palette">
             <span>Aktif Renk Kimliği:</span>
             <strong>${theme.name}</strong>
           </div>
           <div class="ei-empty-actions">
-            <button type="button" class="tbtn tbtn-cyan tbtn-xs" data-ei-goto-left="wizard">✨ 10 Sn Hızlı Kurulum</button>
-            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">📄 10 Hazır Şablonu Gör</button>
-            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="remix">🎨 10 Marka Renk Teması</button>
+            <button type="button" class="tbtn tbtn-cyan tbtn-xs" data-ei-goto-left="wizard">Otonom Site Kurucu</button>
+            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">16 Hazır Şablonu Gör</button>
+            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="remix">12 Palet &amp; Özel Marka Rengi</button>
           </div>
         </div>`;
       return;
@@ -335,7 +481,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
 
     const pageChips = pages
       .filter((_, i) => i !== activePageIdx)
-      .map((p) => `<button type="button" class="ei-link-chip" data-ei-qlink="${p.filename}">📄 ${p.title}</button>`)
+      .map((p) => `<button type="button" class="ei-link-chip" data-ei-qlink="${p.filename}">${p.title}</button>`)
       .join('');
 
     host.innerHTML = `
@@ -365,13 +511,13 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
         ${
           canLink
             ? `<div class="ei-field ei-field-highlight">
-                <div class="ei-row-between"><span>🔗 Tıklama Bağlantısı (Link Ata)</span></div>
+                <div class="ei-row-between"><span>Tıklama Bağlantısı (Link Ata)</span></div>
                 <input id="ei-href-input" type="text" value="${currentHref.replace(/"/g, '&quot;')}" placeholder="https://..., #iletisim, mailto:..., tel:...">
                 <div class="ei-chip-grid">
-                  <button type="button" class="ei-link-chip" data-ei-qlink="https://wa.me/905550000000">💬 WhatsApp</button>
-                  <button type="button" class="ei-link-chip" data-ei-qlink="mailto:merhaba@sitem.com">✉ E-posta</button>
-                  <button type="button" class="ei-link-chip" data-ei-qlink="tel:+905550000000">📞 Telefon</button>
-                  <button type="button" class="ei-link-chip" data-ei-qlink="#iletisim">⬇ İletişim</button>
+                  <button type="button" class="ei-link-chip" data-ei-qlink="https://wa.me/905550000000">WhatsApp</button>
+                  <button type="button" class="ei-link-chip" data-ei-qlink="mailto:merhaba@sitem.com">E-posta</button>
+                  <button type="button" class="ei-link-chip" data-ei-qlink="tel:+905550000000">Telefon</button>
+                  <button type="button" class="ei-link-chip" data-ei-qlink="#iletisim">#İletişim</button>
                   ${pageChips}
                 </div>
                 <label class="ei-check">
@@ -384,7 +530,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
         ${
           isImg
             ? `<div class="ei-field ei-field-highlight">
-                <span>📷 Görsel / Fotoğraf</span>
+                <span>Görsel / Fotoğraf</span>
                 <label class="tbtn tbtn-cyan tbtn-xs" style="width:100%;cursor:pointer;height:30px;">
                   Bilgisayardan Fotoğraf Yükle
                   <input id="ei-img-file" type="file" accept="image/*" hidden>
@@ -397,7 +543,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
 
         <div class="ei-field">
           <div class="ei-row-between">
-            <span>✥ Konum &amp; Sağa/Sola Oynat</span>
+            <span>Konum &amp; Sağa/Sola Oynat</span>
             <button type="button" class="ei-mini-link" data-ei-nudge="reset">Sıfırla</button>
           </div>
           <div class="ei-nudge-pad">
@@ -454,7 +600,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
         </div>
 
         <div class="ei-field">
-          <span>✨ Giriş Animasyonu</span>
+          <span>Giriş Animasyonu</span>
           <select id="ei-anim-select" class="zoom-select" style="width:100%;height:28px;">
             <option value=""${activeAnim === '' ? ' selected' : ''}>Yok (Sabit)</option>
             <option value="tv-anim-fade"${activeAnim === 'tv-anim-fade' ? ' selected' : ''}>Yumuşak Belir (Fade)</option>
@@ -528,12 +674,12 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       ${
         res.brokenLinks.length
           ? `<div class="audit-broken-box">
-              <strong>🔗 Henüz Link Atanmamış Butonlar (${res.brokenLinks.length})</strong>
+              <strong>Henüz Link Atanmamış Butonlar (${res.brokenLinks.length})</strong>
               <div class="audit-broken-list">
                 ${res.brokenLinks
                   .slice(0, 6)
                   .map(
-                    (b, i) => `<button type="button" class="tbtn tbtn-xs" data-audit-focus-link="${i}">🎯 "${b.label.replace(/</g, '&lt;')}" → Seç &amp; Link Ata</button>`
+                    (b, i) => `<button type="button" class="tbtn tbtn-xs" data-audit-focus-link="${i}">"${b.label.replace(/</g, '&lt;')}" → Seç &amp; Link Ata</button>`
                   )
                   .join('')}
               </div>
@@ -544,10 +690,10 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${
           res.missingAlts > 0
-            ? `<button type="button" class="tbtn tbtn-cyan" id="audit-autofix-alt-btn" style="flex:1;height:34px;">✨ Eksik Görsel Alt Etiketlerini Otomatik Düzelt (${res.missingAlts})</button>`
+            ? `<button type="button" class="tbtn tbtn-cyan" id="audit-autofix-alt-btn" style="flex:1;height:34px;">Eksik Görsel Alt Etiketlerini Otomatik Düzelt (${res.missingAlts})</button>`
             : ''
         }
-        <button type="button" class="tbtn tbtn-run" id="audit-go-publish-btn" style="flex:1;height:34px;">🚀 Siteyi SEO .ZIP Olarak Yayınla</button>
+        <button type="button" class="tbtn tbtn-run" id="audit-go-publish-btn" style="flex:1;height:34px;">Siteyi SEO .ZIP Olarak Yayınla</button>
       </div>`;
 
     body.querySelectorAll('[data-audit-focus-link]').forEach((btn) => {
@@ -572,7 +718,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
             item.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           } catch {}
           setTimeout(() => document.getElementById('ei-href-input')?.focus(), 120);
-          showToast(`"${item.label}" seçildi — sağdan hemen linkini ata 🔗`);
+          showToast(`"${item.label}" seçildi — sağ panelden bağlantısını atayın`);
         }
       });
     });
@@ -741,56 +887,108 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     insertContentSmart(html, `${ic.label} İkonu`);
   };
 
+  const syncPaletteUIHighlights = () => {
+    document.querySelectorAll('[data-remix-id]').forEach((b) => {
+      b.classList.toggle('is-active', !customPalette && b.dataset.remixId === currentRemixId);
+    });
+    document.querySelectorAll('[data-vtpl-id]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.vtplId === currentTemplateId);
+    });
+    const qwRemix = document.getElementById('qw-remix');
+    if (qwRemix && !customPalette) qwRemix.value = currentRemixId;
+    if (customPalette?.accent) {
+      const inp = document.getElementById('cp-accent-input');
+      const hexLbl = document.getElementById('cp-accent-hex');
+      if (inp) inp.value = customPalette.accent;
+      if (hexLbl) hexLbl.textContent = customPalette.accent.toUpperCase();
+    }
+  };
+
   const applyRemix = (remixId, { silent = false, pushHistory = true } = {}) => {
     const ed = ensureInit();
     if (!ed) return;
     currentRemixId = remixId;
+    customPalette = null;
     const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
-    const baseCss = buildBaseSiteCss(remixId);
+    const baseCss = getActiveBaseCss();
     const currentHtml = ed.getHtml();
-    ed.setComponents(currentHtml);
-    ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
-    document.querySelectorAll('[data-remix-id]').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.remixId === remixId);
-    });
-    const qwRemix = document.getElementById('qw-remix');
-    if (qwRemix) qwRemix.value = remixId;
+    suppressMutation = true;
+    try {
+      ed.setComponents(currentHtml);
+      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
+    } finally {
+      suppressMutation = false;
+    }
+    syncPaletteUIHighlights();
     renderEasyInspector(ed.getSelected());
     markDirty(pushHistory);
     if (!silent) {
       const themeObj = BRAND_REMIX_THEMES.find((x) => x.id === remixId);
-      showToast(`Marka renk kimliği uygulandı: ${themeObj?.name || remixId} 🎨`);
+      showToast(`Renk paleti uygulandı: ${themeObj?.name || remixId}`);
+    }
+  };
+
+  const applyCustomPalette = (palConfig, { silent = false } = {}) => {
+    const ed = ensureInit();
+    if (!ed || !palConfig?.accent) return;
+    customPalette = {
+      name: palConfig.name || 'Özel Marka Paleti',
+      accent: palConfig.accent,
+      surfaceMode: palConfig.surfaceMode || 'light',
+      radius: palConfig.radius || '12px',
+      fontStyle: palConfig.fontStyle || 'sans',
+    };
+    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
+    const baseCss = getActiveBaseCss();
+    const currentHtml = ed.getHtml();
+    suppressMutation = true;
+    try {
+      ed.setComponents(currentHtml);
+      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
+    } finally {
+      suppressMutation = false;
+    }
+    syncPaletteUIHighlights();
+    renderEasyInspector(ed.getSelected());
+    markDirty(false);
+    if (!silent) {
+      showToast(`Özel WCAG marka paleti uygulandı (${customPalette.accent.toUpperCase()})`);
     }
   };
 
   const loadTemplate = (templateId, { silent = false, pushHistory = true, remixOverride = '' } = {}) => {
-    const tpl = VISUAL_TEMPLATES.find((t) => t.id === templateId) || VISUAL_TEMPLATES[0];
+    const tpl =
+      templateId === 'bos-proje'
+        ? BLANK_PROJECT_TEMPLATE
+        : VISUAL_TEMPLATES.find((t) => t.id === templateId) || VISUAL_TEMPLATES[0];
     const ed = editor || ensureInit();
     if (!ed) return;
     currentTemplateId = tpl.id;
     currentSiteName = tpl.name;
     currentRemixId = remixOverride || tpl.defaultRemix || 'swiss-paper';
+    customPalette = null;
     appendedBlocks = [];
     pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: tpl.html }];
     activePageIdx = 0;
 
-    ed.setComponents(tpl.html);
-    ed.setStyle(buildBaseSiteCss(currentRemixId));
-    document.querySelectorAll('[data-vtpl-id]').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.vtplId === currentTemplateId);
-    });
-    document.querySelectorAll('[data-remix-id]').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.remixId === currentRemixId);
-    });
+    suppressMutation = true;
+    try {
+      ed.setComponents(tpl.html);
+      ed.setStyle(getActiveBaseCss());
+    } finally {
+      suppressMutation = false;
+    }
+    syncPaletteUIHighlights();
     const nameInput = document.getElementById('project-name');
     if (nameInput) nameInput.value = currentSiteName;
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
     scheduleAuditScore();
+    onPagesChanged?.(pages, { reset: true });
     if (!silent) {
       markDirty(pushHistory);
-      showToast(`Şablon yüklendi: ${tpl.name} ✓`);
+      showToast(`Şablon yüklendi: ${tpl.name}`);
     } else {
       onStateChange?.({
         tplId: currentTemplateId,
@@ -802,69 +1000,48 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     }
   };
 
-  const runQuickBrandWizard = ({ brand, headline, sub, cta, contact, tplId, remixId }) => {
+  const runAutonomousWizard = ({ brand, city, headline, sub, cta, email, phone, tplId, remixId, includePages }) => {
     const tpl = VISUAL_TEMPLATES.find((t) => t.id === tplId) || VISUAL_TEMPLATES[0];
     const ed = ensureInit();
     if (!ed) return;
 
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(`<div>${tpl.html}</div>`, 'text/html');
-    const root = doc.body.firstElementChild;
-
-    if (brand) {
-      const logo = root.querySelector('.tv-logo');
-      if (logo) logo.textContent = brand.toUpperCase();
-      const footSpan = root.querySelector('.tv-footer span');
-      if (footSpan) footSpan.textContent = `© 2026 ${brand} · Tüm hakları saklıdır.`;
-    }
-    if (headline) {
-      const h1 = root.querySelector('h1');
-      if (h1) h1.textContent = headline;
-    }
-    if (sub) {
-      const lead = root.querySelector('.tv-lead');
-      if (lead) lead.textContent = sub;
-    }
-    if (cta) {
-      const btn = root.querySelector('.tv-hero .tv-btn') || root.querySelector('.tv-btn');
-      if (btn) btn.textContent = cta;
-    }
-    if (contact) {
-      const footSpans = root.querySelectorAll('.tv-footer span');
-      if (footSpans.length > 1) footSpans[1].textContent = contact;
-      const mailLinks = root.querySelectorAll('a[href^="mailto:"]');
-      mailLinks.forEach((a) => {
-        if (contact.includes('@')) {
-          a.setAttribute('href', `mailto:${contact}`);
-          a.textContent = contact;
-        }
-      });
-    }
+    const generatedPages = generateAutonomousMultiPageSite({
+      tplId: tpl.id,
+      brand,
+      city,
+      headline,
+      sub,
+      cta,
+      email,
+      phone,
+      includePages,
+    });
 
     currentTemplateId = tpl.id;
     currentRemixId = remixId || tpl.defaultRemix || 'swiss-paper';
+    customPalette = null;
     currentSiteName = brand ? `${brand} — Web Sitesi` : tpl.name;
     appendedBlocks = [];
-    pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: root.innerHTML }];
+    pages = generatedPages;
     activePageIdx = 0;
 
-    ed.setComponents(root.innerHTML);
-    ed.setStyle(buildBaseSiteCss(currentRemixId));
+    suppressMutation = true;
+    try {
+      ed.setComponents(pages[0].html);
+      ed.setStyle(getActiveBaseCss());
+    } finally {
+      suppressMutation = false;
+    }
 
     const nameInput = document.getElementById('project-name');
     if (nameInput) nameInput.value = currentSiteName;
-    document.querySelectorAll('[data-remix-id]').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.remixId === currentRemixId);
-    });
-    document.querySelectorAll('[data-vtpl-id]').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.vtplId === currentTemplateId);
-    });
-
+    syncPaletteUIHighlights();
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
+    onPagesChanged?.(pages, { autonomous: true });
     markDirty(true);
-    showToast(`✨ "${brand || tpl.name}" web siten hazır! Metinlere tıklayıp düzenle veya QR ile telefonda gör.`);
+    showToast(`"${brand || tpl.name}" için ${pages.length} sayfalı site otonom olarak oluşturuldu`);
   };
 
   const getCleanCode = async () => {
@@ -872,17 +1049,19 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     if (!ed) return null;
     saveCurrentCanvasToActivePage();
     const rawCss = ed.getCss() || '';
+    const baseCss = getActiveBaseCss();
+    const extraCss = extractExtraVisualCss(rawCss, currentRemixId);
     const siteName = document.getElementById('project-name')?.value?.trim() || currentSiteName;
 
-    // Format every page cleanly through Prettier 3!
     const formattedPages = [];
-    let sharedCss = '';
+    let sharedCss = `${baseCss.trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
     for (let i = 0; i < pages.length; i++) {
       const pg = pages[i];
       const fmt = await buildFormattedVisualCode({
         rawHtml: pg.html,
         rawCss: i === activePageIdx ? rawCss : '',
         remixId: currentRemixId,
+        customPalette,
         name: siteName,
       });
       if (i === activePageIdx || !sharedCss) sharedCss = fmt.css;
@@ -893,6 +1072,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     return {
       name: siteName,
       remixId: currentRemixId,
+      customPalette,
       html: indexPage.html,
       css: sharedCss,
       pages: formattedPages,
@@ -904,11 +1084,12 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     if (!ed) return null;
     const rawHtml = ed.getHtml() || '';
     const rawCss = ed.getCss() || '';
+    const baseCss = getActiveBaseCss();
     const extraCss = extractExtraVisualCss(rawCss, currentRemixId);
-    const html = cleanVisualHtml(rawHtml, `${buildBaseSiteCss(currentRemixId)}\n${extraCss}`);
+    const html = cleanVisualHtml(rawHtml, `${baseCss}\n${extraCss}`);
     return {
       kind: 'visual',
-      tplId: activePageIdx === 0 ? currentTemplateId : '',
+      tplId: activePageIdx === 0 && !customPalette ? currentTemplateId : '',
       appendedBlocks: [...appendedBlocks],
       name: document.getElementById('project-name')?.value?.trim() || currentSiteName,
       remixId: currentRemixId,
@@ -916,23 +1097,135 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       extraCss,
       files: {
         'index.html': html,
-        'styles.css': `${buildBaseSiteCss(currentRemixId).trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`,
+        'styles.css': `${baseCss.trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`,
       },
     };
   };
 
-  const loadFromCode = (html, css, { remixId = '', name = '' } = {}) => {
+  const serializeWorkspace = () => {
+    if (initialized && editor) {
+      saveCurrentCanvasToActivePage();
+    }
+    const rawCss = initialized && editor ? editor.getCss() || '' : '';
+    const extraCss = extractExtraVisualCss(rawCss, currentRemixId);
+    const nameVal = document.getElementById('project-name')?.value?.trim() || currentSiteName;
+    currentSiteName = nameVal;
+    return {
+      tplId: currentTemplateId,
+      remixId: currentRemixId,
+      customPalette: customPalette ? { ...customPalette } : null,
+      name: currentSiteName,
+      activePageIdx: Math.max(0, Math.min(activePageIdx, pages.length - 1)),
+      pages: pages.map((p) => ({ id: p.id, title: p.title, filename: p.filename, html: p.html })),
+      extraCss,
+      appendedBlocks: [...appendedBlocks],
+      dirty,
+    };
+  };
+
+  const restoreWorkspace = (saved = {}) => {
+    const ed = editor || ensureInit();
+    if (!ed || !saved) return;
+    currentTemplateId = saved.tplId || VISUAL_TEMPLATES[0].id;
+    currentRemixId = saved.remixId || 'swiss-paper';
+    customPalette = saved.customPalette ? { ...saved.customPalette } : null;
+    currentSiteName = saved.name || currentSiteName;
+    appendedBlocks = Array.isArray(saved.appendedBlocks) ? [...saved.appendedBlocks] : [];
+    const savedPages =
+      Array.isArray(saved.pages) && saved.pages.length
+        ? saved.pages.map((p, i) => ({
+            id: p.id || (i === 0 ? 'index' : `pg_${i}`),
+            title: p.title || titleFromFilename(p.filename),
+            filename: p.filename || (i === 0 ? 'index.html' : `sayfa-${i}.html`),
+            html: p.html || '',
+          }))
+        : [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: VISUAL_TEMPLATES[0].html }];
+
+    pages = savedPages;
+    activePageIdx = Math.max(0, Math.min(Number(saved.activePageIdx || 0), pages.length - 1));
+    dirty = Boolean(saved.dirty);
+
+    const baseCss = getActiveBaseCss();
+    const extraCss = saved.extraCss || '';
+    suppressMutation = true;
+    try {
+      ed.setComponents(pages[activePageIdx].html);
+      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
+    } finally {
+      suppressMutation = false;
+    }
+
+    const nameInput = document.getElementById('project-name');
+    if (nameInput) nameInput.value = currentSiteName;
+    syncPaletteUIHighlights();
+    renderPageTabs();
+    updateArtboardMeta();
+    renderEasyInspector(null);
+    scheduleAuditScore();
+  };
+
+  const syncFromCodeFiles = (filesObj = {}, cssText = '') => {
+    if (!filesObj || typeof filesObj !== 'object') return;
+    const htmlNames = Object.keys(filesObj).filter((k) => k.endsWith('.html'));
+    if (!htmlNames.length) return;
+    // Always keep index.html first
+    htmlNames.sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
+
+    const prevMap = new Map(pages.map((p) => [p.filename, p]));
+    const activePrevFile = pages[activePageIdx]?.filename || 'index.html';
+
+    pages = htmlNames.map((fn, i) => {
+      const existing = prevMap.get(fn);
+      return {
+        id: existing?.id || (fn === 'index.html' ? 'index' : `pg_${Date.now()}_${i}`),
+        title: existing?.title || titleFromFilename(fn),
+        filename: fn,
+        html: extractBodyContent(filesObj[fn] || ''),
+      };
+    });
+
+    const nextIdx = pages.findIndex((p) => p.filename === activePrevFile);
+    activePageIdx = nextIdx >= 0 ? nextIdx : 0;
+
+    if (initialized && editor) {
+      suppressMutation = true;
+      try {
+        editor.setComponents(pages[activePageIdx].html);
+        if (cssText && cssText.trim()) {
+          editor.setStyle(cssText);
+        }
+      } finally {
+        suppressMutation = false;
+      }
+      renderPageTabs();
+      updateArtboardMeta();
+      renderEasyInspector(null);
+      scheduleAuditScore();
+    }
+  };
+
+  const loadFromCode = (html, css, { remixId = '', name = '', files = null } = {}) => {
     const ed = ensureInit();
     if (!ed) return;
-    if (remixId) currentRemixId = remixId;
+    if (remixId) {
+      currentRemixId = remixId;
+      customPalette = null;
+    }
     if (name) currentSiteName = name;
-    pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: html || '' }];
-    activePageIdx = 0;
-    ed.setComponents(html || '');
-    ed.setStyle(css || buildBaseSiteCss(currentRemixId));
-    document.querySelectorAll('[data-remix-id]').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.remixId === currentRemixId);
-    });
+    if (files && typeof files === 'object' && Object.keys(files).some((k) => k.endsWith('.html'))) {
+      syncFromCodeFiles(files, css || getActiveBaseCss());
+    } else {
+      pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: extractBodyContent(html || '') }];
+      activePageIdx = 0;
+      suppressMutation = true;
+      try {
+        ed.setComponents(pages[0].html);
+        ed.setStyle(css || getActiveBaseCss());
+      } finally {
+        suppressMutation = false;
+      }
+    }
+    syncPaletteUIHighlights();
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
@@ -1005,32 +1298,45 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       });
     });
 
-    // Multi-page tabs click delegation
+    // Dedicated Multi-Page Strip delegation (switch, always-visible delete, double-click rename, + Sayfa, Sync Nav)
     const pagesHost = document.getElementById('v-pages-tabs');
     const newPageModal = document.getElementById('new-page-modal');
+    document.getElementById('vpage-add-trigger')?.addEventListener('click', () => {
+      if (newPageModal) newPageModal.hidden = false;
+    });
+    document.getElementById('v-sync-nav-btn')?.addEventListener('click', syncNavbarAcrossPages);
+
     pagesHost?.addEventListener('click', (e) => {
-      const addBtn = e.target.closest('#vpage-add-trigger');
-      if (addBtn) {
-        if (newPageModal) newPageModal.hidden = false;
-        return;
-      }
       const delBtn = e.target.closest('[data-vpage-del]');
       if (delBtn) {
-        const idx = Number(delBtn.dataset.vpageDel);
-        if (idx > 0 && idx < pages.length) {
-          const removed = pages[idx].title;
-          pages.splice(idx, 1);
-          if (activePageIdx >= pages.length) activePageIdx = pages.length - 1;
-          const ed = ensureInit();
-          ed?.setComponents(pages[activePageIdx].html);
-          renderPageTabs();
-          updateArtboardMeta();
-          showToast(`"${removed}" sayfası silindi`);
-        }
+        e.stopPropagation();
+        deletePage(Number(delBtn.dataset.vpageDel));
         return;
       }
       const swBtn = e.target.closest('[data-vpage-switch]');
       if (swBtn) switchToPage(Number(swBtn.dataset.vpageSwitch));
+    });
+
+    pagesHost?.addEventListener('dblclick', (e) => {
+      const swBtn = e.target.closest('[data-vpage-switch]');
+      if (!swBtn) return;
+      const idx = Number(swBtn.dataset.vpageSwitch);
+      if (idx <= 0 || idx >= pages.length) return;
+      const nextTitle = window.prompt('Sayfa adını güncelle:', pages[idx].title);
+      if (!nextTitle || !nextTitle.trim()) return;
+      const clean = nextTitle.trim();
+      const oldFn = pages[idx].filename;
+      let nextFn = slugifyFile(clean);
+      if (nextFn !== oldFn && pages.some((p, i) => i !== idx && p.filename === nextFn)) {
+        nextFn = nextFn.replace(/\.html$/i, `-${idx + 1}.html`);
+      }
+      pages[idx].title = clean;
+      pages[idx].filename = nextFn;
+      renderPageTabs();
+      updateArtboardMeta();
+      onPagesChanged?.(pages, { renamedFrom: oldFn, renamedTo: nextFn });
+      markDirty(false);
+      showToast(`Sayfa yeniden adlandırıldı: ${clean} (${nextFn})`);
     });
 
     document.getElementById('new-page-close-btn')?.addEventListener('click', () => {
@@ -1068,7 +1374,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       }
       showToast(
         freeDragOn
-          ? '✥ Serbest Sürükle Modu AÇIK — öğeleri tutup istediğin yere sürükle veya köşeden boyutlandır!'
+          ? 'Serbest Sürükle AÇIK — öğeleri tutup istediğin yere sürükle veya kenardan boyutlandır'
           : 'Serbest Sürükle kapatıldı (Otomatik hizalı düzen aktif)'
       );
     });
@@ -1121,21 +1427,25 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       }
     });
 
-    // Quick Brand Wizard selects
+    // Autonomous Multi-Page Site Builder Form
     const qwTpl = document.getElementById('qw-tpl');
     const qwRemix = document.getElementById('qw-remix');
     if (qwTpl) qwTpl.innerHTML = VISUAL_TEMPLATES.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
     if (qwRemix) qwRemix.innerHTML = BRAND_REMIX_THEMES.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
     document.getElementById('quick-site-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      runQuickBrandWizard({
+      const includePages = [...document.querySelectorAll('[data-auto-page]:checked')].map((el) => el.dataset.autoPage);
+      runAutonomousWizard({
         brand: document.getElementById('qw-brand')?.value.trim(),
+        city: document.getElementById('qw-city')?.value.trim() || 'İstanbul',
         headline: document.getElementById('qw-headline')?.value.trim(),
         sub: document.getElementById('qw-sub')?.value.trim(),
         cta: document.getElementById('qw-cta')?.value.trim(),
-        contact: document.getElementById('qw-contact')?.value.trim(),
+        email: document.getElementById('qw-email')?.value.trim(),
+        phone: document.getElementById('qw-phone')?.value.trim(),
         tplId: qwTpl?.value || VISUAL_TEMPLATES[0].id,
         remixId: qwRemix?.value || BRAND_REMIX_THEMES[0].id,
+        includePages,
       });
     });
     document.getElementById('v-wizard-btn')?.addEventListener('click', () => {
@@ -1145,31 +1455,102 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       document.getElementById('qw-brand')?.focus();
     });
 
-    // 10 Photo-Rich Visual Templates List
+    // 16 Photo-Rich Visual Templates List with Category Filter, Search & Per-Template Interactive Color Palettes!
+    let tplCat = 'all';
+    const tplSearch = document.getElementById('vtpl-search');
     const tplHost = document.getElementById('visual-templates-list');
-    if (tplHost) {
-      tplHost.innerHTML = VISUAL_TEMPLATES.map((t) => {
-        const rm = BRAND_REMIX_THEMES.find((r) => r.id === t.defaultRemix) || BRAND_REMIX_THEMES[0];
-        return `<button type="button" class="vtpl-card${t.id === currentTemplateId ? ' is-active' : ''}" data-vtpl-id="${t.id}">
-          <div class="vtpl-top">
-            <span class="vtpl-tag">${t.tag}</span>
-            <span class="remix-dots">
-              <i style="background:${rm.vars.bg};"></i>
-              <i style="background:${rm.vars.ink};"></i>
-              <i style="background:${rm.vars.accent};"></i>
-            </span>
-          </div>
-          <strong>${t.name}</strong>
-          <small>${t.desc}</small>
-        </button>`;
-      }).join('');
-      tplHost.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-vtpl-id]');
-        if (btn) loadTemplate(btn.dataset.vtplId);
+    const renderTemplatesList = () => {
+      if (!tplHost) return;
+      const q = (tplSearch?.value || '').toLocaleLowerCase('tr-TR').trim();
+      const filtered = VISUAL_TEMPLATES.filter((t) => {
+        const catOk = tplCat === 'all' || TPL_CAT_MAP[t.id] === tplCat;
+        const qOk = !q || `${t.name} ${t.tag} ${t.desc}`.toLocaleLowerCase('tr-TR').includes(q);
+        return catOk && qOk;
       });
-    }
+      if (!filtered.length) {
+        tplHost.innerHTML = '<small style="color:var(--ink-muted);padding:8px;">Eşleşen şablon bulunamadı.</small>';
+        return;
+      }
+      tplHost.innerHTML = filtered
+        .map((t) => {
+          const presetIds = TEMPLATE_PALETTE_PRESETS[t.id] || [t.defaultRemix, 'swiss-paper', 'matte-graphite', 'nordic-forest'];
+          const swatchesHtml = presetIds
+            .map((pid) => {
+              const pObj = BRAND_REMIX_THEMES.find((r) => r.id === pid);
+              if (!pObj) return '';
+              const picked = t.id === currentTemplateId && !customPalette && currentRemixId === pid;
+              return `<button type="button" class="vtpl-pal-dot${picked ? ' is-picked' : ''}" data-vtpl-pal="${t.id}::${pid}" title="${pObj.name} paletiyle aç" style="background:linear-gradient(135deg, ${pObj.vars.bg} 45%, ${pObj.vars.accent} 45%);"></button>`;
+            })
+            .join('');
+          return `<div class="vtpl-card${t.id === currentTemplateId ? ' is-active' : ''}" data-vtpl-id="${t.id}" role="button" tabindex="0">
+            <div class="vtpl-top">
+              <span class="vtpl-tag">${t.tag}</span>
+            </div>
+            <strong>${t.name}</strong>
+            <small>${t.desc}</small>
+            <div class="vtpl-pal-row">
+              <span class="vtpl-pal-lbl">Renk paleti seç:</span>
+              <div class="vtpl-pal-dots">${swatchesHtml}</div>
+            </div>
+          </div>`;
+        })
+        .join('');
+    };
+    renderTemplatesList();
 
-    // 10 Brand Style Remix Themes
+    tplSearch?.addEventListener('input', renderTemplatesList);
+    const tplCatBtns = [...document.querySelectorAll('[data-vtpl-cat]')];
+    tplCatBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tplCat = btn.dataset.vtplCat || 'all';
+        tplCatBtns.forEach((x) => x.classList.toggle('is-active', x === btn));
+        renderTemplatesList();
+      });
+    });
+
+    tplHost?.addEventListener('click', (e) => {
+      const palDot = e.target.closest('[data-vtpl-pal]');
+      if (palDot) {
+        e.stopPropagation();
+        const [tid, pid] = palDot.dataset.vtplPal.split('::');
+        if (tid === currentTemplateId) {
+          applyRemix(pid);
+        } else {
+          loadTemplate(tid, { remixOverride: pid });
+        }
+        renderTemplatesList();
+        return;
+      }
+      const card = e.target.closest('[data-vtpl-id]');
+      if (card) {
+        loadTemplate(card.dataset.vtplId);
+        renderTemplatesList();
+      }
+    });
+
+    // Custom WCAG Brand Palette Studio + 12 Curated Brand Style Remix Themes
+    let cpSurface = 'light';
+    const cpSurfaceBtns = [...document.querySelectorAll('[data-cp-surface]')];
+    cpSurfaceBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cpSurface = btn.dataset.cpSurface || 'light';
+        cpSurfaceBtns.forEach((x) => x.classList.toggle('is-active', x === btn));
+      });
+    });
+    const cpAccentInput = document.getElementById('cp-accent-input');
+    const cpAccentHex = document.getElementById('cp-accent-hex');
+    cpAccentInput?.addEventListener('input', () => {
+      if (cpAccentHex) cpAccentHex.textContent = cpAccentInput.value.toUpperCase();
+    });
+    document.getElementById('cp-apply-btn')?.addEventListener('click', () => {
+      applyCustomPalette({
+        accent: cpAccentInput?.value || '#2450e6',
+        surfaceMode: cpSurface,
+        radius: document.getElementById('cp-radius-select')?.value || '12px',
+        fontStyle: document.getElementById('cp-font-select')?.value || 'sans',
+      });
+    });
+
     const remixHost = document.getElementById('visual-remix-list');
     if (remixHost) {
       remixHost.innerHTML = BRAND_REMIX_THEMES.map(
@@ -1184,7 +1565,10 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
       ).join('');
       remixHost.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-remix-id]');
-        if (btn) applyRemix(btn.dataset.remixId);
+        if (btn) {
+          applyRemix(btn.dataset.remixId);
+          renderTemplatesList();
+        }
       });
     }
 
@@ -1210,7 +1594,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
         if (inp) inp.value = val;
         if (chk) chk.checked = isExt;
         applyElementLink(comp, val, isExt);
-        showToast(`Bağlantı atandı: ${val} 🔗`);
+        showToast(`Bağlantı atandı: ${val}`);
         return;
       }
 
@@ -1358,7 +1742,7 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
         ANIM_CLASSES.forEach((c) => comp.removeClass(c));
         if (t.value) comp.addClass(t.value);
         markDirty(false);
-        showToast(t.value ? 'Giriş animasyonu eklendi ✨' : 'Animasyon kaldırıldı');
+        showToast(t.value ? 'Giriş animasyonu uygulandı' : 'Animasyon kaldırıldı');
       } else if (t.id === 'ei-img-file') {
         const file = t.files?.[0];
         if (!file) return;
@@ -1443,9 +1827,16 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     ensureInit,
     loadTemplate,
     applyRemix,
+    applyCustomPalette,
     addNewPage,
+    deletePage,
+    syncNavbarAcrossPages,
+    switchLeftTab,
     getCleanCode,
     getShareData,
+    serializeWorkspace,
+    restoreWorkspace,
+    syncFromCodeFiles,
     loadFromCode,
     openAuditModal: renderAuditModal,
     isInitialized: () => initialized,
@@ -1456,8 +1847,10 @@ export function createVisualStudio({ onSyncToCode, onOpenPublish, onOpenQr, onSt
     getStateMeta: () => ({
       tplId: currentTemplateId,
       remixId: currentRemixId,
+      customPalette,
       name: currentSiteName,
       pageCount: pages.length,
+      pages: pages.map((p) => ({ title: p.title, filename: p.filename })),
     }),
   };
 }

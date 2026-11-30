@@ -1,24 +1,24 @@
-# TUVAL (web.haking.tr) — Ücretsiz Kodsuz Çok Sayfalı Web Tasarım Tuvali & Online Kod Stüdyosu
+# TUVAL (web.haking.tr) — Otonom Çok Sayfalı Kodsuz Web Tasarım Tuvali & Online Kod Stüdyosu
 
-> TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, filigransız ve ücretsiz çift modlu web üretim platformudur.
+> TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, sıfır takip çerezli, filigransız ve ücretsiz çift modlu web üretim platformudur.
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
 ## Ana Sayfalar (10 İndekslenebilir Sayfa)
-- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Serbest sürüklemeli çok sayfalı Kodsuz Tasarım Tuvali (GrapesJS) ve VS Code Monaco Kod & Test IDE'si tek sekmede.
-- [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 10 fotoğraflı şablon, 26 blok, Serbest Sürükle, X/Y oynatma, her öğeye link atama ve çok sayfalı SEO .ZIP.
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Otonom Çok Sayfalı Site Kurucu, 16 fotoğraflı şablon, F5 korumalı Son 3 Yerel Proje ve VS Code Monaco Kod & Test IDE'si tek sekmede.
+- [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 16 fotoğraflı şablon, 26 blok, Otonom Kurucu, 12 hazır + WCAG özel palet, Serbest Sürükle ve çok sayfalı SEO .ZIP.
 - [Ücretsiz Fotoğraflı CV & Portföy Sitesi Yap](https://web.haking.tr/cv-sitesi-yap.html): Portre alanlı, yetenek barlı, deneyim zaman çizelgeli ve proje kartlı Pro CV şablonu.
-- [Ücretsiz İşletme Sitesi Yap](https://web.haking.tr/isletme-sitesi-yap.html): Kafe/Restoran, Klinik/Uzman, Mimarlık/Emlak, Butik Mağaza, Etkinlik ve Online Kurs şablonları + WhatsApp bağlantıları.
+- [Ücretsiz İşletme Sitesi Yap](https://web.haking.tr/isletme-sitesi-yap.html): Kafe/Restoran, Hukuk/Finans, Diş Kliniği, Spor/Fitness, Fotoğrafçı, Oto Detailing, Klinik, Mimarlık, Butik, Etkinlik ve Kurs şablonları.
 - [Webde Ücretsiz Kod Yazma Sitesi](https://web.haking.tr/ucretsiz-kod-editoru.html): VS Code Monaco IDE, Prettier 3, 16 hazır kütüphane (React 18, Vue 3, Tailwind, HTMX, Three.js, GSAP, Chart.js, Swiper, Leaflet, AOS, Marked) + cdnjs arama.
-- [CodePen, Webflow & Polypane Alternatifi](https://web.haking.tr/codepen-alternatifi.html): Ücretsiz katman kıyaslaması ve geliştirici test laboratuvarı.
-- [16 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 10 fotoğraflı kodsuz web sitesi şablonu + 6 framework başlangıç projesi.
-- [Hakkında, Kimler Kullanabilir & Farklar](https://web.haking.tr/hakkinda.html): Neler yapılabilir, 6 kullanıcı profili, 9 somut fark, karşılaştırma tabloları ve SSS.
+- [CodePen, Figma Sites, Webflow & Polypane Alternatifi](https://web.haking.tr/codepen-alternatifi.html): Ücretsiz katman kıyaslaması ve geliştirici test laboratuvarı.
+- [22 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 16 fotoğraflı kodsuz web sitesi şablonu + 6 framework başlangıç projesi.
+- [Hakkında, Farklar & Çerez/Depolama Politikası](https://web.haking.tr/hakkinda.html): Neler yapılabilir, 6 kullanıcı profili, 9 somut fark, karşılaştırma tabloları, sıfır takip çerezli yerel depolama politikası (`#cerezler`) ve SSS.
 - [5 Dakikada Public Yayınlama Rehberi](https://web.haking.tr/rehber.html): Otomatik README.md + BASLANGIC-REHBERI.html ile Cloudflare Pages, Netlify Drop ve GitHub Pages'te ücretsiz HTTPS yayınlama.
 - [İletişim — Yardım, İş Birliği & Reklam](https://web.haking.tr/iletisim.html): Resmi destek ve iş birliği adresi web@haking.tr.
 
-## Öne Çıkan v8.0 Yetenekleri
-1. **Serbest Sürükle (`✥`) + X/Y Oynatma + Her Öğeye Direkt Link**: Herhangi bir buton, kart veya görsele URL, WhatsApp, E-posta, Telefon, `#bölüm` veya alt sayfa linki atanabilir.
-2. **Çok Sayfalı Kodsuz Site Motoru**: `index.html`, `hakkimizda.html`, `hizmetler.html`, `iletisim.html` ve sınırsız özel sayfa yönetimi + otomatik çok sayfalı `sitemap.xml`.
-3. **Canlı Site Sağlığı, Kırık Link & Google SERP Röntgeni**: Gerçek zamanlı `0–100` skor, canlı Google arama önizlemesi, boş `#` butonuna tek tıkla atlama ve eksik `alt` otomatik düzeltme.
-4. **10 Fotoğraflı Şablon + 26 Blok + 12 Vektör İkon + 10 Marka Stili Remix + Sıfır-Bağımlılıklı Giriş Animasyonları**.
-5. **Otomatik `README.md` + Görsel `BASLANGIC-REHBERI.html` İçeren SEO `.ZIP` Paketi**.
-6. **VS Code Monaco + 16 Kütüphane + 3 Cihaz Senkron Matrisi + Sanal Mock REST API + Anında Mobil QR + AES-GCM 256 Paylaşım**.
+## Öne Çıkan v9.0 Yetenekleri
+1. **Otonom Çok Sayfalı Site Kurucu + Menü Eşitleme**: Marka, şehir ve iletişim bilgileriyle tek tıkla 4 sayfalı (Ana Sayfa, Hakkımızda, Hizmetler, İletişim) eksiksiz site üretir.
+2. **F5 Korumalı Son 3 Yerel Proje & Yeni Sıfır Proje (`localStorage`)**: Tüm görsel ve kod değişiklikleri anında tarayıcıda saklanır; 0 takip çerezi.
+3. **16 Fotoğraflı Şablon + Şablon İçi Renk Paleti + WCAG Özel Marka Paleti**: 12 hazır tasarım sistemi + tek marka renginden otomatik WCAG kontrastlı özel palet üretici.
+4. **Çift Yönlü Çok Sayfalı Yönetim (`Visual ↔ Code IDE`)**: Ayrı sayfa şeridinden sayfa ekleme, silme ve yeniden adlandırma + Kod IDE dosya gezginiyle birebir 2 yönlü senkron.
+5. **Serbest Sürükle + X/Y Oynatma + Her Öğeye Direkt Link + Canlı Site Sağlığı & Google SERP Röntgeni**.
+6. **Kök Dizinli Çok Sayfalı SEO `.ZIP` + Otomatik `README.md` + `BASLANGIC-REHBERI.html`**.

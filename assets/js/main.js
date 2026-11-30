@@ -35,6 +35,17 @@ import {
 import { createVisualStudio } from './modules/visual-studio.js';
 import { exportProductionSeoZip, createDiskFolderSync } from './modules/publish-and-disk.js';
 import { createStudioRouter } from './modules/router.js';
+import {
+  createProjectId,
+  listLocalProjects,
+  getActiveLocalProject,
+  getLocalProjectById,
+  upsertLocalProject,
+  setActiveLocalProject,
+  deleteLocalProject,
+  formatRelativeTimeTr,
+  MAX_LOCAL_PROJECTS,
+} from './modules/project-store.js';
 
 const extClass = (name) => {
   const e = String(name || '').split('.').pop().toLowerCase();
@@ -63,6 +74,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   let currentStarterId = starter0.id;
   let autoRun = true;
   let debounceTimer = null;
+  let activeProjectId = createProjectId();
+  let autoSaveTimer = null;
+  let codeDirtySinceVisual = false;
+  let bootComplete = false;
   let editorApi = null;
   let codeEditorBootPromise = null;
   let inspectOn = false;
@@ -288,7 +303,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         theme: themeCtrl.getCurrent(),
         onChange: (fname, val) => {
           state.files[fname] = val;
+          if (fname.endsWith('.html') || fname.endsWith('.css')) {
+            codeDirtySinceVisual = true;
+          }
           scheduleRun(false);
+          scheduleAutoSave();
         },
         onCursor: (ln, col) => {
           if (cursorPosEl) cursorPosEl.textContent = `Satır ${ln}, Sütun ${col}`;
@@ -382,6 +401,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (auditM) auditM.hidden = true;
     const newPgM = document.getElementById('new-page-modal');
     if (newPgM) newPgM.hidden = true;
+    const projM = document.getElementById('projects-modal');
+    if (projM) projM.hidden = true;
   };
 
   const openPublishModal = (overrideCode = null) => {
@@ -421,7 +442,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
       closeAllModals();
       const count = publishPayloadOverride?.pages?.length || 1;
-      showToast(`Yayına hazır SEO .ZIP + README (${count} sayfa) indirildi 🚀`);
+      showToast(`Yayına hazır SEO .ZIP + README (${count} sayfa) indirildi`);
     } catch (err) {
       showToast('Paketleme hatası: ' + err.message);
     }
@@ -451,6 +472,67 @@ document.addEventListener('DOMContentLoaded', async () => {
     return true;
   };
 
+  const projCountBadge = document.getElementById('projects-count-badge');
+  const autoSaveText = document.getElementById('autosave-text');
+  const projectsModal = document.getElementById('projects-modal');
+  const projectsModalList = document.getElementById('projects-modal-list');
+
+  const updateProjectBadges = () => {
+    const list = listLocalProjects();
+    if (projCountBadge) projCountBadge.textContent = `${list.length}/${MAX_LOCAL_PROJECTS}`;
+  };
+
+  const flushActiveProject = () => {
+    if (!bootComplete || inStandalonePreview) return;
+    const vis = visualApi.isInitialized() ? visualApi.serializeWorkspace() : null;
+    const projName = nameInput?.value?.trim() || vis?.name || state.name || 'Adsız Proje';
+    state.name = projName;
+
+    const record = {
+      id: activeProjectId,
+      name: projName,
+      mode: studioMode,
+      tplId: vis?.tplId || 'ajans-portfoy',
+      remixId: vis?.remixId || 'swiss-paper',
+      customPalette: vis?.customPalette || null,
+      activePageIdx: vis?.activePageIdx || 0,
+      pages: vis?.pages || [],
+      extraCss: vis?.extraCss || '',
+      appendedBlocks: vis?.appendedBlocks || [],
+      dirty: Boolean(vis?.dirty || codeDirtySinceVisual),
+      files: { ...state.files },
+      activeFile: state.activeFile,
+      packages: [...state.packages],
+      customCdns: [...state.customCdns],
+      mockRoutes: (state.mockRoutes || []).map((r) => ({ ...r })),
+    };
+
+    upsertLocalProject(record, { makeActive: true });
+    saveActiveState(state);
+    updateProjectBadges();
+    if (autoSaveText) autoSaveText.textContent = 'Kaydedildi';
+  };
+
+  const scheduleAutoSave = () => {
+    if (!bootComplete || inStandalonePreview) return;
+    if (autoSaveText) autoSaveText.textContent = 'Kaydediliyor…';
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+      flushActiveProject();
+    }, 320);
+  };
+
+  window.addEventListener('beforeunload', () => {
+    clearTimeout(autoSaveTimer);
+    flushActiveProject();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      clearTimeout(autoSaveTimer);
+      flushActiveProject();
+    }
+  });
+
   const visualApi = createVisualStudio({
     showToast,
     onOpenPublish: (code) => openPublishModal(code),
@@ -458,24 +540,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     onStateChange: ({ pushHistory: shouldPush }) => {
       if (shouldPush && studioMode === 'visual') pushHistory();
     },
+    onPagesChanged: (nextPages) => {
+      // Immediately keep Code IDE state.files 100% synced with Visual pages (including deletions!)
+      const keepHtmlSet = new Set(nextPages.map((p) => p.filename));
+      Object.keys(state.files).forEach((fn) => {
+        if (fn.endsWith('.html') && !keepHtmlSet.has(fn)) {
+          delete state.files[fn];
+        }
+      });
+      nextPages.forEach((pg) => {
+        state.files[pg.filename] = pg.html;
+      });
+      if (!(state.activeFile in state.files)) {
+        state.activeFile = 'index.html';
+      }
+      editorApi?.syncAllFiles(state.files, state.activeFile);
+      renderFileUI();
+      codeDirtySinceVisual = false;
+      flushActiveProject();
+    },
+    onWorkspaceMutated: () => {
+      scheduleAutoSave();
+    },
     onSyncToCode: async (code) => {
       await syncVisualIntoCodeState(code);
+      codeDirtySinceVisual = false;
       await setStudioMode('code', { skipAutoRun: true, push: true, fromVisualSync: true });
       editorApi?.syncAllFiles(state.files, 'index.html');
       renderPackages();
       scheduleRun(true);
+      flushActiveProject();
       const pgCount = code.pages?.length || 1;
-      showToast(`Görsel tasarımınız (${pgCount} sayfa) temiz çok satırlı HTML/CSS olarak Monaco IDE'ye aktarıldı ✓`);
+      showToast(`Görsel tasarımınız (${pgCount} sayfa) temiz çok satırlı HTML/CSS olarak Monaco IDE'ye aktarıldı`);
     },
   });
 
   const setStudioMode = async (mode, { skipAutoRun = false, push = true, fromVisualSync = false } = {}) => {
     const nextMode = mode === 'code' ? 'code' : 'visual';
 
-    if (nextMode === 'code' && studioMode === 'visual' && !fromVisualSync && visualApi.isInitialized() && visualApi.isDirty()) {
+    if (nextMode === 'code' && studioMode === 'visual' && !fromVisualSync && visualApi.isInitialized()) {
       await syncVisualIntoCodeState();
+      codeDirtySinceVisual = false;
     }
 
+    const comingFromCode = nextMode === 'visual' && studioMode === 'code';
     studioMode = nextMode;
     modeBtns.forEach((b) => {
       const on = b.dataset.studioMode === studioMode;
@@ -504,10 +612,20 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     } else {
       if (fileLangEl) fileLangEl.textContent = 'TUVAL · Kodsuz Tasarım Tuvali';
-      if (cursorPosEl) cursorPosEl.textContent = 'Serbest Sürükle · Çok Sayfalı · 10 Şablon';
+      if (cursorPosEl) cursorPosEl.textContent = 'Otonom Kurucu · 16 Şablon · Son 3 Yerel Proje';
       visualApi.ensureInit();
+      // 2-Way Sync: if HTML files were deleted/added/edited in Code IDE, mirror immediately back to Visual pages!
+      if (comingFromCode && codeDirtySinceVisual) {
+        const css = Object.entries(state.files)
+          .filter(([k]) => k.endsWith('.css'))
+          .map(([, v]) => v)
+          .join('\n\n');
+        visualApi.syncFromCodeFiles(state.files, css);
+        codeDirtySinceVisual = false;
+      }
     }
 
+    if (bootComplete) scheduleAutoSave();
     if (push) pushHistory();
   };
 
@@ -522,9 +640,167 @@ document.addEventListener('DOMContentLoaded', async () => {
       .filter(([k]) => k.endsWith('.css'))
       .map(([, v]) => v)
       .join('\n\n');
+    codeDirtySinceVisual = false;
     await setStudioMode('visual', { push: true });
-    visualApi.loadFromCode(html, css, { name: state.name });
-    showToast('Kodunuz Görsel Tasarım Tuvaline aktarıldı 🎨');
+    visualApi.loadFromCode(html, css, { name: state.name, files: state.files });
+    flushActiveProject();
+    showToast('Kodunuz ve tüm HTML sayfaları Görsel Tasarım Tuvaline aktarıldı');
+  });
+
+  // ---- Local Last-3 Projects Manager & "+ Yeni Proje" ----
+  const openLocalProjectRecord = async (proj) => {
+    if (!proj) return;
+    activeProjectId = proj.id;
+    setActiveLocalProject(proj.id);
+
+    if (proj.files && Object.keys(proj.files).length) {
+      state.files = { ...proj.files };
+      state.activeFile = proj.activeFile && proj.activeFile in state.files ? proj.activeFile : Object.keys(state.files)[0];
+    }
+    state.name = proj.name || 'Adsız Proje';
+    if (Array.isArray(proj.packages)) state.packages = [...proj.packages];
+    if (Array.isArray(proj.customCdns)) state.customCdns = [...proj.customCdns];
+    if (Array.isArray(proj.mockRoutes)) state.mockRoutes = proj.mockRoutes.map((r) => ({ ...r }));
+    if (nameInput) nameInput.value = state.name;
+
+    await setStudioMode(proj.mode === 'code' ? 'code' : 'visual', { push: false, fromVisualSync: true });
+    if (Array.isArray(proj.pages) && proj.pages.length) {
+      visualApi.ensureInit();
+      visualApi.restoreWorkspace(proj);
+    } else if (proj.tplId) {
+      visualApi.loadTemplate(proj.tplId, { silent: true, pushHistory: false, remixOverride: proj.remixId || '' });
+    }
+    if (proj.mode === 'code') {
+      editorApi?.syncAllFiles(state.files, state.activeFile);
+      renderPackages();
+      renderFileUI();
+      scheduleRun(true);
+    }
+    codeDirtySinceVisual = false;
+    updateProjectBadges();
+    replaceHistory();
+  };
+
+  const startFreshProject = async (kind = 'blank') => {
+    flushActiveProject();
+    activeProjectId = createProjectId();
+    codeDirtySinceVisual = false;
+    await setStudioMode('visual', { push: false, fromVisualSync: true });
+    visualApi.ensureInit();
+
+    if (kind === 'blank') {
+      visualApi.loadTemplate('bos-proje', { silent: true, pushHistory: false });
+      showToast('Yeni sıfır proje oluşturuldu (önceki çalışmaların Son 3 Proje içinde saklı)');
+    } else if (kind === 'autonomous') {
+      visualApi.loadTemplate('bos-proje', { silent: true, pushHistory: false });
+      visualApi.switchLeftTab('wizard');
+      setTimeout(() => document.getElementById('qw-brand')?.focus(), 80);
+      showToast('Yeni proje hazır — soldaki Otonom Kurucudan bilgilerini gir');
+    } else if (kind.startsWith('tpl:')) {
+      const tid = kind.slice(4);
+      visualApi.loadTemplate(tid, { silent: true, pushHistory: false });
+      showToast('Yeni şablon projesi başlatıldı');
+    }
+
+    await syncVisualIntoCodeState();
+    flushActiveProject();
+    replaceHistory();
+    closeAllModals();
+  };
+
+  const renderProjectsModal = () => {
+    if (!projectsModalList) return;
+    flushActiveProject();
+    const list = listLocalProjects();
+    if (!list.length) {
+      projectsModalList.innerHTML = '<div class="sidebar-hint">Henüz kayıtlı yerel proje yok. Aşağıdan yeni bir proje başlatabilirsiniz.</div>';
+      return;
+    }
+    projectsModalList.innerHTML = list
+      .map((p) => {
+        const isAct = p.id === activeProjectId;
+        const pgCount = Array.isArray(p.pages) && p.pages.length ? p.pages.length : Object.keys(p.files || {}).filter((f) => f.endsWith('.html')).length || 1;
+        const modeLbl = p.mode === 'code' ? 'Kod IDE' : 'Kodsuz Tuval';
+        const safeName = String(p.name || 'Adsız Proje').replace(/</g, '&lt;');
+        return `<div class="project-slot-card${isAct ? ' is-active' : ''}" data-proj-id="${p.id}">
+          <div class="project-slot-meta">
+            <div class="project-slot-title">
+              <span>${safeName}</span>
+              ${isAct ? '<span class="project-active-tag">AKTİF</span>' : ''}
+            </div>
+            <div class="project-slot-sub">${pgCount} sayfa · ${modeLbl} · ${formatRelativeTimeTr(p.updatedAt)}</div>
+          </div>
+          <div class="project-slot-actions">
+            ${!isAct ? `<button type="button" class="tbtn tbtn-cyan tbtn-xs" data-proj-open="${p.id}">Aç</button>` : ''}
+            <button type="button" class="tbtn tbtn-xs" data-proj-dup="${p.id}" title="Bu projeyi kopyala">Kopyala</button>
+            <button type="button" class="tbtn tbtn-xs" data-proj-del="${p.id}" title="Yerel bellekten sil" style="color:var(--danger);">Sil</button>
+          </div>
+        </div>`;
+      })
+      .join('');
+  };
+
+  const openProjectsModal = () => {
+    renderProjectsModal();
+    if (projectsModal) projectsModal.hidden = false;
+    activeModal = 'projects';
+  };
+
+  document.getElementById('projects-open-btn')?.addEventListener('click', openProjectsModal);
+  document.getElementById('new-project-btn')?.addEventListener('click', openProjectsModal);
+  document.getElementById('projects-close-btn')?.addEventListener('click', () => closeAllModals());
+  projectsModal?.addEventListener('click', (e) => {
+    if (e.target === projectsModal) closeAllModals();
+  });
+
+  projectsModalList?.addEventListener('click', async (e) => {
+    const openBtn = e.target.closest('[data-proj-open]');
+    if (openBtn) {
+      const proj = getLocalProjectById(openBtn.dataset.projOpen);
+      if (proj) {
+        flushActiveProject();
+        await openLocalProjectRecord(proj);
+        closeAllModals();
+        showToast(`"${proj.name}" projesine geçildi`);
+      }
+      return;
+    }
+    const dupBtn = e.target.closest('[data-proj-dup]');
+    if (dupBtn) {
+      const src = getLocalProjectById(dupBtn.dataset.projDup);
+      if (src) {
+        const copy = upsertLocalProject(
+          { ...src, id: createProjectId(), name: `${src.name} (Kopya)` },
+          { makeActive: false }
+        );
+        if (copy) {
+          updateProjectBadges();
+          renderProjectsModal();
+          showToast(`"${copy.name}" kopyalandı`);
+        }
+      }
+      return;
+    }
+    const delBtn = e.target.closest('[data-proj-del]');
+    if (delBtn) {
+      const delId = delBtn.dataset.projDel;
+      const wasActive = delId === activeProjectId;
+      const res = deleteLocalProject(delId);
+      updateProjectBadges();
+      if (wasActive) {
+        if (res.active) {
+          await openLocalProjectRecord(res.active);
+        } else {
+          await startFreshProject('blank');
+        }
+      }
+      renderProjectsModal();
+      showToast('Yerel proje silindi');
+    }
+  });
+
+  document.querySelectorAll('[data-new-project]').forEach((btn) => {
+    btn.addEventListener('click', () => startFreshProject(btn.dataset.newProject));
   });
 
   const diskSync = createDiskFolderSync({ showToast });
@@ -544,6 +820,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   saveDiskBtn?.addEventListener('click', () => diskSync.saveFolder(state.files));
 
+  const syncCodeHtmlChangesToVisual = () => {
+    const css = Object.entries(state.files)
+      .filter(([k]) => k.endsWith('.css'))
+      .map(([, v]) => v)
+      .join('\n\n');
+    visualApi.syncFromCodeFiles(state.files, css);
+    codeDirtySinceVisual = false;
+    flushActiveProject();
+  };
+
   const handleFileSelect = (e) => {
     const del = e.target.closest('[data-delete-file]');
     if (del) {
@@ -554,7 +840,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       editorApi?.syncAllFiles(state.files, state.activeFile);
       renderFileUI();
       scheduleRun(true);
-      showToast(`${target} silindi`);
+      if (target.endsWith('.html')) syncCodeHtmlChangesToVisual();
+      else flushActiveProject();
+      showToast(`${target} silindi (Görsel ve Kod IDE eşitlendi)`);
       return;
     }
     const ren = e.target.closest('[data-rename-file]');
@@ -572,6 +860,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       editorApi?.syncAllFiles(state.files, state.activeFile);
       renderFileUI();
       scheduleRun(true);
+      if (oldName.endsWith('.html') || nextName.endsWith('.html')) syncCodeHtmlChangesToVisual();
+      else flushActiveProject();
       showToast(`${oldName} → ${nextName}`);
       return;
     }
@@ -604,8 +894,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     editorApi?.syncAllFiles(state.files, clean);
     renderFileUI();
     scheduleRun(true);
+    if (clean.endsWith('.html')) syncCodeHtmlChangesToVisual();
+    else flushActiveProject();
     pushHistory();
-    showToast(`${clean} oluşturuldu ✓`);
+    showToast(`${clean} oluşturuldu`);
   });
 
   const sidebarEl = document.getElementById('sidebar-panel');
@@ -924,7 +1216,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('run-btn')?.addEventListener('click', () => {
     scheduleRun(true);
-    showToast('Çalıştırıldı ⚡');
+    showToast('Çalıştırıldı');
   });
   document.getElementById('export-zip-btn')?.addEventListener('click', async () => {
     try {
@@ -1339,6 +1631,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const cmdList = document.getElementById('cmd-list');
 
   const COMMANDS = [
+    { label: 'Yerel Projelerim (Son 3 Proje) & Yeni Sıfır Proje', kbd: 'Projeler', run: openProjectsModal },
     { label: 'Kodsuz Görsel Tasarım Tuvaline Geç', kbd: 'Visual', run: () => setStudioMode('visual', { push: true }) },
     { label: 'Kod & Test IDE Moduna Geç (Monaco)', kbd: 'Code', run: () => setStudioMode('code', { push: true }) },
     { label: 'Canlı Site Sağlık, Boş Link & Google SEO Röntgeni', kbd: 'Skor', run: async () => { await setStudioMode('visual', { push: false }); visualApi.openAuditModal(); } },
@@ -1356,7 +1649,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     { label: 'Temayı Değiştir (Mat Grafit / İsviçre Kâğıt)', kbd: 'Theme', run: () => themeCtrl.toggle() },
     { label: 'Yardım, İş Birliği & Reklam (web@haking.tr)', kbd: 'İletişim', run: () => { window.location.href = 'iletisim.html'; } },
     { label: 'TUVAL Hakkında & Platform Karşılaştırması', kbd: 'Hakkında', run: () => { window.location.href = 'hakkinda.html'; } },
-    { label: '16 Ücretsiz Hazır Şablon Galerisi', kbd: 'Şablonlar', run: () => { window.location.href = 'sablonlar.html'; } },
+    { label: '22 Ücretsiz Hazır Şablon Galerisi', kbd: 'Şablonlar', run: () => { window.location.href = 'sablonlar.html'; } },
     ...STARTERS.map((s) => ({ label: `Kod Şablonu: ${s.name}`, kbd: s.badge, run: async () => { await setStudioMode('code', { skipAutoRun: true, push: false }); loadStarter(s.id, true); } })),
   ];
 
@@ -1424,7 +1717,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && studioMode === 'code') {
       e.preventDefault();
       scheduleRun(true);
-      showToast('Çalıştırıldı ⚡');
+      showToast('Çalıştırıldı');
     } else if (e.shiftKey && e.altKey && e.key.toLowerCase() === 'f' && studioMode === 'code') {
       e.preventDefault();
       runPrettier();
@@ -1433,8 +1726,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (diskSync.getFolderName()) {
         diskSync.saveFolder(state.files);
       } else {
+        flushActiveProject();
         saveSlot(state);
-        showToast(`"${state.name}" tarayıcıya kaydedildi ✓`);
+        showToast(`"${state.name}" tarayıcı yerel belleğine kaydedildi`);
       }
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b' && studioMode === 'code') {
       e.preventDefault();
@@ -1517,23 +1811,61 @@ document.addEventListener('DOMContentLoaded', async () => {
     Boolean(shared && shared.kind === 'code') ||
     hasEncryptedHash();
 
+  const savedLocal = !shared && !hasEncryptedHash() ? getActiveLocalProject() : null;
+
   if (wantsCode) {
+    if (savedLocal && !reqStarter && !shared && !hasEncryptedHash()) {
+      activeProjectId = savedLocal.id;
+      if (savedLocal.files && Object.keys(savedLocal.files).length) {
+        state.files = { ...savedLocal.files };
+        state.activeFile = savedLocal.activeFile && savedLocal.activeFile in state.files ? savedLocal.activeFile : Object.keys(state.files)[0];
+      }
+      state.name = savedLocal.name || state.name;
+      if (Array.isArray(savedLocal.packages)) state.packages = [...savedLocal.packages];
+      if (Array.isArray(savedLocal.customCdns)) state.customCdns = [...savedLocal.customCdns];
+      if (Array.isArray(savedLocal.mockRoutes)) state.mockRoutes = savedLocal.mockRoutes.map((r) => ({ ...r }));
+      if (nameInput) nameInput.value = state.name;
+      if (Array.isArray(savedLocal.pages) && savedLocal.pages.length) {
+        visualApi.ensureInit();
+        visualApi.restoreWorkspace(savedLocal);
+      }
+    }
     await setStudioMode('code', { skipAutoRun: Boolean(reqStarter) || reqMatrix, push: false, fromVisualSync: true });
     if (reqStarter) loadStarter(reqStarter, false);
     if (reqFile && reqFile in state.files) openFile(reqFile, false);
     if (reqMatrix) setMatrixMode(true, false);
     if (reqPanel && SIDEBAR_META[reqPanel]) openSidebar(reqPanel, true, false);
+    bootComplete = true;
+    flushActiveProject();
     replaceHistory({ keepHash: Boolean(shared || hasEncryptedHash()) });
-    if (shared) showToast('Paylaşılan çok dosyalı proje yüklendi ✓');
+    if (shared) showToast('Paylaşılan çok dosyalı proje yüklendi');
   } else {
     await setStudioMode('visual', { push: false });
-    if (reqTpl) {
-      visualApi.loadTemplate(reqTpl, { silent: true, pushHistory: false, remixOverride: reqRemix || '' });
-    } else if (reqRemix) {
-      visualApi.applyRemix(reqRemix, { silent: true, pushHistory: false });
+    // F5 Protection: if a saved active project exists AND user didn't navigate to a DIFFERENT external template link,
+    // restore their exact multi-page edits, custom color palette & project name!
+    const shouldRestoreSaved = Boolean(savedLocal) && (!reqTpl || savedLocal.tplId === reqTpl);
+    if (shouldRestoreSaved) {
+      activeProjectId = savedLocal.id;
+      state.name = savedLocal.name || state.name;
+      if (savedLocal.files && Object.keys(savedLocal.files).length) {
+        state.files = { ...savedLocal.files };
+        state.activeFile = savedLocal.activeFile && savedLocal.activeFile in state.files ? savedLocal.activeFile : Object.keys(state.files)[0];
+      }
+      visualApi.restoreWorkspace(savedLocal);
+    } else {
+      // Opening a brand-new external template link (e.g. from sablonlar.html) -> preserve previous project in Last 3!
+      activeProjectId = createProjectId();
+      if (reqTpl) {
+        visualApi.loadTemplate(reqTpl, { silent: true, pushHistory: false, remixOverride: reqRemix || '' });
+      } else if (reqRemix) {
+        visualApi.applyRemix(reqRemix, { silent: true, pushHistory: false });
+      }
     }
+    bootComplete = true;
+    flushActiveProject();
     replaceHistory();
   }
+  updateProjectBadges();
 
   if (params.get('modal') === 'share') setTimeout(() => openShareModal('preview'), 220);
   if (params.get('modal') === 'publish') setTimeout(() => openPublishModal(null), 220);

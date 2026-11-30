@@ -154,36 +154,36 @@ export function basicFormatCss(css = '') {
 /**
  * Produces genuinely readable, multi-line, production-ready HTML5 & CSS3 from GrapesJS output.
  */
-export async function buildFormattedVisualCode({ rawHtml, rawCss, remixId, name }) {
-  const extraCss = extractExtraVisualCss(rawCss, remixId);
-  const fullCssRaw = `${buildBaseSiteCss(remixId).trim()}${extraCss ? `\n\n/* Görsel Düzenleyici Özel Stilleri */\n${extraCss}` : ''}\n`;
-  const cleanHtmlRaw = cleanVisualHtml(rawHtml, fullCssRaw);
+  export async function buildFormattedVisualCode({ rawHtml, rawCss, remixId, customPalette = null, name }) {
+    const extraCss = extractExtraVisualCss(rawCss, remixId);
+    const fullCssRaw = `${buildBaseSiteCss(remixId, customPalette).trim()}${extraCss ? `\n\n/* Görsel Düzenleyici Özel Stilleri */\n${extraCss}` : ''}\n`;
+    const cleanHtmlRaw = cleanVisualHtml(rawHtml, fullCssRaw);
 
-  let html = '';
-  let css = '';
-  try {
-    html = await formatWithPrettier('index.html', cleanHtmlRaw);
-  } catch {
-    html = basicFormatHtml(cleanHtmlRaw);
-  }
-  if (!html || html.split('\n').length <= 2) {
-    html = basicFormatHtml(cleanHtmlRaw);
-  }
+    let html = '';
+    let css = '';
+    try {
+      html = await formatWithPrettier('index.html', cleanHtmlRaw);
+    } catch {
+      html = basicFormatHtml(cleanHtmlRaw);
+    }
+    if (!html || html.split('\n').length <= 2) {
+      html = basicFormatHtml(cleanHtmlRaw);
+    }
 
-  try {
-    css = await formatWithPrettier('styles.css', fullCssRaw);
-  } catch {
-    css = basicFormatCss(fullCssRaw);
-  }
-  if (!css || css.split('\n').length <= 2) {
-    css = basicFormatCss(fullCssRaw);
-  }
+    try {
+      css = await formatWithPrettier('styles.css', fullCssRaw);
+    } catch {
+      css = basicFormatCss(fullCssRaw);
+    }
+    if (!css || css.split('\n').length <= 2) {
+      css = basicFormatCss(fullCssRaw);
+    }
 
-  return {
-    name: name || 'TUVAL Görsel Proje',
-    remixId,
-    html: html.trim() + '\n',
-    css: css.trim() + '\n',
-    extraCss,
-  };
-}
+    return {
+      name: name || 'TUVAL Görsel Proje',
+      remixId,
+      html: html.trim() + '\n',
+      css: css.trim() + '\n',
+      extraCss,
+    };
+  }

@@ -61,6 +61,7 @@ const requiredFiles = [
   'assets/js/modules/code-cleaner.js',
   'assets/js/modules/router.js',
   'assets/js/modules/site-audit.js',
+  'assets/js/modules/project-store.js',
   'assets/vendor/grapes.min.js',
   'assets/vendor/grapes.min.css',
   'assets/vendor/jszip.min.js',
@@ -175,4 +176,4 @@ if (errors.length) {
   errors.forEach((e) => console.error('  X', e));
   process.exit(1);
 }
-console.log(`VERIFIED TUVAL v8.0 | ${requiredFiles.length} verified files | ${indexableHtmls.length} SEO pages | 0 errors`);
+console.log(`VERIFIED TUVAL v9.0 | ${requiredFiles.length} verified files | ${indexableHtmls.length} SEO pages | 0 errors`);
