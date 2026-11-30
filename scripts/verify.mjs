@@ -111,72 +111,72 @@ for (const js of ownJs) {
     errors.push(`JS syntax error in ${js}: ${err.message}`);
   }
   const src = fs.readFileSync(path.join(ROOT, js), 'utf8');
-  if (/<\s+(?:!doctype|html|head|body|meta|link|title|div|span|button|section|header|main|article|aside|footer|script|style|summary|details|pre|!--|\/)|<\/[a-z0-9-]+\s+>/i.test(src)) {
-    errors.push(`Corrupted spaced HTML tag in ${js}`);
-  }
-  if (/(?:max|min|padding|margin|border|font|background|text|line|letter|box)\s+-\s+(?:width|height|left|right|top|bottom|radius|color|size|weight|family|align|shadow)/i.test(src)) {
-    errors.push(`Corrupted spaced CSS property in ${js}`);
-  }
-}
-
-const indexableHtmls = [
-  'index.html',
-  'hakkinda.html',
-  'kodsuz-site-yap.html',
-  'ucretsiz-kod-editoru.html',
-  'sablonlar.html',
-  'rehber.html',
-  'cv-sitesi-yap.html',
-  'isletme-sitesi-yap.html',
-  'codepen-alternatifi.html',
-  'iletisim.html',
-];
-
-for (const htmlRel of [...indexableHtmls, 'live.html', '404.html']) {
-  const html = fs.readFileSync(path.join(ROOT, htmlRel), 'utf8');
-  if (!html.startsWith('<!doctype html>')) errors.push(`${htmlRel} missing <!doctype html>`);
-  if (/generativelanguage\.googleapis\.com|BENIM_GIZLI_API_ANAHTARIM|ai-overlay|_AI_SOHBET|cursor:\s*none/i.test(html)) {
-    errors.push(`${htmlRel} contains forbidden legacy code`);
-  }
-
-  const inlineScripts = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi)];
-  for (const m of inlineScripts) {
-    if (/type="application\/ld\+json"/i.test(m[0]) || /\bsrc="/i.test(m[0])) continue;
-    try {
-      new Function(m[1]);
-    } catch (e) {
-      errors.push(`Invalid inline script in ${htmlRel}: ${e.message}`);
+    if (/<\s+(?:!doctype|html|head|body|meta|link|title|div|span|button|section|header|main|article|aside|footer|script|style|summary|details|pre|!--|\/)|<\/[a-z0-9-]+\s+>/i.test(src)) {
+      errors.push(`Corrupted spaced HTML tag in ${js}`);
+    }
+    if (/(?:max|min|padding|margin|border|font|background|text|line|letter|box)\s+-\s+(?:width|height|left|right|top|bottom|radius|color|size|weight|family|align|shadow)/i.test(src)) {
+      errors.push(`Corrupted spaced CSS property in ${js}`);
     }
   }
 
-  if (indexableHtmls.includes(htmlRel)) {
-    const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-    if (!ldMatches.length) errors.push(`${htmlRel} missing JSON-LD`);
-    for (const m of ldMatches) {
+  const indexableHtmls = [
+    'index.html',
+    'hakkinda.html',
+    'kodsuz-site-yap.html',
+    'ucretsiz-kod-editoru.html',
+    'sablonlar.html',
+    'rehber.html',
+    'cv-sitesi-yap.html',
+    'isletme-sitesi-yap.html',
+    'codepen-alternatifi.html',
+    'iletisim.html',
+  ];
+
+  for (const htmlRel of [...indexableHtmls, 'live.html', '404.html']) {
+    const html = fs.readFileSync(path.join(ROOT, htmlRel), 'utf8');
+    if (!html.startsWith('<!doctype html>')) errors.push(`${htmlRel} missing <!doctype html>`);
+    if (/generativelanguage\.googleapis\.com|BENIM_GIZLI_API_ANAHTARIM|ai-overlay|_AI_SOHBET|cursor:\s*none/i.test(html)) {
+      errors.push(`${htmlRel} contains forbidden legacy code`);
+    }
+
+    const inlineScripts = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi)];
+    for (const m of inlineScripts) {
+      if (/type="application\/ld\+json"/i.test(m[0]) || /\bsrc="/i.test(m[0])) continue;
       try {
-        JSON.parse(m[1]);
+        new Function(m[1]);
       } catch (e) {
-        errors.push(`Invalid JSON-LD in ${htmlRel}: ${e.message}`);
+        errors.push(`Invalid inline script in ${htmlRel}: ${e.message}`);
+      }
+    }
+
+    if (indexableHtmls.includes(htmlRel)) {
+      const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+      if (!ldMatches.length) errors.push(`${htmlRel} missing JSON-LD`);
+      for (const m of ldMatches) {
+        try {
+          JSON.parse(m[1]);
+        } catch (e) {
+          errors.push(`Invalid JSON-LD in ${htmlRel}: ${e.message}`);
+        }
+      }
+    }
+
+    const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+    for (const ref of refs) {
+      if (/^(https?:|mailto:|tel:|#|data:)/i.test(ref)) continue;
+      const clean = ref.split('#')[0].split('?')[0];
+      if (clean && !fs.existsSync(path.join(ROOT, clean))) {
+        errors.push(`Broken local reference in ${htmlRel}: ${ref}`);
       }
     }
   }
 
-  const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
-  for (const ref of refs) {
-    if (/^(https?:|mailto:|tel:|#|data:)/i.test(ref)) continue;
-    const clean = ref.split('#')[0].split('?')[0];
-    if (clean && !fs.existsSync(path.join(ROOT, clean))) {
-      errors.push(`Broken local reference in ${htmlRel}: ${ref}`);
-    }
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+
+  if (errors.length) {
+    console.error('VERIFY FAILED:');
+    errors.forEach((e) => console.error('  X', e));
+    process.exit(1);
   }
-}
-
-JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
-JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-
-if (errors.length) {
-  console.error('VERIFY FAILED:');
-  errors.forEach((e) => console.error('  X', e));
-  process.exit(1);
-}
-console.log(`VERIFIED TUVAL v9.0 | ${requiredFiles.length} verified files | ${indexableHtmls.length} SEO pages | 0 errors`);
+  console.log(`VERIFIED TUVAL v9.0 | ${requiredFiles.length} verified files | ${indexableHtmls.length} SEO pages | 0 errors`);

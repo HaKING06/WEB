@@ -1703,9 +1703,609 @@ export function generateAutonomousMultiPageSite({
       id: starter.id,
       title: starter.title,
       filename: starter.filename,
-      html: buildPersonalizedHtml(starter.html, false),
+      html: buildSmartSubPageHtml({
+        starterId: starter.id,
+        tplId: tpl.id,
+        brand: cleanBrand,
+        city: cleanCity,
+        email: cleanEmail,
+        phone: cleanPhone,
+        navLinksHtml,
+      }),
     });
   });
 
   return pages;
+}
+
+// ============================================================================
+// TUVAL v9.4 — Context-Aware Smart Sub-Page Intelligence (All 16 Sectors!)
+// Generates distinct, sector-tailored Hakkımızda, Hizmetler, İletişim & Custom
+// pages (Galeri, Projeler, SSS, Ekibimiz) automatically matched to the user's
+// active template, edited brand logo, city, email, WhatsApp & photography!
+// ============================================================================
+const SECTOR_SUBPAGE_PROFILES = {
+  'ajans-portfoy': {
+    photo: 'assets/images/templates/agency-studio.webp',
+    altPhoto: 'assets/images/templates/workspace-laptop.webp',
+    aboutEyebrow: 'HİKÂYEMİZ · BAĞIMSIZ DİJİTAL STÜDYO',
+    aboutH1: 'Karmaşadan uzak, ölçülebilir sonuç üreten dijital ürünler tasarlıyoruz.',
+    aboutLead: 'Markaların stratejisini, tasarım sistemini ve ön yüz mühendisliğini aynı çatı altında buluşturuyoruz. Hızlı iletişim, şeffaf süreç ve kalıcı kalite önceliğimizdir.',
+    stats: [['6+ Yıl', 'Ürün ve marka deneyimi'], ['140+', 'Yayına alınan web projesi'], ['99/100', 'Ortalama hız ve SEO skoru']],
+    pillars: [
+      ['Strateji & Araştırma', 'Hedef kitlenizi ve dönüşüm hedeflerinizi netleştirmeden tek piksel çizmiyoruz.'],
+      ['Tasarım Sistemleri', 'Her ekranda tutarlı, erişilebilir ve sürdürülebilir bileşen kütüphaneleri kuruyoruz.'],
+      ['Hızlı Teslimat', 'Haftalık canlı önizlemelerle sürprizsiz ve şeffaf proje yönetimi sunuyoruz.'],
+    ],
+    servicesH1: 'Markanızı büyüten tasarım ve yazılım paketleri.',
+    services: [
+      ['Kurumsal Web & Kimlik', '₺18.000', 'Özgün tasarım sistemi, mobil uyumlu sayfalar ve tam Google SEO kurulumu.'],
+      ['Ürün & SaaS Arayüzü', '₺34.000', 'Dashboard, tasarım tokenları, etkileşimli prototip ve temiz frontend teslimi.'],
+      ['Aylık Tasarım Partnerliği', 'Özel', 'Büyüyen ekipler için sürekli arayüz geliştirme, A/B test ve performans optimizasyonu.'],
+    ],
+    contactH1: 'Yeni projenizi birlikte planlayalım.',
+    contactLead: 'Kısa proje özetinizi paylaşın; 24 saat içinde kapsam, takvim ve net teklifle dönüş yapalım.',
+    contactCta: 'Teklif Talebi Gönder →',
+  },
+  'kisisel-cv': {
+    photo: 'assets/images/templates/cv-portrait.webp',
+    isPortrait: true,
+    altPhoto: 'assets/images/templates/workspace-laptop.webp',
+    aboutEyebrow: 'HAKKIMDA · DENEYİM & ÇALIŞMA FELSEFESİ',
+    aboutH1: 'Sade arayüzler, temiz kod ve ölçülebilir kullanıcı deneyimi üretiyorum.',
+    aboutLead: 'Fikir aşamasından canlı yayına kadar ürün tasarımı, tasarım sistemleri ve modern frontend geliştirme süreçlerinde aktif sorumluluk alıyorum.',
+    stats: [['6+ Yıl', 'Profesyonel ürün deneyimi'], ['35+', 'Tamamlanan canlı ürün'], ['TR / EN', 'İki dilde ekip iletişimi']],
+    pillars: [
+      ['Kullanıcı Odaklılık', 'Tasarım kararlarını sezgiden çok gerçek kullanıcı akışlarına ve verilere dayandırıyorum.'],
+      ['Mühendislik Disiplini', 'Erişilebilir (WCAG), hızlı açılan ve bakımı kolay bileşenler yazıyorum.'],
+      ['Takım Uyumu', 'Ürün yöneticileri ve mühendislerle asenkron veya hibrit ortamda verimli çalışıyorum.'],
+    ],
+    servicesH1: 'Danışmanlık ve freelance çalışma alanlarım.',
+    services: [
+      ['UI/UX Tasarım Sprinti', '₺12.000', 'Mevcut ürününüz veya yeni fikriniz için 1 haftalık arayüz yenileme ve prototip.'],
+      ['Uçtan Uca Web Sitesi', '₺19.500', 'Tasarım + temiz kod geliştirme + SEO optimizasyonu dâhil anahtar teslim kurulum.'],
+      ['Tasarım Sistemi & Denetim', 'Özel', 'Büyüyen ekipler için bileşen mimarisi, hız ve erişilebilirlik iyileştirmesi.'],
+    ],
+    contactH1: 'Yeni bir rol veya proje için tanışalım.',
+    contactLead: 'Tam zamanlı fırsatlar, freelance iş birlikleri veya teknik danışmanlık için doğrudan ulaşabilirsiniz.',
+    contactCta: 'Mesaj Gönder →',
+  },
+  'kafe-restoran': {
+    photo: 'assets/images/templates/cafe-artisan.webp',
+    altPhoto: 'assets/images/templates/boutique-product.webp',
+    aboutEyebrow: 'HİKÂYEMİZ · ZANAAT KAVURMA & MUTFAK',
+    aboutH1: 'Her sabah taze kavrulan çekirdekler ve günlük ekşi maya mutfak kültürü.',
+    aboutLead: 'Seçilmiş tek kökenli kahveleri küçük partiler halinde kavuruyor, mevsimsel ve yerel üreticilerden gelen taze malzemelerle günlük lezzetler hazırlıyoruz.',
+    stats: [['3. Nesil', 'Haftalık taze mikro kavurma'], ['%100', 'Doğal ekşi maya & yerel süt'], ['7 Gün', 'Her gün 08:00–23:00 açık']],
+    pillars: [
+      ['Nitelikli Çekirdek', 'Etiyopya, Kolombiya ve Guatemala çiftliklerinden mevsimlik hasat çekirdekler.'],
+      ['Günlük Fırın', 'Sabahın ilk ışıklarında çıkan kruvasan, tarçınlı rulo ve ekşi maya sandviçler.'],
+      ['Sakin Atmosfer', 'Çalışmak, sohbet etmek ve keyifli mola vermek için özenle kurgulanmış mekân.'],
+    ],
+    servicesH1: 'Menü seçkisi, özel etkinlik ve catering hizmetlerimiz.',
+    services: [
+      ['Özel Kahve & Tadım', '₺140+', 'V60, Chemex, Cold Brew ve imza espresso bazlı mevsimlik içecekler.'],
+      ['Sabah Kahvaltı & Fırın', '₺280+', 'Ekşi maya tabaklar, avokadolu tostlar ve taze günlük kruvasan çeşitleri.'],
+      ['Ofis & Etkinlik Catering', 'Özel', 'Toplantı ve davetleriniz için taze kahve barı ve artizan ikram kutuları.'],
+    ],
+    contactH1: 'Masa ayırtın veya bizi ziyaret edin.',
+    contactLead: 'Grup rezervasyonları, özel gün organizasyonları veya toptan çekirdek siparişi için hemen yazabilirsiniz.',
+    contactCta: 'Rezervasyon İste →',
+  },
+  'butik-magaza': {
+    photo: 'assets/images/templates/boutique-product.webp',
+    altPhoto: 'assets/images/templates/cafe-artisan.webp',
+    aboutEyebrow: 'ATÖLYE HİKÂYEMİZ · EL YAPIMI KOLEKSİYON',
+    aboutH1: 'Doğal malzemelerle sınırlı sayıda üretilen zamansız tasarım objeleri.',
+    aboutLead: 'Seri üretim yerine zanaatkârlığı merkeze alıyor; her parçayı doğal dokular, dayanıklı işçilik ve sürdürülebilir ambalaj anlayışıyla hazırlıyoruz.',
+    stats: [['%100', 'El yapımı yerel atölye üretimi'], ['48 Saat', 'Özenli korumalı kargo çıkışı'], ['14 Gün', 'Koşulsuz değişim & iade']],
+    pillars: [
+      ['Doğal Hammaddeler', 'Geri dönüştürülebilir seramik, keten ve masif ahşap malzeme seçimi.'],
+      ['Sınırlı Seri', 'Her koleksiyon belirli adetlerde numaralı olarak atölyemizde üretilir.'],
+      ['Hızlı Sipariş Desteği', 'WhatsApp üzerinden ürün ölçüsü, renk ve kişiselleştirme desteği.'],
+    ],
+    servicesH1: 'Koleksiyon kategorileri ve kurumsal hediye seçenekleri.',
+    services: [
+      ['Ev & Sofra Seramikleri', '₺650+', 'El tornasında şekillendirilmiş fincan, kase ve servis tabağı serileri.'],
+      ['Dekoratif Obje & Vazo', '₺950+', 'Mat sırlı, doğal taş dokulu salon ve çalışma masası objeleri.'],
+      ['Kurumsal Hediye Kutusu', 'Özel', 'Markanıza özel logolu, el yapımı sürdürülebilir kurumsal hediye setleri.'],
+    ],
+    contactH1: 'Sipariş, stok veya özel tasarım için yazın.',
+    contactLead: 'Toptan alım, kurumsal hediye veya özel ölçü taleplerinizde aynı gün geri dönüş sağlıyoruz.',
+    contactCta: 'Sipariş Bilgisi Al →',
+  },
+  'saas-urun': {
+    photo: 'assets/images/templates/workspace-laptop.webp',
+    altPhoto: 'assets/images/templates/editorial-grid.webp',
+    aboutEyebrow: 'HAKKIMIZDA · ÜRÜN VİZYONU & MİSYON',
+    aboutH1: 'Ekiplerin karmaşık iş akışlarını saniyelere indiren modern bulut altyapısı.',
+    aboutLead: 'Gereksiz karmaşadan arınmış, milisaniyeler içinde yanıt veren ve güvenliği varsayılan olarak sunan yazılım araçları geliştirmek için yola çıktık.',
+    stats: [['99.98%', 'Kesintisiz çalışma (Uptime)'], ['12.000+', 'Aktif ekip ve şirket'], ['<50ms', 'Küresel kenar yanıt süresi']],
+    pillars: [
+      ['Hız Öncelikli Mimari', 'Bekleme ekranlarını ortadan kaldıran gerçek zamanlı senkronizasyon.'],
+      ['Kurumsal Güvenlik', 'Uçtan uca şifreleme, rol bazlı yetkilendirme ve şeffaf veri kontrolü.'],
+      ['Müşteri Odaklı Yol Haritası', 'Her yeni özellik doğrudan kullanıcı geri bildirimleriyle şekillenir.'],
+    ],
+    servicesH1: 'Esnek abonelik planları ve kurumsal çözümler.',
+    services: [
+      ['Başlangıç', '₺0 / ay', 'Bireysel kullanıcılar ve küçük projeler için temel özellikler ücretsiz.'],
+      ['Profesyonel Ekip', '₺590 / ay', 'Sınırsız proje, ekip yetkilendirmesi, API erişimi ve öncelikli destek.'],
+      ['Kurumsal (Enterprise)', 'Özel', 'Özel SLA, SSO entegrasyonu, özel sunucu bölgesi ve hesap yöneticisi.'],
+    ],
+    contactH1: 'Canlı demo planlayın veya ekibimize yazın.',
+    contactLead: 'Kurumsal geçiş, özel entegrasyon veya teknik sorularınız için ürün uzmanlarımızla görüşün.',
+    contactCta: 'Demo Talep Et →',
+  },
+  'klinik-danismanlik': {
+    photo: 'assets/images/templates/cv-portrait.webp',
+    isPortrait: true,
+    altPhoto: 'assets/images/templates/agency-studio.webp',
+    aboutEyebrow: 'KLİNİĞİMİZ · BİLİMSEL & GÜVENİLİR YAKLAŞIM',
+    aboutH1: 'Kanıta dayalı uzmanlık, mahremiyet ve kişiye özel takip süreci.',
+    aboutLead: 'Danışanlarımızın ihtiyaçlarını bütüncül biçimde dinliyor; güncel bilimsel protokoller ışığında şeffaf, sakin ve ulaşılabilir danışmanlık hizmeti sunuyoruz.',
+    stats: [['10+ Yıl', 'Uzmanlık & saha tecrübesi'], ['2.400+', 'Bireysel danışmanlık süreci'], ['Yüz Yüze / Online', 'Esnek randevu seçeneği']],
+    pillars: [
+      ['Etik & Gizlilik', 'Tüm görüşme ve kayıtlar tam mesleki gizlilik ilkeleriyle korunur.'],
+      ['Kişiye Özel Plan', 'Standart kalıplar yerine yaşam düzeninize uyumlu sürdürülebilir yol haritası.'],
+      ['Düzenli Takip', 'Seanslar arası net hedefler ve ölçülebilir ilerleme değerlendirmesi.'],
+    ],
+    servicesH1: 'Uzmanlık alanları ve danışmanlık seansları.',
+    services: [
+      ['İlk Değerlendirme Görüşmesi', '45 Dk', 'Mevcut durum analizi, hedeflerin belirlenmesi ve kişisel süreç planı.'],
+      ['Düzenli Bireysel Takip', 'Haftalık', 'Yüz yüze veya görüntülü görüşmelerle aşamalı rehberlik ve destek.'],
+      ['Kurumsal Seminer & Eğitim', 'Özel', 'Şirket ve okullar için özel farkındalık ve uzmanlık oturumları.'],
+    ],
+    contactH1: 'Randevu veya ön bilgi için iletişime geçin.',
+    contactLead: 'Uygun gün ve saatleri öğrenmek için WhatsApp veya form üzerinden kolayca ulaşabilirsiniz.',
+    contactCta: 'Randevu Talep Et →',
+  },
+  'mimarlik-emlak': {
+    photo: 'assets/images/templates/agency-studio.webp',
+    altPhoto: 'assets/images/templates/editorial-grid.webp',
+    aboutEyebrow: 'STÜDYO HAKKINDA · MİMARİ YAKLAŞIM',
+    aboutH1: 'Doğal ışık, işlevsel hacim ve zamansız malzemeyle kalıcı mekânlar.',
+    aboutLead: 'Konut, ofis, butik otel ve ticari projelerde konsept tasarımdan ruhsat ve anahtar teslim şantiye yönetimine kadar bütüncül mimarlık hizmeti veriyoruz.',
+    stats: [['85+', 'Tamamlanan mimari proje'], ['42.000 m²', 'Tasarlanan & uygulanan alan'], ['A+ Kalite', 'Malzeme & şantiye denetimi']],
+    pillars: [
+      ['Bağlama Saygı', 'Her yapıyı bulunduğu iklim, ışık yönü ve şehir dokusuna göre kurguluyoruz.'],
+      ['3D Görselleştirme', 'Uygulamaya geçmeden önce tüm detayları fotogerçekçi modellerle onaylıyorsunuz.'],
+      ['Bütçe & Takvim Disiplini', 'Keşiften teslimata şeffaf metraj, net maliyet ve zamanında teslim.'],
+    ],
+    servicesH1: 'Mimari tasarım, iç mimarlık ve uygulama hizmetleri.',
+    services: [
+      ['Konsept & 3D Tasarım', 'm² Bazlı', 'Kat planı yerleşimi, malzeme seçimi ve fotogerçekçi 3B görselleştirme.'],
+      ['Anahtar Teslim Uygulama', 'Proje Bazlı', 'Tüm tadilat, mobilya imalatı, aydınlatma ve şantiye kontrolü.'],
+      ['Yatırım & Portföy Danışmanlığı', 'Özel', 'Nitelikli gayrimenkul değerleme, dönüşüm fizibilitesi ve proje geliştirme.'],
+    ],
+    contactH1: 'Mekânınız için ücretsiz ilk keşif görüşmesi.',
+    contactLead: 'Arsa, konut veya ticari alan bilgilerinizi paylaşın; mimar ekibimizle tanışma toplantısı planlayalım.',
+    contactCta: 'Keşif Randevusu Al →',
+  },
+  'etkinlik-lansman': {
+    photo: 'assets/images/templates/workspace-laptop.webp',
+    altPhoto: 'assets/images/templates/editorial-grid.webp',
+    aboutEyebrow: 'ETKİNLİK HAKKINDA · TOPLULUK & VİZYON',
+    aboutH1: 'Sektörün öncü üreticilerini, tasarımcılarını ve mühendislerini bir araya getiriyoruz.',
+    aboutLead: 'İlham verici sahne konuşmalarının ötesinde uygulamalı atölyeler, gerçek vaka analizleri ve nitelikli networking fırsatlarıyla dolu tam günlük bir deneyim.',
+    stats: [['800+', 'Seçilmiş katılımcı'], ['12 Konuşmacı', 'Alanında öncü liderler'], ['4 Atölye', 'Canlı uygulamalı oturum']],
+    pillars: [
+      ['Gerçek Deneyim Paylaşımı', 'Teorik sunumlar yerine sahadan gerçek rakamlar ve dersler.'],
+      ['Uygulamalı Atölyeler', 'Kendi bilgisayarınızla katılabileceğiniz canlı tasarım ve kod oturumları.'],
+      ['Güçlü Ağ (Networking)', 'Kahve araları ve akşam buluşmasında sektör profesyonelleriyle doğrudan tanışma.'],
+    ],
+    servicesH1: 'Bilet kategorileri ve sponsorluk paketleri.',
+    services: [
+      ['Öğrenci & Erken Kayıt', '₺450', 'Tüm ana sahne oturumları, kahve ikramları ve dijital katılım sertifikası.'],
+      ['Pro + Atölye Bileti', '₺950', 'Ana sahne + uygulamalı atölyeler + konuşmacı networking alanı erişimi.'],
+      ['Kurumsal Ekip & Sponsorluk', 'Özel', '5+ kişilik ekip indirimi, fuaye standı ve marka görünürlük paketleri.'],
+    ],
+    contactH1: 'Sponsorluk, grup bileti veya konuşmacı başvurusu.',
+    contactLead: 'Organizasyon ekibimizle doğrudan iletişime geçin; tüm sorularınıza aynı gün yanıt verelim.',
+    contactCta: 'Organizasyona Yaz →',
+  },
+  'kurs-egitim': {
+    photo: 'assets/images/templates/workspace-laptop.webp',
+    altPhoto: 'assets/images/templates/cv-portrait.webp',
+    aboutEyebrow: 'AKADEMİ HAKKINDA · EĞİTİM MODELİMİZ',
+    aboutH1: 'Sadece izleyerek değil, gerçek projeler üreterek öğrenme metodolojisi.',
+    aboutLead: 'Güncel sektör beklentilerine göre hazırlanmış pratik dersler, canlı geri bildirimler ve ömür boyu güncellenen müfredatla kariyerinizde somut sıçrama yapın.',
+    stats: [['3.500+', 'Mezun öğrenci'], ['42 Ders', 'Adım adım uygulamalı içerik'], ['%98', 'Öğrenci memnuniyet puanı']],
+    pillars: [
+      ['Proje Temelli Eğitim', 'Her modül sonunda portföyünüze ekleyebileceğiniz gerçek bir proje üretirsiniz.'],
+      ['Sürekli Güncel Müfredat', 'Yeni araç ve sürümler çıktıkça dersler ek ücret olmadan güncellenir.'],
+      ['Topluluk & Mentorluk', 'Takıldığınız her noktada eğitmen ve mezun topluluğundan hızlı destek.'],
+    ],
+    servicesH1: 'Eğitim paketleri ve kurumsal atölyeler.',
+    services: [
+      ['Kendi Hızında Video Eğitim', '₺690', '42 video ders, tüm kaynak dosyalar ve ömür boyu erişim.'],
+      ['Canlı Mentorluklu Program', '₺1.850', 'Video eğitim + haftalık canlı proje inceleme + birebir portföy geri bildirimi.'],
+      ['Şirket İçi Özel Eğitim', 'Özel', 'Ekipleriniz için özelleştirilmiş 2 günlük uygulamalı workshop programı.'],
+    ],
+    contactH1: 'Müfredat veya kayıt hakkında sorunuz mu var?',
+    contactLead: 'Eğitim danışmanımıza yazın; seviyenize en uygun programı birlikte belirleyelim.',
+    contactCta: 'Eğitim Bilgisi İste →',
+  },
+  'link-in-bio': {
+    photo: 'assets/images/templates/cv-portrait.webp',
+    isPortrait: true,
+    altPhoto: 'assets/images/templates/agency-studio.webp',
+    aboutEyebrow: 'BEN KİMİM? · İÇERİK & İŞ BİRLİĞİ',
+    aboutH1: 'Dijital içerikler, açık projeler ve yaratıcı marka iş birlikleri.',
+    aboutLead: 'Sosyal medya kanallarımda her hafta teknoloji, tasarım ve üretkenlik odaklı içerikler paylaşıyor; seçilmiş markalarla özgün kampanyalar üretiyorum.',
+    stats: [['120K+', 'Toplam topluluk erişimi'], ['50+', 'Marka iş birliği'], ['Haftalık', 'Yeni video & bülten']],
+    pillars: [
+      ['Özgün İçerik', 'Takipçilere gerçek fayda sağlayan samimi ve net anlatım.'],
+      ['Çoklu Platform', 'YouTube, Instagram, X ve haftalık bülten üzerinden düzenli erişim.'],
+      ['Şeffaf İş Birliği', 'Yalnızca gerçekten kullandığım ve güvendiğim ürünlerle iş ortaklığı.'],
+    ],
+    servicesH1: 'İş birliği, sponsorluk ve danışmanlık seçenekleri.',
+    services: [
+      ['Video & Reels Entegrasyonu', 'Teklif', 'Markanızın ürününü gerçek kullanım senaryosuyla anlatan özgün video içerik.'],
+      ['Bülten & Topluluk Sponsorluğu', 'Teklif', 'Yüksek açılma oranlı haftalık bültende özel marka tanıtımı.'],
+      ['Konuşma & Atölye', 'Özel', 'Üniversite ve kurumsal etkinliklerde davetli konuşmacı / moderatör.'],
+    ],
+    contactH1: 'İş birliği ve basın talepleri için ulaşın.',
+    contactLead: 'Marka kampanyaları, etkinlik davetleri veya proje fikirleri için doğrudan mesaj bırakabilirsiniz.',
+    contactCta: 'İş Birliği Mesajı →',
+  },
+  'hukuk-finans': {
+    photo: 'assets/images/templates/agency-studio.webp',
+    altPhoto: 'assets/images/templates/cv-portrait.webp',
+    aboutEyebrow: 'BÜROMUZ HAKKINDA · KURUMSAL İLKELER',
+    aboutH1: 'Önleyici hukuk yaklaşımı, yüksek gizlilik ve şeffaf temsil.',
+    aboutLead: '18 yılı aşkın kurumsal tecrübemizle ticari uyuşmazlıklar doğmadan önce riskleri yönetiyor, müvekkillerimize sade ve uygulanabilir hukuki çözümler üretiyoruz.',
+    stats: [['18+ Yıl', 'Kurumsal hukuk tecrübesi'], ['250+', 'Şirket & sözleşme danışmanlığı'], ['%100', 'Mesleki gizlilik taahhüdü']],
+    pillars: [
+      ['Önleyici Danışmanlık', 'Sözleşme ve uyum süreçlerini baştan sağlam kurarak olası riskleri azaltıyoruz.'],
+      ['Sektörel Uzmanlık', 'Teknoloji, e-ticaret, sanayi ve finans alanlarında güncel mevzuat takibi.'],
+      ['Doğrudan İletişim', 'Tüm süreçlerde sorumlu ortak avukatlarla net ve hızlı bilgilendirme.'],
+    ],
+    servicesH1: 'Başlıca hukuk ve mali danışmanlık alanlarımız.',
+    services: [
+      ['Şirketler & Ticaret Hukuku', 'Aylık / Proje', 'Kuruluş, genel kurul, pay sahipleri sözleşmeleri ve ticari sözleşme denetimi.'],
+      ['KVKK & Bilişim Hukuku', 'Proje Bazlı', 'Veri envanteri, aydınlatma metinleri, SaaS/lisans sözleşmeleri ve uyum.'],
+      ['Dava & Arabuluculuk', 'Dosya Bazlı', 'Ticari davalar, iş hukuku arabuluculuğu ve alternatif uyuşmazlık çözümü.'],
+    ],
+    contactH1: 'Gizlilik içinde ön görüşme talep edin.',
+    contactLead: 'Ofisimizde yüz yüze veya çevrim içi toplantı ile hukuki ihtiyaçlarınızı değerlendirelim.',
+    contactCta: 'Randevu Talep Et →',
+  },
+  'spor-fitness': {
+    photo: 'assets/images/templates/cv-portrait.webp',
+    isPortrait: true,
+    altPhoto: 'assets/images/templates/editorial-grid.webp',
+    aboutEyebrow: 'STÜDYO & ANTRENÖR · METODOLOJİ',
+    aboutH1: 'Bilimsel antrenman, doğru teknik ve sürdürülebilir yaşam alışkanlığı.',
+    aboutLead: 'Geçici şok diyetler veya rastgele hareketler yerine; vücut analizinize, postürünüze ve günlük temponuza göre planlanmış ölçülebilir gelişim sunuyoruz.',
+    stats: [['500+', 'Başarılı dönüşüm hikâyesi'], ['1:1', 'Tam odaklı birebir koçluk'], ['07:00–22:00', 'Esnek seans saatleri']],
+    pillars: [
+      ['Ölçülebilir İlerleme', 'Her 4 haftada bir kapsamlı vücut analizi ve kuvvet takibi.'],
+      ['Sakatlık Önleyici Form', 'Tüm egzersizlerde eklem sağlığını koruyan birebir teknik gözetim.'],
+      ['Gerçekçi Beslenme', 'Sosyal hayatınızdan kopmadan sürdürebileceğiniz pratik makro kılavuzu.'],
+    ],
+    servicesH1: 'Birebir PT, duo ve uzaktan koçluk paketleri.',
+    services: [
+      ['Uzaktan Online Koçluk', '₺1.800/ay', 'Kişiye özel antrenman programı, haftalık video form kontrolü ve makro takibi.'],
+      ['Stüdyo Birebir PT (12 Ders)', '₺6.400/ay', 'Özel stüdyoda birebir antrenör eşliğinde 12 seans + InBody analizi.'],
+      ['İkili Duo PT Paketi', '₺4.900/kişi', 'Arkadaşınızla birlikte yüksek motivasyonlu ortak özel antrenman.'],
+    ],
+    contactH1: 'Ücretsiz tanışma ve vücut analizi seansı ayırtın.',
+    contactLead: 'Hedefinizi ve uygun günlerinizi yazın; 45 dakikalık başlangıç değerlendirmenizi hemen planlayalım.',
+    contactCta: 'Deneme Seansı İste →',
+  },
+  'fotograf-studyo': {
+    photo: 'assets/images/templates/boutique-product.webp',
+    altPhoto: 'assets/images/templates/agency-studio.webp',
+    aboutEyebrow: 'STÜDYO HAKKINDA · GÖRSEL ANLATIM',
+    aboutH1: 'Işık, kompozisyon ve renk disipliniyle markanıza özgün görsel dil.',
+    aboutLead: 'Doğal gün ışığı alan yüksek tavanlı stüdyomuzda e-ticaret ürün çekimi, kurumsal portre, mimari mekân ve 4K reklam videosu prodüksiyonları gerçekleştiriyoruz.',
+    stats: [['400+', 'Marka & katalog çekimi'], ['48 Saat', 'Hızlı seçki ve rötuş teslimi'], ['4K RAW', 'Sinema sınıfı ekipman']],
+    pillars: [
+      ['Sanat Yönetimi', 'Çekim öncesi moodboard, fon, aksesuar ve stil planlaması.'],
+      ['Tutarlı Renk İşleme', 'Web, katalog ve sosyal medya için kalibre edilmiş profesyonel renk düzenleme.'],
+      ['Anahtar Teslim Prodüksiyon', 'Fotoğraf + dikey video (Reels/Shorts) aynı çekim gününde eksiksiz teslim.'],
+    ],
+    servicesH1: 'Fotoğraf ve video prodüksiyon paketlerimiz.',
+    services: [
+      ['Yarım Gün Ürün / Portre', '₺8.500', '25 yüksek çözünürlüklü rötuşlu fotoğraf, stüdyo ışığı ve 48 saatte teslim.'],
+      ['Tam Gün Marka Prodüksiyonu', '₺16.900', '60+ fotoğraf + 3 adet 4K dikey tanıtım videosu + ticari lisans.'],
+      ['Mekân & Mimari Çekim', 'Özel', 'Otel, restoran, klinik ve mimari projeler için yerinde gün ışığı/akşam çekimi.'],
+    ],
+    contactH1: 'Çekim tarihinizi ve bütçenizi planlayalım.',
+    contactLead: 'Ürün sayınızı veya çekim konseptinizi yazın; aynı gün detaylı prodüksiyon teklifi gönderelim.',
+    contactCta: 'Çekim Teklifi Al →',
+  },
+  'dis-klinigi': {
+    photo: 'assets/images/templates/cv-portrait.webp',
+    isPortrait: true,
+    altPhoto: 'assets/images/templates/agency-studio.webp',
+    aboutEyebrow: 'KLİNİĞİMİZ HAKKINDA · DİJİTAL DİŞ HEKİMLİĞİ',
+    aboutH1: 'Ağrısız protokoller, 3D dijital tarama ve doğal estetik gülüşler.',
+    aboutLead: 'Modern sterilizasyon standartlarına sahip sakin kliniğimizde; dijital ağız içi tarayıcılar ve mikroskobik hassasiyetle uzun ömürlü diş hekimliği tedavileri uyguluyoruz.',
+    stats: [['14+ Yıl', 'Klinik & estetik tecrübe'], ['3D Tarama', 'Ölçü kaşıksız dijital model'], ['%100', 'Uluslararası sterilizasyon']],
+    pillars: [
+      ['Dijital Gülüş Tasarımı', 'Tedaviye başlamadan önce yeni gülüşünüzün dijital provasını görürsünüz.'],
+      ['Konforlu & Ağrısız Süreç', 'Modern lokal anestezi teknikleriyle kaygısız muayene deneyimi.'],
+      ['Şeffaf Tedavi Planı', 'Süre, malzeme markası ve net bütçe tedavi öncesi yazılı paylaşılır.'],
+    ],
+    servicesH1: 'Başlıca estetik ve koruyucu diş tedavilerimiz.',
+    services: [
+      ['Dijital Muayene & Tarama', 'Ön Değerlendirme', '3D ağız içi tarama, panoramik inceleme ve kişiye özel tedavi planı.'],
+      ['İmplant & Zirkonyum', 'Uzman Ekip', '3D tomografi rehberliğinde titanyum implant ve doğal ışık geçirgenli kaplama.'],
+      ['Şeffaf Plak & Beyazlatma', 'Estetik', 'Telsiz ortodonti şeffaf plakları ve klinik tipi hassasiyet korumalı beyazlatma.'],
+    ],
+    contactH1: 'İlk muayene randevunuzu hemen oluşturun.',
+    contactLead: 'WhatsApp veya telefon üzerinden aynı hafta içinde uygun muayene saatinizi kolayca ayırtabilirsiniz.',
+    contactCta: 'Randevu Al →',
+  },
+  'oto-detailing': {
+    photo: 'assets/images/templates/editorial-grid.webp',
+    altPhoto: 'assets/images/templates/workspace-laptop.webp',
+    aboutEyebrow: 'STÜDYOMUZ HAKKINDA · MİKRON HASSASİYET',
+    aboutH1: 'Tozsuz klimalı kabin, mikron boya ölçümü ve yazılı garanti standartı.',
+    aboutLead: 'Aracınızın fabrika boya değerini koruyarak çok aşamalı çizik giderme, bilgisayarlı kesim TPU PPF ve 9H seramik kaplama uygulamalarını randevulu sistemle gerçekleştiriyoruz.',
+    stats: [['1.800+', 'Korunan & yenilenen araç'], ['10 Yıl', 'Yazılı TPU PPF garantisi'], ['0 Falçata', 'Bilgisayarlı plotter kesim']],
+    pillars: [
+      ['Bilgisayarlı Kesim (Plotter)', 'Aracınızın kaportasına asla bıçak/falçata değmeden milimetrik PPF kesimi.'],
+      ['Sertifikalı Ürünler', 'UV sararmasına dirençli, kendi kendini yenileyen uluslararası markalar.'],
+      ['Fotoğraflı Süreç Raporu', 'Uygulamanın her aşamasını WhatsApp üzerinden canlı fotoğraflarla takip edin.'],
+    ],
+    servicesH1: 'Boya koruma, seramik kaplama ve detaylı bakım paketleri.',
+    services: [
+      ['Detaylı İç + Dış Bakım', '₺4.500', 'Demir tozu temizliği, kil, motor bakımı ve buharlı iç hijyen.'],
+      ['3 Yıl Seramik + 3 Kademe Pasta', '₺14.500', 'Hologramsız çizik giderme, çift kat 9H seramik ve cam su itici.'],
+      ['Tam Araç TPU PPF Kaplama', '₺58.000', '190 mikron şeffaf kendini yenileyen film + 10 yıl yazılı garanti.'],
+    ],
+    contactH1: 'Araç modelinizi yazın, 5 dakikada net fiyat alın.',
+    contactLead: 'Randevulu çalışma sistemimizle aracınıza özel süre ve fiyat bilgisini hemen paylaşalım.',
+    contactCta: 'Hızlı Fiyat Al →',
+  },
+  'mobil-uygulama': {
+    photo: 'assets/images/templates/workspace-laptop.webp',
+    altPhoto: 'assets/images/templates/editorial-grid.webp',
+    aboutEyebrow: 'HİKÂYEMİZ · SAKİN TEKNOLOJİ',
+    aboutH1: 'Dikkatinizi dağıtan değil, odağınızı koruyan akıllı mobil deneyimler.',
+    aboutLead: 'Sürekli bildirimlerle yoran uygulamalar yerine; çevrimdışı çalışan, hızlı açılan ve verilerinizi cihazınızda şifreleyen sade üretkenlik araçları geliştiriyoruz.',
+    stats: [['120K+', 'Aktif mobil kullanıcı'], ['4.9 / 5', 'App Store & Google Play puanı'], ['%100', 'Reklamsız ve şifreli gizlilik']],
+    pillars: [
+      ['Çevrimdışı Öncelikli', 'Uçakta veya internetsiz ortamda bile anında çalışır, bağlanınca eşitler.'],
+      ['Sıfır Reklam Profili', 'Verileriniz satılmaz; yalnızca sizin cihazlarınız arasında şifreli senkronlanır.'],
+      ['Sürekli Gelişim', 'Her ay topluluk önerileriyle daha hızlı ve sade güncellemeler.'],
+    ],
+    servicesH1: 'Ücretsiz sürüm ve Pro avantajları.',
+    services: [
+      ['Ücretsiz Temel', '₺0', 'Sınırsız günlük görev, odak zamanlayıcı ve yerel cihaz yedeklemesi.'],
+      ['Pro Senkron', '₺79 / ay', 'Tüm cihazlarda anlık bulut senkronu, sınırsız etiket ve takvim entegrasyonu.'],
+      ['Takım Paketi', '₺199 / ay', 'Paylaşılan çalışma alanları, ortak hedefler ve öncelikli destek.'],
+    ],
+    contactH1: 'Destek, basın veya ekip lisansı için ulaşın.',
+    contactLead: 'Özellik önerileriniz, teknik sorularınız veya kurumsal ekip lisansları için doğrudan yazın.',
+    contactCta: 'Ekibe Yaz →',
+  },
+};
+
+export function buildSmartSubPageHtml({
+  starterId = 'hakkimizda',
+  customTitle = '',
+  tplId = 'ajans-portfoy',
+  brand = 'MARKA',
+  city = 'İstanbul',
+  email = '',
+  phone = '',
+  navLinksHtml = '',
+}) {
+  const profile = SECTOR_SUBPAGE_PROFILES[tplId] || SECTOR_SUBPAGE_PROFILES['ajans-portfoy'];
+  const cleanBrand = String(brand || 'MARKA').trim().toLocaleUpperCase('tr-TR');
+  const cleanCity = String(city || 'İstanbul').trim();
+  const cleanEmail = String(email || '').trim();
+  const cleanPhone = String(phone || '').trim();
+  const waDigits = sanitizePhoneDigits(cleanPhone);
+  const safeEmailHref = cleanEmail ? `mailto:${cleanEmail}` : 'mailto:merhaba@sitem.com';
+  const safeEmailText = cleanEmail || 'merhaba@sitem.com';
+  const safeWaHref = `https://wa.me/${waDigits}`;
+  const navInner =
+    navLinksHtml ||
+    `<a href="index.html">Ana Sayfa</a><a href="hakkimizda.html">Hakkımızda</a><a href="iletisim.html" class="tv-btn">İletişim</a>`;
+  const header = `<header class="tv-nav"><div class="tv-wrap tv-nav-in"><a class="tv-logo" href="index.html">${cleanBrand}</a><nav class="tv-links">${navInner}</nav></div></header>`;
+  const footer = `<footer class="tv-footer"><div class="tv-wrap tv-nav-in"><span>© 2026 ${cleanBrand} · ${cleanCity}</span><span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;"><a href="${safeEmailHref}">${safeEmailText}</a><a href="index.html">Ana Sayfaya Dön ↑</a></span></div></footer>`;
+  const imgTag = profile.isPortrait
+    ? `<div style="text-align:center;"><img class="tv-avatar-lg" src="${profile.photo}" alt="${cleanBrand} görseli"></div>`
+    : `<div><img class="tv-photo" src="${profile.photo}" alt="${cleanBrand} görseli"></div>`;
+
+  // 1. HAKKIMIZDA (Context-Aware About Page!)
+  if (starterId === 'hakkimizda') {
+    const statsHtml = profile.stats
+      .map(([num, lbl]) => `<div class="tv-card"><div class="tv-price" style="margin:0 0 4px;">${num}</div><p>${lbl}</p></div>`)
+      .join('');
+    const pillarsHtml = profile.pillars
+      .map(([t, d], i) => `<div class="tv-card"><span class="tv-eyebrow">0${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`)
+      .join('');
+    return `${header}
+<section class="tv-hero">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">${profile.aboutEyebrow}</span>
+      <h1 class="tv-h1">${profile.aboutH1}</h1>
+      <p class="tv-lead">${profile.aboutLead}</p>
+      <div class="tv-actions">
+        <a href="${cleanPhone ? safeWaHref : safeEmailHref}" class="tv-btn">${profile.contactCta}</a>
+        <a href="index.html" class="tv-btn-ghost">Ana Sayfaya Dön</a>
+      </div>
+    </div>
+    ${imgTag}
+  </div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Rakamlarla ${cleanBrand}</h2>
+    <div class="tv-grid-3">${statsHtml}</div>
+  </div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Çalışma İlkelerimiz</h2>
+    <div class="tv-grid-3">${pillarsHtml}</div>
+  </div>
+</section>
+${footer}`;
+  }
+
+  // 2. HİZMETLER (Context-Aware Services / Menu / Packages Page!)
+  if (starterId === 'hizmetler') {
+    const cardsHtml = profile.services
+      .map(
+        ([name, price, desc], idx) =>
+          `<div class="tv-card"${idx === 1 ? ' style="border-color:var(--tv-accent);"' : ''}><h3>${name}</h3><div class="tv-price">${price}</div><p>${desc}</p><a href="iletisim.html" class="${idx === 1 ? 'tv-btn' : 'tv-btn-ghost'}" style="margin-top:16px;width:100%;text-align:center;">${idx === 1 ? profile.contactCta : 'Detay Al'}</a></div>`
+      )
+      .join('');
+    return `${header}
+<section class="tv-hero">
+  <div class="tv-wrap">
+    <span class="tv-eyebrow">${cleanBrand} · HİZMETLER &amp; PAKETLER</span>
+    <h1 class="tv-h1">${profile.servicesH1}</h1>
+    <p class="tv-lead">Tüm paketler ihtiyacınıza göre esnek şekilde uyarlanabilir. Hızlı bilgi almak için doğrudan iletişime geçebilirsiniz.</p>
+  </div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap tv-grid-3">${cardsHtml}</div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">Size özel bir kapsam mı gerekiyor?</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Kısa bilgi bırakın, aynı gün net takvim ve bütçe paylaşalım.</p>
+      <a href="${cleanPhone ? safeWaHref : 'iletisim.html'}" class="tv-btn">${profile.contactCta}</a>
+    </div>
+  </div>
+</section>
+${footer}`;
+  }
+
+  // 3. İLETİŞİM (Context-Aware Contact Page!)
+  if (starterId === 'iletisim') {
+    return `${header}
+<section class="tv-hero">
+  <div class="tv-wrap tv-grid-2" style="align-items:start;">
+    <div>
+      <span class="tv-eyebrow">BİZE ULAŞIN · ${cleanCity.toLocaleUpperCase('tr-TR')}</span>
+      <h1 class="tv-h1">${profile.contactH1}</h1>
+      <p class="tv-lead">${profile.contactLead}</p>
+      <div class="tv-actions">
+        <a href="${safeEmailHref}" class="tv-btn">${safeEmailText} →</a>
+        <a href="${safeWaHref}" target="_blank" rel="noopener" class="tv-btn-ghost">WhatsApp ile Yaz</a>
+      </div>
+      <div class="tv-chip-row" style="margin-top:18px;">
+        <span class="tv-chip">${cleanCity}</span>
+        ${cleanPhone ? `<span class="tv-chip">${cleanPhone}</span>` : ''}
+        <span class="tv-chip">Aynı Gün Dönüş</span>
+      </div>
+    </div>
+    <div class="tv-card">
+      <h3>Hızlı Mesaj Formu</h3>
+      <form onsubmit="event.preventDefault();alert('Mesajınız ${cleanBrand} ekibine iletildi!');">
+        <input class="tv-input" type="text" placeholder="Adınız Soyadınız" required>
+        <input class="tv-input" type="email" placeholder="E-posta Adresiniz" required>
+        <textarea class="tv-input" rows="4" placeholder="Kısa mesajınız veya talebiniz..."></textarea>
+        <button type="submit" class="tv-btn" style="width:100%;">${profile.contactCta}</button>
+      </form>
+    </div>
+  </div>
+</section>
+${footer}`;
+  }
+
+  // 4. SMART CUSTOM PAGE (Automatically detects Galeri/Projeler, SSS, Ekibimiz, Blog, or tailored Blank!)
+  const titleText = String(customTitle || 'Yeni Sayfa').trim();
+  const low = titleText.toLocaleLowerCase('tr-TR');
+
+  if (/(galeri|proje|portf|referans|çalışma|calisma|ürün|urun|menü|menu)/.test(low)) {
+    return `${header}
+<section class="tv-hero">
+  <div class="tv-wrap">
+    <span class="tv-eyebrow">${cleanBrand} · ${titleText.toLocaleUpperCase('tr-TR')}</span>
+    <h1 class="tv-h1">Seçilmiş ${titleText} vitrinimiz.</h1>
+    <p class="tv-lead">Her görsele veya başlığa tıklayarak sağ panelden kendi çalışmalarınızı ve bağlantılarınızı ekleyebilirsiniz.</p>
+  </div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Öne Çıkan Seçkiler</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><img class="tv-card-img" src="${profile.photo}" alt="${titleText} 1"><h3>Seçki 01</h3><p>${profile.pillars[0][1]}</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="${profile.altPhoto}" alt="${titleText} 2"><h3>Seçki 02</h3><p>${profile.pillars[1][1]}</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/agency-studio.webp" alt="${titleText} 3"><h3>Seçki 03</h3><p>${profile.pillars[2][1]}</p></div>
+    </div>
+  </div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">Benzer bir çalışma mı planlıyorsunuz?</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Kısa bir mesaj bırakın, sizin için en uygun kapsamı birlikte oluşturalım.</p>
+      <a href="${cleanPhone ? safeWaHref : safeEmailHref}" class="tv-btn">${profile.contactCta}</a>
+    </div>
+  </div>
+</section>
+${footer}`;
+  }
+
+  if (/(sss|soru|yardım|yardim|destek)/.test(low)) {
+    return `${header}
+<section class="tv-hero">
+  <div class="tv-wrap">
+    <span class="tv-eyebrow">${cleanBrand} · MERAK EDİLENLER</span>
+    <h1 class="tv-h1">Sıkça Sorulan Sorular</h1>
+    <p class="tv-lead">Süreç, fiyatlandırma ve iletişim hakkında en çok sorulan soruların net yanıtları.</p>
+  </div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap" style="display:flex;flex-direction:column;gap:12px;">
+    <details class="tv-card" open><summary style="font-weight:700;cursor:pointer;">Süreç nasıl başlıyor ve ne kadar sürüyor?</summary><p style="margin-top:8px;">İlk görüşmenin ardından ihtiyaçlarınızı netleştiriyor, aynı gün takvim ve kapsam planını paylaşıyoruz.</p></details>
+    <details class="tv-card"><summary style="font-weight:700;cursor:pointer;">Ücretlendirme ve ödeme koşulları nedir?</summary><p style="margin-top:8px;">Tüm paketlerimizde şeffaf ve sabit fiyat sunuyoruz; sürpriz ek maliyet oluşmaz.</p></details>
+    <details class="tv-card"><summary style="font-weight:700;cursor:pointer;">Size en hızlı nasıl ulaşabilirim?</summary><p style="margin-top:8px;">İletişim sayfamızdan, e-posta veya WhatsApp üzerinden hafta içi her gün doğrudan ulaşabilirsiniz.</p></details>
+  </div>
+</section>
+${footer}`;
+  }
+
+  if (/(ekip|takım|takim|kadromuz|uzman)/.test(low)) {
+    return `${header}
+<section class="tv-hero">
+  <div class="tv-wrap">
+    <span class="tv-eyebrow">${cleanBrand} · EKİBİMİZ</span>
+    <h1 class="tv-h1">Alanında uzman ve ulaşılabilir ekibimizle tanışın.</h1>
+    <p class="tv-lead">Her projede doğrudan deneyimli uzmanlarla çalışırsınız.</p>
+  </div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap tv-grid-3">
+    <div class="tv-card" style="text-align:center;"><img class="tv-avatar" src="assets/images/templates/cv-portrait.webp" alt="Ekip üyesi 1" style="margin:0 auto 12px;"><h3>Kurucu &amp; Lider</h3><p>Strateji, kalite kontrol ve müşteri iletişimi.</p></div>
+    <div class="tv-card" style="text-align:center;"><img class="tv-avatar" src="assets/images/templates/cv-portrait.webp" alt="Ekip üyesi 2" style="margin:0 auto 12px;"><h3>Tasarım Uzmanı</h3><p>Görsel kimlik, deneyim ve detay yönetimi.</p></div>
+    <div class="tv-card" style="text-align:center;"><img class="tv-avatar" src="assets/images/templates/cv-portrait.webp" alt="Ekip üyesi 3" style="margin:0 auto 12px;"><h3>Operasyon &amp; Destek</h3><p>Hızlı teslimat, takip ve sürekli iyileştirme.</p></div>
+  </div>
+</section>
+${footer}`;
+  }
+
+  return `${header}
+<section class="tv-hero">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">${cleanBrand} · ${titleText.toLocaleUpperCase('tr-TR')}</span>
+      <h1 class="tv-h1">${titleText}</h1>
+      <p class="tv-lead">${profile.aboutLead}</p>
+      <div class="tv-actions">
+        <a href="iletisim.html" class="tv-btn">${profile.contactCta}</a>
+        <a href="index.html" class="tv-btn-ghost">Ana Sayfaya Dön</a>
+      </div>
+    </div>
+    ${imgTag}
+  </div>
+</section>
+<section class="tv-sec">
+  <div class="tv-wrap tv-grid-3">
+    ${profile.pillars.map(([t, d]) => `<div class="tv-card"><h3>${t}</h3><p>${d}</p></div>`).join('')}
+  </div>
+</section>
+${footer}`;
 }

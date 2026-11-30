@@ -17,6 +17,7 @@ import {
   buildBaseSiteCss,
   resolveSiteTheme,
   generateAutonomousMultiPageSite,
+  buildSmartSubPageHtml,
 } from '../data/visual-templates.js';
 import { cleanVisualHtml, extractExtraVisualCss, buildFormattedVisualCode } from './code-cleaner.js';
 import { analyzeVisualDocument } from './site-audit.js';
@@ -309,10 +310,33 @@ export function createVisualStudio({
     return { brand: logoText, links };
   };
 
-  const applyNavbarToAllPages = ({ brand, links }, { silent = false, flash = true } = {}) => {
+  const extractProjectContextFromHome = () => {
+    const homeHtml = pages[0]?.html || '';
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(`<div>${homeHtml}</div>`, 'text/html');
+    const root = doc.body.firstElementChild;
+    const brand =
+      root.querySelector('.tv-logo')?.textContent?.trim() ||
+      (currentSiteName || 'MARKA').split('—')[0].trim().toLocaleUpperCase('tr-TR');
+    const mailHref = root.querySelector('a[href^="mailto:"]')?.getAttribute('href') || '';
+    const email = mailHref.replace(/^mailto:/i, '').split('?')[0].trim();
+    const telHref = root.querySelector('a[href^="tel:"]')?.getAttribute('href') || '';
+    const waHref = root.querySelector('a[href*="wa.me/"]')?.getAttribute('href') || '';
+    const phone = telHref
+      ? telHref.replace(/^tel:/i, '').trim()
+      : waHref
+        ? waHref.split('wa.me/')[1]?.replace(/[^0-9]/g, '') || ''
+        : '';
+    const eyebrow = root.querySelector('.tv-eyebrow')?.textContent?.trim() || '';
+    const cityMatch = eyebrow.match(/(İstanbul|Ankara|İzmir|Bursa|Antalya|Bodrum|Kadıköy|Levent|Maslak)/i);
+    const city = cityMatch ? cityMatch[1] : 'İstanbul';
+    return { brand, city, email, phone };
+  };
+
+  const applyNavbarToAllPages = ({ brand, links }, { silent = false, flash = true, skipSaveActive = false } = {}) => {
     const ed = ensureInit();
     if (!ed) return;
-    saveCurrentCanvasToActivePage();
+    if (!skipSaveActive) saveCurrentCanvasToActivePage();
     const cleanBrand = String(brand || '').trim();
     const cleanLinks = Array.isArray(links)
       ? links
@@ -374,6 +398,7 @@ export function createVisualStudio({
   const addNewPage = (starterId = 'hakkimizda', customTitle = '', { autoAddToNav = true } = {}) => {
     const ed = ensureInit();
     if (!ed) return;
+    // 1. Save currently open page BEFORE creating & switching to the new page!
     saveCurrentCanvasToActivePage();
     const st = EXTRA_PAGE_STARTERS.find((x) => x.id === starterId) || EXTRA_PAGE_STARTERS[0];
     const title = (customTitle || st.title).trim() || 'Yeni Sayfa';
@@ -383,10 +408,36 @@ export function createVisualStudio({
     while (pages.some((p) => p.filename === filename)) {
       filename = `${stem}-${n++}.html`;
     }
-    const curNav = extractNavbarState();
-    const brandName = curNav.brand || (currentSiteName || 'MARKA').split('—')[0].trim().toLocaleUpperCase('tr-TR');
-    const pageHtml = st.html.replace(/>MARKA</g, `>${brandName}<`);
-    pages.push({ id: `pg_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, title, filename, html: pageHtml, css: '' });
+
+    // 2. Read live project context (brand, city, email, phone) & generate smart sector-tailored sub-page!
+    const ctx = extractProjectContextFromHome();
+    const nextPagesPreview = [...pages, { title, filename }];
+    const navLinksHtml = nextPagesPreview
+      .map((pg, idx) =>
+        idx === nextPagesPreview.length - 1 && nextPagesPreview.length > 1
+          ? `<a href="${pg.filename}" class="tv-btn">${pg.title}</a>`
+          : `<a href="${pg.filename}">${pg.title}</a>`
+      )
+      .join('');
+
+    const pageHtml = buildSmartSubPageHtml({
+      starterId: customTitle ? 'custom' : starterId,
+      customTitle: title,
+      tplId: currentTemplateId,
+      brand: ctx.brand,
+      city: ctx.city,
+      email: ctx.email,
+      phone: ctx.phone,
+      navLinksHtml,
+    });
+
+    pages.push({
+      id: `pg_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      title,
+      filename,
+      html: pageHtml,
+      css: '',
+    });
     activePageIdx = pages.length - 1;
 
     if (autoAddToNav) {
@@ -395,7 +446,11 @@ export function createVisualStudio({
         href: pg.filename,
         isCta: idx === pages.length - 1 && pages.length > 1,
       }));
-      applyNavbarToAllPages({ brand: brandName, links: nextLinks }, { silent: true, flash: false });
+      // CRITICAL: skipSaveActive=true so Ana Sayfa still on canvas NEVER overwrites the newly created page!
+      applyNavbarToAllPages(
+        { brand: ctx.brand, links: nextLinks },
+        { silent: true, flash: false, skipSaveActive: true }
+      );
     } else {
       loadCanvasFromPage(ed, pages[activePageIdx]);
       onPagesChanged?.(pages, { added: filename });
@@ -405,10 +460,11 @@ export function createVisualStudio({
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
+    scheduleAuditScore();
     showToast(
       autoAddToNav
-        ? `"${title}" eklendi ve üst menü tüm sayfalarda güncellendi`
-        : `Yeni sayfa eklendi: ${title} (${filename})`
+        ? `Projeye özel "${title}" sayfası oluşturuldu ve üst menü güncellendi`
+        : `Projeye özel "${title}" (${filename}) sayfası oluşturuldu`
     );
   };
 
