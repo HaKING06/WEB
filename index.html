@@ -26,19 +26,19 @@
   <meta name="theme-color" content="#141413">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/brand/logo-64.png?v=20261130-2">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/brand/logo-192.png?v=20261130-2">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/brand/apple-touch-icon.png?v=20261130-2">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/brand/logo-64.png?v=20261130-3">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/brand/logo-192.png?v=20261130-3">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/brand/apple-touch-icon.png?v=20261130-3">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/vendor/grapes.min.css">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261130-2">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261130-2">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261130-2">
-  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261130-2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261130-3">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261130-3">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261130-3">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261130-3">
 
   <script src="assets/js/theme-init.js"></script>
 
@@ -53,7 +53,7 @@
   <script src="assets/vendor/prettier-postcss.js" defer></script>
   <script src="assets/vendor/prettier-babel.js" defer></script>
   <script src="assets/vendor/prettier-estree.js" defer></script>
-  <script type="module" src="assets/js/main.js?v=20261130-2"></script>
+  <script type="module" src="assets/js/main.js?v=20261130-3"></script>
 
   <script type="application/ld+json">
   {
@@ -87,7 +87,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <a class="studio-brand" href="https://web.haking.tr/" aria-label="TUVAL Ana Sayfa">
-          <img src="assets/images/brand/logo-64.png?v=20261130-2" alt="TUVAL logosu" width="32" height="32">
+          <img src="assets/images/brand/logo-64.png?v=20261130-3" alt="TUVAL logosu" width="32" height="32">
           <div class="studio-brand-title">TUVAL <span>by HaKING</span></div>
         </a>
         <div class="topbar-sep"></div>
@@ -350,8 +350,8 @@
           <div class="vpages-strip" aria-label="Çok sayfalı site yönetimi">
             <div class="vpages-bar" id="v-pages-tabs" role="tablist"></div>
             <div class="vpages-actions">
-              <button type="button" class="vpage-add-btn" id="v-sync-nav-btn" title="Üst menüdeki sayfa bağlantılarını tüm sayfalara otomatik eşitle">
-                <i data-lucide="refresh-cw" style="width:11px;height:11px;"></i><span class="hide-lg">Menüyü Eşitle</span>
+              <button type="button" class="vpage-add-btn" id="v-navbar-edit-btn" title="Sitenin üst menüsündeki marka adını ve sayfa bağlantılarını tüm sayfalarda toplu düzenle">
+                <i data-lucide="menu" style="width:12px;height:12px;"></i><span>Üst Menü</span>
               </button>
               <button type="button" class="vpage-add-btn" id="vpage-add-trigger" title="Siteye yeni alt sayfa ekle (Hakkımızda, Hizmetler, İletişim...)">
                 <i data-lucide="plus" style="width:12px;height:12px;"></i><span>Sayfa Ekle</span>
@@ -819,6 +819,10 @@ console.log('Gelen ürünler:', urunler);</pre>
       </div>
       <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
         <div class="sidebar-hint">Eklediğin tüm sayfalar ortak tasarım temasını paylaşır, butonlara tek tıkla bağlanabilir ve <strong>.ZIP İndir</strong> dediğinde <code>sitemap.xml</code> ile eksiksiz paketlenir.</div>
+        <label class="ei-check" style="padding:7px 10px;border-radius:8px;background:var(--bg-surface);border:1px solid var(--border);">
+          <input id="newpage-autonav-chk" type="checkbox" checked>
+          <span>Bu sayfayı tüm sayfaların <strong>üst menüsüne (Navbar)</strong> otomatik ekle</span>
+        </label>
         <div class="newpage-grid">
           <button type="button" class="newpage-btn" data-add-page-starter="hakkimizda"><strong>Hakkımızda</strong><small>hakkimizda.html</small></button>
           <button type="button" class="newpage-btn" data-add-page-starter="hizmetler"><strong>Hizmetler &amp; Fiyat</strong><small>hizmetler.html</small></button>
@@ -876,6 +880,39 @@ console.log('Gelen ürünler:', urunler);</pre>
 
         <div class="proj-privacy-note">
           <strong>Yerel Depolama &amp; Gizlilik:</strong> Çalışmaların yalnızca kendi tarayıcının yerel belleğinde (<code>localStorage</code>) saklanır ve F5 yenilemesinde korunur. Üçüncü taraf takip çerezi kullanılmaz. <a href="hakkinda.html#cerezler">Çerez ve Depolama Politikası</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal 10: Global Visual Navbar (Üst Menü) Editor -->
+  <div class="modal-center" id="navbar-modal" hidden>
+    <div class="cmd-modal-card projects-modal-card" role="dialog" aria-modal="true" aria-label="Üst Menü (Navbar) Düzenleyici">
+      <div class="sidebar-head" style="height:44px;">
+        <span>Üst Menü (Navbar) Düzenleyici · Tüm Sayfalara Uygulanır</span>
+        <button type="button" class="mini-icon-btn" id="navbar-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="projects-modal-body">
+        <div class="sidebar-hint">Burada yaptığın marka adı ve menü linki değişiklikleri sitendeki <strong>tüm sayfalara</strong> tek tıkla uygulanır.</div>
+        <label class="publish-field">
+          <span>Üst Menü Marka / Logo Yazısı</span>
+          <input id="nav-ed-brand" class="panel-search" type="text" placeholder="ör. ATÖLYE NORD">
+        </label>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="explorer-section-lbl" style="margin:0;">Menü Bağlantıları</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="tbtn tbtn-xs" id="nav-ed-fill-pages-btn">Tüm Sayfaları Ekle</button>
+            <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="nav-ed-add-link-btn">+ Yeni Link</button>
+          </div>
+        </div>
+
+        <div id="nav-ed-links-list" class="nav-ed-list"></div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px;">
+          <button type="button" class="tbtn" id="nav-ed-cancel-btn">Vazgeç</button>
+          <button type="button" class="tbtn tbtn-run" id="nav-ed-apply-btn">Tüm Sayfalara Uygula</button>
         </div>
       </div>
     </div>

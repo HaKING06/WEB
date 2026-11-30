@@ -403,6 +403,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (newPgM) newPgM.hidden = true;
     const projM = document.getElementById('projects-modal');
     if (projM) projM.hidden = true;
+    const navM = document.getElementById('navbar-modal');
+    if (navM) navM.hidden = true;
   };
 
   const openPublishModal = (overrideCode = null) => {

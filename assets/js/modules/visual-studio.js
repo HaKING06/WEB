@@ -63,11 +63,17 @@ function parsePx(val, fallback = 0) {
 
 function parseTranslateXY(transformStr = '') {
   const s = String(transformStr || '');
+  if (!s || s === 'none') return { x: 0, y: 0 };
+  const m3 = s.match(/translate3d\(\s*(-?\d+(?:\.\d+)?)px\s*,\s*(-?\d+(?:\.\d+)?)px/i);
+  if (m3) return { x: Math.round(parseFloat(m3[1]) || 0), y: Math.round(parseFloat(m3[2]) || 0) };
   const m = s.match(/translate\(\s*(-?\d+(?:\.\d+)?)px(?:\s*,\s*(-?\d+(?:\.\d+)?)px)?\s*\)/i);
   if (m) return { x: Math.round(parseFloat(m[1]) || 0), y: Math.round(parseFloat(m[2]) || 0) };
   const mx = s.match(/translateX\(\s*(-?\d+(?:\.\d+)?)px\s*\)/i);
   const my = s.match(/translateY\(\s*(-?\d+(?:\.\d+)?)px\s*\)/i);
-  return { x: mx ? Math.round(parseFloat(mx[1])) : 0, y: my ? Math.round(parseFloat(my[1])) : 0 };
+  if (mx || my) return { x: mx ? Math.round(parseFloat(mx[1])) : 0, y: my ? Math.round(parseFloat(my[1])) : 0 };
+  const mat = s.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)/i);
+  if (mat) return { x: Math.round(parseFloat(mat[1]) || 0), y: Math.round(parseFloat(mat[2]) || 0) };
+  return { x: 0, y: 0 };
 }
 
 function compressImageFile(file, maxSide = 1400, quality = 0.82) {
@@ -180,7 +186,7 @@ export function createVisualStudio({
   let suppressMutation = false;
 
   // Multi-Page Site State (Ana Sayfa + unlimited sub-pages, 2-way synced with Code IDE!)
-  let pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: VISUAL_TEMPLATES[0].html }];
+  let pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: VISUAL_TEMPLATES[0].html, css: '' }];
   let activePageIdx = 0;
 
   const getActiveBaseCss = () => buildBaseSiteCss(currentRemixId, customPalette);
@@ -245,26 +251,118 @@ export function createVisualStudio({
     } catch {}
   };
 
+  const loadCanvasFromPage = (ed, pg) => {
+    if (!ed || !pg) return;
+    const baseCss = getActiveBaseCss();
+    const pageExtraCss = String(pg.css || '').trim();
+    suppressMutation = true;
+    try {
+      ed.setComponents(pg.html || '');
+      // Clear stale rules from other pages, then restore base theme + THIS page's exact custom CSS (#id positions, colors, sizes!)
+      try {
+        ed.Css?.clear();
+      } catch {}
+      ed.setStyle(`${baseCss}${pageExtraCss ? `\n${pageExtraCss}` : ''}`);
+    } finally {
+      suppressMutation = false;
+    }
+  };
+
   const saveCurrentCanvasToActivePage = () => {
     if (!editor || !pages[activePageIdx]) return;
     const rawHtml = editor.getHtml() || '';
     const rawCss = editor.getCss() || '';
+    const pageExtraCss = extractExtraVisualCss(rawCss, currentRemixId);
     pages[activePageIdx].html = cleanVisualHtml(rawHtml, rawCss);
+    pages[activePageIdx].css = pageExtraCss;
+  };
+
+  const flashNavbarHighlight = () => {
+    try {
+      const doc = editor?.Canvas?.getDocument();
+      const navEl = doc?.querySelector('header.tv-nav, header');
+      if (!navEl) return;
+      const prev = navEl.style.outline;
+      const prevOff = navEl.style.outlineOffset;
+      navEl.style.outline = '3px solid #2f5bff';
+      navEl.style.outlineOffset = '-3px';
+      navEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        navEl.style.outline = prev;
+        navEl.style.outlineOffset = prevOff;
+      }, 1100);
+    } catch {}
+  };
+
+  const extractNavbarState = () => {
+    saveCurrentCanvasToActivePage();
+    const refHtml = pages[activePageIdx]?.html || pages[0]?.html || '';
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(`<div>${refHtml}</div>`, 'text/html');
+    const root = doc.body.firstElementChild;
+    const logoText = root.querySelector('.tv-logo')?.textContent?.trim() || currentSiteName.split('—')[0].trim().toLocaleUpperCase('tr-TR');
+    const links = [...root.querySelectorAll('.tv-links a')].map((a) => ({
+      label: a.textContent.trim() || 'Link',
+      href: a.getAttribute('href') || '#',
+      isCta: a.classList.contains('tv-btn'),
+    }));
+    return { brand: logoText, links };
+  };
+
+  const applyNavbarToAllPages = ({ brand, links }, { silent = false, flash = true } = {}) => {
+    const ed = ensureInit();
+    if (!ed) return;
+    saveCurrentCanvasToActivePage();
+    const cleanBrand = String(brand || '').trim();
+    const cleanLinks = Array.isArray(links)
+      ? links
+          .filter((l) => String(l.label || '').trim())
+          .map((l) => ({
+            label: String(l.label).trim().replace(/</g, '&lt;'),
+            href: String(l.href || '#').trim().replace(/"/g, '&quot;'),
+            isCta: Boolean(l.isCta),
+          }))
+      : [];
+    const navLinksHtml = cleanLinks
+      .map((l) => `<a href="${l.href}"${l.isCta ? ' class="tv-btn"' : ''}>${l.label}</a>`)
+      .join('');
+    const parser = new DOMParser();
+    pages = pages.map((pg) => {
+      const doc = parser.parseFromString(`<div>${pg.html}</div>`, 'text/html');
+      const root = doc.body.firstElementChild;
+      const logo = root.querySelector('.tv-logo');
+      if (logo && cleanBrand) {
+        logo.textContent = cleanBrand;
+        logo.setAttribute('href', 'index.html');
+      }
+      const nav = root.querySelector('.tv-links');
+      if (nav && cleanLinks.length) nav.innerHTML = navLinksHtml;
+      return { ...pg, html: root.innerHTML };
+    });
+    loadCanvasFromPage(ed, pages[activePageIdx]);
+    onPagesChanged?.(pages, { syncedNav: true });
+    markDirty(false);
+    if (flash) setTimeout(flashNavbarHighlight, 80);
+    if (!silent) {
+      showToast(`Üst menü ${pages.length} sayfanın tamamında güncellendi`);
+    }
+  };
+
+  const syncNavbarAcrossPages = () => {
+    const cur = extractNavbarState();
+    const links = pages.map((pg, idx) => ({
+      label: pg.title,
+      href: pg.filename,
+      isCta: idx === pages.length - 1 && pages.length > 1,
+    }));
+    applyNavbarToAllPages({ brand: cur.brand, links }, { flash: true });
   };
 
   const switchToPage = (idx) => {
     if (!editor || idx < 0 || idx >= pages.length || idx === activePageIdx) return;
     saveCurrentCanvasToActivePage();
     activePageIdx = idx;
-    const baseCss = getActiveBaseCss();
-    const extraCss = extractExtraVisualCss(editor.getCss() || '', currentRemixId);
-    suppressMutation = true;
-    try {
-      editor.setComponents(pages[activePageIdx].html);
-      editor.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
-    } finally {
-      suppressMutation = false;
-    }
+    loadCanvasFromPage(editor, pages[activePageIdx]);
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
@@ -273,7 +371,7 @@ export function createVisualStudio({
     showToast(`Sayfa açıldı: ${pages[activePageIdx].title} (${pages[activePageIdx].filename})`);
   };
 
-  const addNewPage = (starterId = 'hakkimizda', customTitle = '') => {
+  const addNewPage = (starterId = 'hakkimizda', customTitle = '', { autoAddToNav = true } = {}) => {
     const ed = ensureInit();
     if (!ed) return;
     saveCurrentCanvasToActivePage();
@@ -285,25 +383,33 @@ export function createVisualStudio({
     while (pages.some((p) => p.filename === filename)) {
       filename = `${stem}-${n++}.html`;
     }
-    const brandName = (currentSiteName || 'MARKA').split('—')[0].trim().toUpperCase();
+    const curNav = extractNavbarState();
+    const brandName = curNav.brand || (currentSiteName || 'MARKA').split('—')[0].trim().toLocaleUpperCase('tr-TR');
     const pageHtml = st.html.replace(/>MARKA</g, `>${brandName}<`);
-    pages.push({ id: `pg_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, title, filename, html: pageHtml });
+    pages.push({ id: `pg_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, title, filename, html: pageHtml, css: '' });
     activePageIdx = pages.length - 1;
-    const baseCss = getActiveBaseCss();
-    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
-    suppressMutation = true;
-    try {
-      ed.setComponents(pageHtml);
-      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
-    } finally {
-      suppressMutation = false;
+
+    if (autoAddToNav) {
+      const nextLinks = pages.map((pg, idx) => ({
+        label: pg.title,
+        href: pg.filename,
+        isCta: idx === pages.length - 1 && pages.length > 1,
+      }));
+      applyNavbarToAllPages({ brand: brandName, links: nextLinks }, { silent: true, flash: false });
+    } else {
+      loadCanvasFromPage(ed, pages[activePageIdx]);
+      onPagesChanged?.(pages, { added: filename });
+      markDirty(false);
     }
+
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
-    onPagesChanged?.(pages, { added: filename });
-    markDirty(false);
-    showToast(`Yeni sayfa eklendi: ${title} (${filename})`);
+    showToast(
+      autoAddToNav
+        ? `"${title}" eklendi ve üst menü tüm sayfalarda güncellendi`
+        : `Yeni sayfa eklendi: ${title} (${filename})`
+    );
   };
 
   const deletePage = (idx) => {
@@ -321,15 +427,15 @@ export function createVisualStudio({
     } else if (activePageIdx > idx) {
       activePageIdx -= 1;
     }
-    const baseCss = getActiveBaseCss();
-    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
-    suppressMutation = true;
-    try {
-      ed.setComponents(pages[activePageIdx].html);
-      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
-    } finally {
-      suppressMutation = false;
-    }
+    // Automatically clean deleted page's dead link from every remaining page's navbar!
+    const parser = new DOMParser();
+    pages = pages.map((pg) => {
+      const doc = parser.parseFromString(`<div>${pg.html}</div>`, 'text/html');
+      const root = doc.body.firstElementChild;
+      root.querySelectorAll(`.tv-links a[href="${removed.filename}"]`).forEach((a) => a.remove());
+      return { ...pg, html: root.innerHTML };
+    });
+    loadCanvasFromPage(ed, pages[activePageIdx]);
     renderPageTabs();
     updateArtboardMeta();
     renderEasyInspector(null);
@@ -337,39 +443,6 @@ export function createVisualStudio({
     markDirty(false);
     showToast(`"${removed.title}" (${removed.filename}) silindi`);
     return true;
-  };
-
-  const syncNavbarAcrossPages = () => {
-    const ed = ensureInit();
-    if (!ed) return;
-    saveCurrentCanvasToActivePage();
-    const navLinksHtml = pages
-      .map((pg, idx) =>
-        idx === pages.length - 1 && pages.length > 1
-          ? `<a href="${pg.filename}" class="tv-btn">${pg.title}</a>`
-          : `<a href="${pg.filename}">${pg.title}</a>`
-      )
-      .join('');
-    const parser = new DOMParser();
-    pages = pages.map((pg) => {
-      const doc = parser.parseFromString(`<div>${pg.html}</div>`, 'text/html');
-      const root = doc.body.firstElementChild;
-      const nav = root.querySelector('.tv-links');
-      if (nav) nav.innerHTML = navLinksHtml;
-      return { ...pg, html: root.innerHTML };
-    });
-    const baseCss = getActiveBaseCss();
-    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
-    suppressMutation = true;
-    try {
-      ed.setComponents(pages[activePageIdx].html);
-      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
-    } finally {
-      suppressMutation = false;
-    }
-    onPagesChanged?.(pages, { syncedNav: true });
-    markDirty(false);
-    showToast(`Üst menü ${pages.length} sayfanın tamamına eşitlendi`);
   };
 
   const getCurrentPaletteSwatches = () => {
@@ -474,7 +547,7 @@ export function createVisualStudio({
     const textAlign = String(style['text-align'] || cs?.textAlign || 'left');
     const textColorHex = rgbToHex(style['color'] || cs?.color || '#161614');
     const bgColorHex = rgbToHex(style['background-color'] || cs?.backgroundColor || '#ffffff');
-    const { x: tx, y: ty } = parseTranslateXY(style['transform'] || '');
+    const { x: tx, y: ty } = parseTranslateXY(style['transform'] || cs?.transform || '');
     const classes = comp.getClasses ? comp.getClasses() : [];
     const activeAnim = ANIM_CLASSES.find((c) => classes.includes(c)) || '';
     const swatches = getCurrentPaletteSwatches();
@@ -909,16 +982,8 @@ export function createVisualStudio({
     if (!ed) return;
     currentRemixId = remixId;
     customPalette = null;
-    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
-    const baseCss = getActiveBaseCss();
-    const currentHtml = ed.getHtml();
-    suppressMutation = true;
-    try {
-      ed.setComponents(currentHtml);
-      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
-    } finally {
-      suppressMutation = false;
-    }
+    saveCurrentCanvasToActivePage();
+    loadCanvasFromPage(ed, pages[activePageIdx]);
     syncPaletteUIHighlights();
     renderEasyInspector(ed.getSelected());
     markDirty(pushHistory);
@@ -938,16 +1003,8 @@ export function createVisualStudio({
       radius: palConfig.radius || '12px',
       fontStyle: palConfig.fontStyle || 'sans',
     };
-    const extraCss = extractExtraVisualCss(ed.getCss() || '', currentRemixId);
-    const baseCss = getActiveBaseCss();
-    const currentHtml = ed.getHtml();
-    suppressMutation = true;
-    try {
-      ed.setComponents(currentHtml);
-      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
-    } finally {
-      suppressMutation = false;
-    }
+    saveCurrentCanvasToActivePage();
+    loadCanvasFromPage(ed, pages[activePageIdx]);
     syncPaletteUIHighlights();
     renderEasyInspector(ed.getSelected());
     markDirty(false);
@@ -968,7 +1025,7 @@ export function createVisualStudio({
     currentRemixId = remixOverride || tpl.defaultRemix || 'swiss-paper';
     customPalette = null;
     appendedBlocks = [];
-    pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: tpl.html }];
+    pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: tpl.html, css: '' }];
     activePageIdx = 0;
 
     suppressMutation = true;
@@ -1022,7 +1079,7 @@ export function createVisualStudio({
     customPalette = null;
     currentSiteName = brand ? `${brand} — Web Sitesi` : tpl.name;
     appendedBlocks = [];
-    pages = generatedPages;
+    pages = generatedPages.map((p) => ({ ...p, css: '' }));
     activePageIdx = 0;
 
     suppressMutation = true;
@@ -1048,23 +1105,25 @@ export function createVisualStudio({
     const ed = ensureInit();
     if (!ed) return null;
     saveCurrentCanvasToActivePage();
-    const rawCss = ed.getCss() || '';
-    const baseCss = getActiveBaseCss();
-    const extraCss = extractExtraVisualCss(rawCss, currentRemixId);
+    const allPagesExtraCss = pages
+      .map((p) => String(p.css || '').trim())
+      .filter(Boolean)
+      .join('\n');
+    const mergedRawCss = `${getActiveBaseCss()}${allPagesExtraCss ? `\n${allPagesExtraCss}` : ''}`;
     const siteName = document.getElementById('project-name')?.value?.trim() || currentSiteName;
 
     const formattedPages = [];
-    let sharedCss = `${baseCss.trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
+    let sharedCss = '';
     for (let i = 0; i < pages.length; i++) {
       const pg = pages[i];
       const fmt = await buildFormattedVisualCode({
         rawHtml: pg.html,
-        rawCss: i === activePageIdx ? rawCss : '',
+        rawCss: i === 0 ? mergedRawCss : (pg.css || ''),
         remixId: currentRemixId,
         customPalette,
         name: siteName,
       });
-      if (i === activePageIdx || !sharedCss) sharedCss = fmt.css;
+      if (i === 0 || !sharedCss) sharedCss = fmt.css;
       formattedPages.push({ title: pg.title, filename: pg.filename, html: fmt.html });
     }
 
@@ -1116,7 +1175,7 @@ export function createVisualStudio({
       customPalette: customPalette ? { ...customPalette } : null,
       name: currentSiteName,
       activePageIdx: Math.max(0, Math.min(activePageIdx, pages.length - 1)),
-      pages: pages.map((p) => ({ id: p.id, title: p.title, filename: p.filename, html: p.html })),
+      pages: pages.map((p) => ({ id: p.id, title: p.title, filename: p.filename, html: p.html, css: p.css || '' })),
       extraCss,
       appendedBlocks: [...appendedBlocks],
       dirty,
@@ -1138,22 +1197,14 @@ export function createVisualStudio({
             title: p.title || titleFromFilename(p.filename),
             filename: p.filename || (i === 0 ? 'index.html' : `sayfa-${i}.html`),
             html: p.html || '',
+            css: typeof p.css === 'string' ? p.css : i === Number(saved.activePageIdx || 0) ? (saved.extraCss || '') : '',
           }))
-        : [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: VISUAL_TEMPLATES[0].html }];
+        : [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: VISUAL_TEMPLATES[0].html, css: '' }];
 
     pages = savedPages;
     activePageIdx = Math.max(0, Math.min(Number(saved.activePageIdx || 0), pages.length - 1));
     dirty = Boolean(saved.dirty);
-
-    const baseCss = getActiveBaseCss();
-    const extraCss = saved.extraCss || '';
-    suppressMutation = true;
-    try {
-      ed.setComponents(pages[activePageIdx].html);
-      ed.setStyle(`${baseCss}${extraCss ? `\n${extraCss}` : ''}`);
-    } finally {
-      suppressMutation = false;
-    }
+    loadCanvasFromPage(ed, pages[activePageIdx]);
 
     const nameInput = document.getElementById('project-name');
     if (nameInput) nameInput.value = currentSiteName;
@@ -1174,6 +1225,7 @@ export function createVisualStudio({
     const prevMap = new Map(pages.map((p) => [p.filename, p]));
     const activePrevFile = pages[activePageIdx]?.filename || 'index.html';
 
+    const codeExtraCss = cssText ? extractExtraVisualCss(cssText, currentRemixId) : '';
     pages = htmlNames.map((fn, i) => {
       const existing = prevMap.get(fn);
       return {
@@ -1181,6 +1233,7 @@ export function createVisualStudio({
         title: existing?.title || titleFromFilename(fn),
         filename: fn,
         html: extractBodyContent(filesObj[fn] || ''),
+        css: existing?.css || codeExtraCss || '',
       };
     });
 
@@ -1304,7 +1357,102 @@ export function createVisualStudio({
     document.getElementById('vpage-add-trigger')?.addEventListener('click', () => {
       if (newPageModal) newPageModal.hidden = false;
     });
-    document.getElementById('v-sync-nav-btn')?.addEventListener('click', syncNavbarAcrossPages);
+    // Visual Navbar (Üst Menü) Editor Modal
+    const navbarModal = document.getElementById('navbar-modal');
+    const navBrandInput = document.getElementById('nav-ed-brand');
+    const navLinksHost = document.getElementById('nav-ed-links-list');
+    let draftNavLinks = [];
+
+    const renderNavEditorRows = () => {
+      if (!navLinksHost) return;
+      if (!draftNavLinks.length) {
+        navLinksHost.innerHTML = '<div class="sidebar-hint">Henüz menü bağlantısı yok. "+ Yeni Link" veya "Tüm Sayfaları Ekle" ile ekleyin.</div>';
+        return;
+      }
+      navLinksHost.innerHTML = draftNavLinks
+        .map(
+          (item, i) => `<div class="nav-ed-row" data-nav-row="${i}">
+            <input type="text" data-nav-label="${i}" value="${String(item.label || '').replace(/"/g, '&quot;')}" placeholder="Menü yazısı (ör. Hakkımızda)">
+            <input type="text" data-nav-href="${i}" value="${String(item.href || '').replace(/"/g, '&quot;')}" placeholder="hakkimizda.html veya https://...">
+            <label class="nav-ed-cta-chk" title="Mavi/vurgu buton stili">
+              <input type="checkbox" data-nav-cta="${i}" ${item.isCta ? 'checked' : ''}>Buton
+            </label>
+            <div class="nav-ed-acts">
+              <button type="button" class="mini-icon-btn" data-nav-move="${i}:up" title="Yukarı">↑</button>
+              <button type="button" class="mini-icon-btn" data-nav-move="${i}:down" title="Aşağı">↓</button>
+              <button type="button" class="mini-icon-btn" data-nav-del="${i}" title="Sil" style="color:var(--danger);">✕</button>
+            </div>
+          </div>`
+        )
+        .join('');
+    };
+
+    const openNavbarModal = () => {
+      const cur = extractNavbarState();
+      if (navBrandInput) navBrandInput.value = cur.brand;
+      draftNavLinks = cur.links.length
+        ? cur.links.map((x) => ({ ...x }))
+        : pages.map((pg, idx) => ({ label: pg.title, href: pg.filename, isCta: idx === pages.length - 1 && pages.length > 1 }));
+      renderNavEditorRows();
+      if (navbarModal) navbarModal.hidden = false;
+    };
+
+    document.getElementById('v-navbar-edit-btn')?.addEventListener('click', openNavbarModal);
+    document.getElementById('navbar-close-btn')?.addEventListener('click', () => {
+      if (navbarModal) navbarModal.hidden = true;
+    });
+    document.getElementById('nav-ed-cancel-btn')?.addEventListener('click', () => {
+      if (navbarModal) navbarModal.hidden = true;
+    });
+    navbarModal?.addEventListener('click', (e) => {
+      if (e.target === navbarModal) navbarModal.hidden = true;
+    });
+
+    navLinksHost?.addEventListener('input', (e) => {
+      const lbl = e.target.closest('[data-nav-label]');
+      if (lbl) draftNavLinks[Number(lbl.dataset.navLabel)].label = lbl.value;
+      const hr = e.target.closest('[data-nav-href]');
+      if (hr) draftNavLinks[Number(hr.dataset.navHref)].href = hr.value;
+    });
+    navLinksHost?.addEventListener('change', (e) => {
+      const cta = e.target.closest('[data-nav-cta]');
+      if (cta) draftNavLinks[Number(cta.dataset.navCta)].isCta = cta.checked;
+    });
+    navLinksHost?.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-nav-del]');
+      if (del) {
+        draftNavLinks.splice(Number(del.dataset.navDel), 1);
+        renderNavEditorRows();
+        return;
+      }
+      const mv = e.target.closest('[data-nav-move]');
+      if (mv) {
+        const [rawI, dir] = mv.dataset.navMove.split(':');
+        const i = Number(rawI);
+        const j = dir === 'up' ? i - 1 : i + 1;
+        if (j >= 0 && j < draftNavLinks.length) {
+          [draftNavLinks[i], draftNavLinks[j]] = [draftNavLinks[j], draftNavLinks[i]];
+          renderNavEditorRows();
+        }
+      }
+    });
+
+    document.getElementById('nav-ed-fill-pages-btn')?.addEventListener('click', () => {
+      draftNavLinks = pages.map((pg, idx) => ({
+        label: pg.title,
+        href: pg.filename,
+        isCta: idx === pages.length - 1 && pages.length > 1,
+      }));
+      renderNavEditorRows();
+    });
+    document.getElementById('nav-ed-add-link-btn')?.addEventListener('click', () => {
+      draftNavLinks.push({ label: 'Yeni Link', href: 'https://', isCta: false });
+      renderNavEditorRows();
+    });
+    document.getElementById('nav-ed-apply-btn')?.addEventListener('click', () => {
+      applyNavbarToAllPages({ brand: navBrandInput?.value || '', links: draftNavLinks }, { flash: true });
+      if (navbarModal) navbarModal.hidden = true;
+    });
 
     pagesHost?.addEventListener('click', (e) => {
       const delBtn = e.target.closest('[data-vpage-del]');
@@ -1332,6 +1480,17 @@ export function createVisualStudio({
       }
       pages[idx].title = clean;
       pages[idx].filename = nextFn;
+      const parser = new DOMParser();
+      pages = pages.map((pg) => {
+        const doc = parser.parseFromString(`<div>${pg.html}</div>`, 'text/html');
+        const root = doc.body.firstElementChild;
+        root.querySelectorAll(`.tv-links a[href="${oldFn}"]`).forEach((a) => {
+          a.setAttribute('href', nextFn);
+          a.textContent = clean;
+        });
+        return { ...pg, html: root.innerHTML };
+      });
+      loadCanvasFromPage(editor, pages[activePageIdx]);
       renderPageTabs();
       updateArtboardMeta();
       onPagesChanged?.(pages, { renamedFrom: oldFn, renamedTo: nextFn });
@@ -1345,10 +1504,11 @@ export function createVisualStudio({
     newPageModal?.addEventListener('click', (e) => {
       if (e.target === newPageModal) newPageModal.hidden = true;
     });
+    const getAutoNavOpt = () => Boolean(document.getElementById('newpage-autonav-chk')?.checked ?? true);
     document.querySelectorAll('[data-add-page-starter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (newPageModal) newPageModal.hidden = true;
-        addNewPage(btn.dataset.addPageStarter);
+        addNewPage(btn.dataset.addPageStarter, '', { autoAddToNav: getAutoNavOpt() });
       });
     });
     document.getElementById('custom-page-form')?.addEventListener('submit', (e) => {
@@ -1357,7 +1517,7 @@ export function createVisualStudio({
       const val = inp?.value.trim();
       if (!val) return;
       if (newPageModal) newPageModal.hidden = true;
-      addNewPage('bos-sayfa', val);
+      addNewPage('bos-sayfa', val, { autoAddToNav: getAutoNavOpt() });
       inp.value = '';
     });
 
@@ -1603,7 +1763,7 @@ export function createVisualStudio({
       if (nudge) {
         const dir = nudge.dataset.eiNudge;
         const step = e.shiftKey ? 24 : 8;
-        const cur = parseTranslateXY(comp.getStyle()?.transform || '');
+        const cur = parseTranslateXY(comp.getStyle()?.transform || comp.getEl()?.ownerDocument?.defaultView?.getComputedStyle(comp.getEl())?.transform || '');
         if (dir === 'reset') setTranslateXY(comp, 0, 0);
         else if (dir === 'left') setTranslateXY(comp, cur.x - step, cur.y);
         else if (dir === 'right') setTranslateXY(comp, cur.x + step, cur.y);
@@ -1702,10 +1862,10 @@ export function createVisualStudio({
         comp.addAttributes({ alt: t.value });
         markDirty(false);
       } else if (t.id === 'ei-tx-range') {
-        const cur = parseTranslateXY(comp.getStyle()?.transform || '');
+        const cur = parseTranslateXY(comp.getStyle()?.transform || comp.getEl()?.ownerDocument?.defaultView?.getComputedStyle(comp.getEl())?.transform || '');
         setTranslateXY(comp, Number(t.value), cur.y);
       } else if (t.id === 'ei-ty-range') {
-        const cur = parseTranslateXY(comp.getStyle()?.transform || '');
+        const cur = parseTranslateXY(comp.getStyle()?.transform || comp.getEl()?.ownerDocument?.defaultView?.getComputedStyle(comp.getEl())?.transform || '');
         setTranslateXY(comp, cur.x, Number(t.value));
       } else if (t.id === 'ei-fs-range') {
         comp.addStyle({ 'font-size': `${t.value}px` });
