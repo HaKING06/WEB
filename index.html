@@ -26,19 +26,19 @@
   <meta name="theme-color" content="#141413">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/brand/logo-64.png?v=20261130-3">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/brand/logo-192.png?v=20261130-3">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/brand/apple-touch-icon.png?v=20261130-3">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/brand/logo-64.png?v=20261130-4">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/brand/logo-192.png?v=20261130-4">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/brand/apple-touch-icon.png?v=20261130-4">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/vendor/grapes.min.css">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261130-3">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261130-3">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261130-3">
-  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261130-3">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261130-4">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261130-4">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261130-4">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261130-4">
 
   <script src="assets/js/theme-init.js"></script>
 
@@ -53,7 +53,7 @@
   <script src="assets/vendor/prettier-postcss.js" defer></script>
   <script src="assets/vendor/prettier-babel.js" defer></script>
   <script src="assets/vendor/prettier-estree.js" defer></script>
-  <script type="module" src="assets/js/main.js?v=20261130-3"></script>
+  <script type="module" src="assets/js/main.js?v=20261130-4"></script>
 
   <script type="application/ld+json">
   {
@@ -87,7 +87,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <a class="studio-brand" href="https://web.haking.tr/" aria-label="TUVAL Ana Sayfa">
-          <img src="assets/images/brand/logo-64.png?v=20261130-3" alt="TUVAL logosu" width="32" height="32">
+          <img src="assets/images/brand/logo-64.png?v=20261130-4" alt="TUVAL logosu" width="32" height="32">
           <div class="studio-brand-title">TUVAL <span>by HaKING</span></div>
         </a>
         <div class="topbar-sep"></div>
@@ -112,25 +112,6 @@
         <span class="autosave-pill hide-lg" id="autosave-pill" title="Tüm değişikliklerin tarayıcı yerel belleğine otomatik kaydedilir (F5'te kaybolmaz)">
           <i class="autosave-dot"></i><span id="autosave-text">Kaydedildi</span>
         </span>
-        <label for="starter-select" class="sr-only">Kod şablonu</label>
-        <select id="starter-select" class="starter-select hide-sm" title="Kod şablonu seç" hidden></select>
-      </div>
-
-      <div class="topbar-center" id="code-only-top-actions" hidden>
-        <button type="button" class="tbtn tbtn-run" id="run-btn" title="Çalıştır (Ctrl+Enter)">
-          <i data-lucide="play"></i><span>Çalıştır</span>
-        </button>
-        <button type="button" class="tbtn cmd-trigger hide-lg" id="cmd-open-btn" title="Komut Paleti (F1 / Ctrl+Shift+P)">
-          <i data-lucide="terminal"></i><span>Komut</span><kbd>F1</kbd>
-        </button>
-        <div class="vp-group hide-sm" role="group" aria-label="Düzen modu">
-          <button type="button" class="vp-btn is-active" data-layout-btn="horizontal" title="Yan Yana">◫</button>
-          <button type="button" class="vp-btn" data-layout-btn="vertical" title="Alt Alta">⬓</button>
-          <button type="button" class="vp-btn" data-layout-btn="preview" title="Tam Ekran Önizleme">⛶</button>
-        </div>
-        <button type="button" class="tbtn hide-lg" id="live-tab-btn" title="2. Monitörde Canlı Hot-Reload Sekmesi Aç">
-          <i data-lucide="external-link"></i><span>Canlı Sekme</span>
-        </button>
       </div>
 
       <div class="topbar-right">
@@ -386,6 +367,29 @@
     </section>
 
     <!-- MODE 2: PRO KOD & TEST IDE -->
+    <div class="code-toolbar" id="code-only-top-actions" hidden aria-label="Kod ve Test IDE araç çubuğu">
+      <div class="code-tb-group">
+        <button type="button" class="tbtn tbtn-run tbtn-xs" id="run-btn" title="Çalıştır (Ctrl+Enter)">
+          <i data-lucide="play"></i><span>Çalıştır</span>
+        </button>
+        <label for="starter-select" class="sr-only">Kod şablonu</label>
+        <select id="starter-select" class="starter-select hide-sm" title="Hazır Kod Şablonu Seç"></select>
+        <button type="button" class="tbtn tbtn-xs cmd-trigger hide-sm" id="cmd-open-btn" title="Komut Paleti (F1 / Ctrl+Shift+P)">
+          <i data-lucide="terminal"></i><span>Komut</span><kbd>F1</kbd>
+        </button>
+      </div>
+      <div class="code-tb-group">
+        <div class="vp-group hide-sm" role="group" aria-label="Düzen modu">
+          <button type="button" class="vp-btn is-active" data-layout-btn="horizontal" title="Yan Yana">◫ Yan Yana</button>
+          <button type="button" class="vp-btn" data-layout-btn="vertical" title="Alt Alta">⬓ Alt Alta</button>
+          <button type="button" class="vp-btn" data-layout-btn="preview" title="Tam Ekran Önizleme">⛶ Tam Ekran</button>
+        </div>
+        <button type="button" class="tbtn tbtn-xs hide-sm" id="live-tab-btn" title="2. Monitörde Canlı Hot-Reload Sekmesi Aç">
+          <i data-lucide="external-link"></i><span>Canlı Sekme</span>
+        </button>
+      </div>
+    </div>
+
     <div class="mobile-mode-bar" id="code-mobile-bar" role="tablist" aria-label="Mobil görünüm seçici" hidden>
       <button type="button" class="mobile-mode-btn is-active" data-mobile-view="editor">Monaco Editör</button>
       <button type="button" class="mobile-mode-btn" data-mobile-view="preview">Canlı Önizleme</button>

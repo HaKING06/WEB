@@ -108,7 +108,7 @@ export async function createCodeEditor({ container, initialFiles, activeFile, th
   let fallbackTa = null;
   let suppressChange = false;
 
-  const opts = { fontSize: 13, minimap: false, wordWrap: 'on', tabSize: 2 };
+  const opts = { fontSize: 12, minimap: false, wordWrap: 'on', tabSize: 2 };
 
   try {
     // Suppress benign Monaco CancellationError rejections emitted when rapidly switching models/starters
@@ -155,7 +155,7 @@ export async function createCodeEditor({ container, initialFiles, activeFile, th
       fontFamily: "'JetBrains Mono', ui-monospace, Consolas, monospace",
       fontSize: opts.fontSize,
       fontLigatures: true,
-      lineHeight: 21,
+      lineHeight: 18,
       tabSize: opts.tabSize,
       minimap: { enabled: opts.minimap },
       wordWrap: opts.wordWrap,

@@ -50,7 +50,7 @@
 }
 
 .visual-toolbar {
-  height: 44px;
+  height: 38px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1092,7 +1092,7 @@
 
 /* Topbar project-name polish & Visual Navbar Editor Modal */
 .project-name-input {
-  width: 196px;
+  width: 172px;
   min-width: 130px;
   text-overflow: ellipsis;
 }

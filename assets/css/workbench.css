@@ -16,7 +16,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: 12.5px;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -65,7 +65,7 @@ a {
 
 /* Top Command Bar */
 .topbar {
-  height: 50px;
+  height: 44px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -94,8 +94,8 @@ a {
   flex-shrink: 0;
 }
 .studio-brand img {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   filter: drop-shadow(0 2px 8px rgba(59, 99, 255, 0.22));
 }
@@ -125,8 +125,8 @@ a {
 }
 
 .project-name-input {
-  width: 162px;
-  height: 30px;
+  width: 164px;
+  height: 27px;
   padding: 0 9px;
   border-radius: 6px;
   border: 1px solid transparent;
@@ -145,14 +145,14 @@ a {
 }
 
 .starter-select {
-  height: 30px;
+  height: 26px;
   padding: 0 8px;
   border-radius: 6px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  max-width: 218px;
+  max-width: 240px;
 }
 
 /* Tool Buttons */
@@ -161,13 +161,13 @@ a {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 30px;
-  padding: 0 10px;
+  height: 27px;
+  padding: 0 9px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg-surface);
   color: var(--ink-2);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -175,8 +175,8 @@ a {
   transition: all 130ms var(--ease);
 }
 .tbtn svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 .tbtn:hover {
@@ -212,7 +212,7 @@ a {
   color: var(--cyan-ink);
 }
 .tbtn-icon {
-  width: 30px;
+  width: 27px;
   padding: 0;
 }
 .tbtn-xs {
@@ -246,7 +246,7 @@ a {
 
 /* VS Code Activity Rail */
 .activity-rail {
-  width: 48px;
+  width: 40px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -266,8 +266,8 @@ a {
 
 .rail-btn {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: 31px;
+  height: 31px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
@@ -278,8 +278,8 @@ a {
   transition: all 140ms var(--ease);
 }
 .rail-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 .rail-btn:hover {
   color: var(--ink);
@@ -321,7 +321,7 @@ a {
 
 /* Docked Side Sidebar */
 .sidebar-panel {
-  width: 244px;
+  width: 202px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -335,7 +335,7 @@ a {
 }
 
 .sidebar-head {
-  height: 38px;
+  height: 33px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -370,11 +370,11 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 5px;
+  padding: 5px 7px;
   border-radius: 6px;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.73rem;
   color: var(--ink-2);
   cursor: pointer;
   border: 1px solid transparent;
@@ -469,7 +469,7 @@ a {
 
 /* Center Monaco Editor Pane */
 .pane-editor {
-  width: 46%;
+  width: 44%;
   min-width: 260px;
   min-height: 0;
   display: flex;
@@ -485,7 +485,7 @@ a {
 }
 
 .editor-tabs-bar {
-  height: 38px;
+  height: 33px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -512,15 +512,15 @@ a {
 .ed-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-muted);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.71rem;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -624,13 +624,13 @@ a {
 }
 
 .preview-toolbar {
-  height: 38px;
+  height: 33px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 0 10px;
+  gap: 5px;
+  padding: 0 8px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
@@ -651,14 +651,14 @@ a {
   flex-shrink: 0;
 }
 .vp-btn {
-  height: 24px;
-  padding: 0 8px;
+  height: 22px;
+  padding: 0 6px;
   border: 0;
   border-radius: 4px;
   background: transparent;
   color: var(--ink-muted);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.67rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -750,7 +750,7 @@ a {
 
 /* 3-Tab Interactive DevTools Panel */
 .devtools-panel {
-  height: 184px;
+  height: 140px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -762,7 +762,7 @@ a {
 }
 
 .devtools-head {
-  height: 34px;
+  height: 30px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -790,8 +790,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 26px;
-  padding: 0 9px;
+  height: 22px;
+  padding: 0 7px;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -1038,21 +1038,7 @@ a {
     font-size: 0.75rem;
   }
   .project-name-input {
-    width: 132px;
-  }
-  .starter-select {
-    max-width: 156px;
-  }
-  #cmd-open-btn span,
-  #live-tab-btn span {
-    display: none;
-  }
-  #live-tab-btn {
-    width: 30px;
-    padding: 0;
-  }
-  .topbar:has(#code-only-top-actions:not([hidden])) .project-name-input {
-    display: none;
+    width: 148px;
   }
 }
 
@@ -1078,11 +1064,11 @@ a {
   }
   .sidebar-panel {
     position: fixed;
-    top: 50px;
-    left: 48px;
-    bottom: 28px;
+    top: 80px;
+    left: 40px;
+    bottom: 24px;
     z-index: 80;
-    width: min(300px, calc(100vw - 56px)) !important;
+    width: min(280px, calc(100vw - 48px)) !important;
     box-shadow: var(--shadow-lg);
   }
   .mobile-mode-bar {
@@ -1145,4 +1131,28 @@ a {
   .statusbar .status-link {
     display: none !important;
   }
+}
+
+/* Dedicated Code & Test IDE Secondary Toolbar (zero topbar collision + natural 80%-grade spacing) */
+.code-toolbar {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.code-toolbar::-webkit-scrollbar {
+  display: none;
+}
+.code-tb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
