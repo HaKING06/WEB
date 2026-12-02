@@ -18,7 +18,7 @@
     <priority>0.96</priority>
     <image:image>
       <image:loc>https://web.haking.tr/assets/images/brand/poster-web.webp</image:loc>
-      <image:title>30 Ücretsiz Hazır Web Sitesi ve Kod Şablonu</image:title>
+      <image:title>36 Ücretsiz Hazır Web Sitesi ve Kod Şablonu</image:title>
     </image:image>
   </url>
   <url>
@@ -311,6 +311,66 @@
     <image:image>
       <image:loc>https://web.haking.tr/assets/images/templates/architecture-interior.webp</image:loc>
       <image:title>Ücretsiz Gayrimenkul &amp; Emlak Portföyü Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/diyetisyen-beslenme.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/culinary-dining.webp</image:loc>
+      <image:title>Ücretsiz Diyetisyen &amp; Beslenme Kliniği Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/cicekci-butik.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/boutique-product.webp</image:loc>
+      <image:title>Ücretsiz Çiçekçi &amp; Buket Tasarım Stüdyosu Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/oto-galeri-kiralama.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/auto-detailing.webp</image:loc>
+      <image:title>Ücretsiz Rent a Car &amp; Araç Kiralama Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/yazilim-freelancer.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/workspace-laptop.webp</image:loc>
+      <image:title>Ücretsiz Yazılım Geliştirici &amp; Freelancer Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/oyun-espor-yayinci.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/editorial-grid.webp</image:loc>
+      <image:title>Ücretsiz Yayıncı, E-Spor &amp; Oyun Topluluğu Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/pastane-tatlici.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cafe-artisan.webp</image:loc>
+      <image:title>Ücretsiz Artizan Pastane &amp; Çikolata Atölyesi Web Sitesi Şablonu — TUVAL</image:title>
     </image:image>
   </url>
 </urlset>

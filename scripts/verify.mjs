@@ -62,6 +62,9 @@ const requiredFiles = [
   'assets/js/modules/router.js',
   'assets/js/modules/site-audit.js',
   'assets/js/modules/project-store.js',
+  'assets/js/modules/qr-shortener.js',
+  'functions/api/s.js',
+  'functions/s/[id].js',
   'assets/vendor/grapes.min.js',
   'assets/vendor/grapesjs-touch.min.js',
   'assets/vendor/grapes.min.css',
@@ -110,7 +113,7 @@ for (const css of ownCss) {
   }
 }
 
-const ownJs = requiredFiles.filter((f) => f.startsWith('assets/js/') && f.endsWith('.js'));
+const ownJs = requiredFiles.filter((f) => (f.startsWith('assets/js/') || f.startsWith('functions/')) && f.endsWith('.js'));
 for (const js of ownJs) {
   try {
     execFileSync(process.execPath, ['--check', path.join(ROOT, js)], { stdio: 'pipe' });
@@ -130,8 +133,8 @@ for (const js of ownJs) {
   const sablonPages = fs.existsSync(sablonDir)
     ? fs.readdirSync(sablonDir).filter((f) => f.endsWith('.html')).sort().map((f) => `sablon/${f}`)
     : [];
-  if (sablonPages.length < 24) {
-    errors.push(`Expected >= 24 /sablon/*.html SEO pages, found ${sablonPages.length}`);
+  if (sablonPages.length < 30) {
+    errors.push(`Expected >= 30 /sablon/*.html SEO pages, found ${sablonPages.length}`);
   }
 
   const indexableHtmls = [
@@ -192,8 +195,8 @@ for (const js of ownJs) {
   // Validate sitemap.xml coverage & disk existence for every listed URL
   const sitemapRaw = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const sitemapLocs = [...sitemapRaw.matchAll(/<loc>https:\/\/web\.haking\.tr\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
-  if (sitemapLocs.length < 34) {
-    errors.push(`Expected >= 34 URLs in sitemap.xml, found ${sitemapLocs.length}`);
+  if (sitemapLocs.length < 40) {
+    errors.push(`Expected >= 40 URLs in sitemap.xml, found ${sitemapLocs.length}`);
   }
   for (const loc of sitemapLocs) {
     if (!fs.existsSync(path.join(ROOT, loc))) {
@@ -209,4 +212,4 @@ for (const js of ownJs) {
     errors.forEach((e) => console.error('  X', e));
     process.exit(1);
   }
-  console.log(`VERIFIED TUVAL v11.0 | ${requiredFiles.length + sablonPages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);
+  console.log(`VERIFIED TUVAL v12.0 | ${requiredFiles.length + sablonPages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);

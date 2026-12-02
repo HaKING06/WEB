@@ -235,6 +235,12 @@ const TPL_CAT_MAP = {
   'emlak-danismani': 'isletme',
   'psikolog-terapi': 'saglik',
   'veteriner-klinik': 'saglik',
+  'diyetisyen-beslenme': 'saglik',
+  'cicekci-butik': 'isletme',
+  'oto-galeri-kiralama': 'isletme',
+  'pastane-tatlici': 'isletme',
+  'yazilim-freelancer': 'kisisel',
+  'oyun-espor-yayinci': 'dijital',
 };
 
 export function createVisualStudio({
@@ -612,8 +618,21 @@ export function createVisualStudio({
     markDirty(false);
   };
 
+  const ensureTransformableDisplay = (comp) => {
+    if (!comp || comp.get('type') === 'wrapper') return;
+    try {
+      const el = comp.getEl?.();
+      const win = el?.ownerDocument?.defaultView;
+      const curDisp = comp.getStyle?.()?.display || (el && win ? win.getComputedStyle(el).display : '');
+      if (curDisp === 'inline') {
+        comp.addStyle({ display: 'inline-block' });
+      }
+    } catch {}
+  };
+
   const setTransformXYDeg = (comp, x, y, deg) => {
     if (!comp) return;
+    ensureTransformableDisplay(comp);
     const tr = buildTransformString(x, y, deg);
     if (!tr) comp.removeStyle('transform');
     else comp.addStyle({ transform: tr });
@@ -778,7 +797,7 @@ export function createVisualStudio({
           </div>
           <div class="ei-empty-actions">
             <button type="button" class="tbtn tbtn-cyan tbtn-xs" data-ei-goto-left="wizard">Otonom Site Kurucu</button>
-            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">24 Hazır Şablonu Gör</button>
+            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">30 Hazır Şablonu Gör</button>
             <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="remix">12 Palet &amp; Özel Marka Rengi</button>
           </div>
         </div>`;
@@ -1449,6 +1468,7 @@ export function createVisualStudio({
     editor.on('component:selected', (comp) => {
       hideContextMenu();
       if (comp && comp.get('type') !== 'wrapper') {
+        if (freeDragOn) ensureTransformableDisplay(comp);
         comp.set(
           'resizable',
           isDirectResizable(comp)
@@ -1518,8 +1538,13 @@ export function createVisualStudio({
       } catch {}
     };
 
+    editor.on('component:drag:start', (ev) => {
+      ensureTransformableDisplay(ev?.target || editor.getSelected());
+    });
     editor.on('component:drag', (ev) => {
-      updateCanvasOverlayHud(ev?.target || editor.getSelected(), { showSnap: true });
+      const target = ev?.target || editor.getSelected();
+      ensureTransformableDisplay(target);
+      updateCanvasOverlayHud(target, { showSnap: true });
     });
     editor.on('component:drag:end', () => {
       hideCanvasOverlayHud();
@@ -2050,6 +2075,7 @@ export function createVisualStudio({
       appendedBlocks: [...appendedBlocks],
       name: document.getElementById('project-name')?.value?.trim() || currentSiteName,
       remixId: currentRemixId,
+      customPalette: customPalette ? { ...customPalette } : null,
       html,
       extraCss,
       files: {
@@ -2535,6 +2561,7 @@ export function createVisualStudio({
       ed.setDragMode(freeDragOn ? 'translate' : '');
       const sel = ed.getSelected();
       if (sel && sel.get('type') !== 'wrapper') {
+        if (freeDragOn) ensureTransformableDisplay(sel);
         sel.set('resizable', freeDragOn ? { tl: 0, tc: 0, tr: 0, cl: 1, cr: 1, bl: 0, bc: 1, br: 1 } : false);
       }
       showToast(
@@ -3142,6 +3169,7 @@ export function createVisualStudio({
         if (lbl) lbl.textContent = `${t.value}px`;
         markDirty(false);
       } else if (t.id === 'ei-my-range') {
+        ensureTransformableDisplay(comp);
         comp.addStyle({ 'margin-top': `${t.value}px`, 'margin-bottom': `${t.value}px` });
         const lbl = document.getElementById('ei-my-val');
         if (lbl) lbl.textContent = `${t.value}px`;

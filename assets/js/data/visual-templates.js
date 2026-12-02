@@ -322,6 +322,8 @@ img { max-width: 100%; }
 .tv-list { padding-left: 18px; margin-top: 10px; margin-bottom: 18px; color: ${v.muted}; font-size: 0.9rem; }
 .tv-cta-box { padding-top: 38px; padding-bottom: 38px; padding-left: 28px; padding-right: 28px; border-radius: ${v.radius}; background-color: ${v.surface}; border-width: 1px; border-style: solid; border-color: ${v.border}; text-align: center; }
 .tv-footer { border-top-width: 1px; border-top-style: solid; border-top-color: ${v.border}; padding-top: 24px; padding-bottom: 24px; font-size: 0.85rem; color: ${v.muted}; }
+.tv-footer-links { display: inline-flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.tv-footer a, .tv-links a, .tv-nav a { display: inline-block; }
 .tv-input { width: 100%; padding-top: 10px; padding-bottom: 10px; padding-left: 14px; padding-right: 14px; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: ${v.bg}; color: ${v.ink}; font-size: 0.92rem; margin-bottom: 12px; }
 @keyframes tvFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tvSlideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
@@ -2099,6 +2101,380 @@ export const VISUAL_TEMPLATES = [
   </div>
 </footer>`,
   },
+  {
+    id: 'diyetisyen-beslenme',
+    name: 'Diyetisyen & Beslenme Kliniği',
+    tag: 'Sağlık / Beslenme',
+    desc: 'Kişiye özel beslenme programları, online diyet takibi, uzman profili ve WhatsApp randevu.',
+    defaultRemix: 'nordic-forest',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">DYT. ZEYNEP ARSLAN</a>
+    <nav class="tv-links">
+      <a href="#programlar">Programlar</a>
+      <a href="#uzman">Hakkımda</a>
+      <a href="#randevu" class="tv-btn">Randevu Al</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL &amp; ONLINE · SÜRDÜRÜLEBİLİR BESLENME KLİNİĞİ</span>
+      <h1 class="tv-h1">Yasaklarla değil, yaşam tarzınıza uyan bilimsel beslenmeyle kalıcı sonuç.</h1>
+      <p class="tv-lead">Kilo yönetimi, sporcu beslenmesi, gebelik ve hastalıklarda tıbbi beslenme için haftalık takipli yüz yüze ve online programlar.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">Online Diyet Başlat →</a>
+        <a href="#programlar" class="tv-btn-ghost">Paketleri İncele</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/culinary-dining.webp" alt="Sağlıklı dengeli beslenme tabağı">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="programlar">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Beslenme &amp; Takip Paketleri</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Online Aylık Takip</h3><div class="tv-price">₺2.400 / ay</div><p>Haftalık güncellenen liste, WhatsApp günlük öğün kontrolü ve pratik tarifler.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><h3>Yüz Yüze Klinik + Analiz</h3><div class="tv-price">₺3.200 / ay</div><p>Profesyonel vücut analizi (kas-yağ-ödem), kan tahlili yorumu ve birebir görüşme.</p></div>
+      <div class="tv-card"><h3>Sporcu &amp; Performans</h3><div class="tv-price">₺3.600 / ay</div><p>Antrenman periyoduna göre makro planlama, toparlanma ve takviye rehberliği.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="uzman">
+  <div class="tv-wrap tv-grid-2" style="align-items:center;">
+    <div style="text-align:center;"><img class="tv-avatar-lg" src="assets/images/templates/cv-portrait.webp" alt="Uzman diyetisyen portresi"></div>
+    <div class="tv-card" id="randevu">
+      <span class="tv-eyebrow">UZMAN DİYETİSYEN</span>
+      <h3>Dyt. Zeynep Arslan · 1.500+ Danışan</h3>
+      <p style="margin-bottom:14px;">Kan değerlerinize ve günlük rutininize göre sürdürülebilir beslenme alışkanlıkları kuruyoruz.</p>
+      <a href="mailto:randevu@zeyneparslandiyet.com" class="tv-btn">Ön Görüşme Planla →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Dyt. Zeynep Arslan Beslenme Kliniği</span>
+    <a href="mailto:randevu@zeyneparslandiyet.com">randevu@zeyneparslandiyet.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'cicekci-butik',
+    name: 'Çiçekçi & Buket Tasarım Stüdyosu',
+    tag: 'Butik / Çiçek',
+    desc: 'Aynı gün teslimat özel buketler, fiyatlı aranjman vitrini, abonelik ve WhatsApp hızlı sipariş.',
+    defaultRemix: 'rose-clay',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">FLORA ATÖLYE</a>
+    <nav class="tv-links">
+      <a href="#buketler">Buketler</a>
+      <a href="#abonelik">Abonelik</a>
+      <a href="#siparis" class="tv-btn">Hızlı Sipariş</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL · AYNI GÜN KURYELİ MEVSİMLİK TASARIM BUKETLER</span>
+      <h1 class="tv-h1">Mevsimin en taze çiçekleriyle elde bağlanan modern aranjmanlar.</h1>
+      <p class="tv-lead">Her sabah çiçek mezatından seçilen taze şakayık, okaliptüs ve bahçe gülleriyle sevdiklerinize 2 saat içinde özenli teslimat.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Hızlı Sipariş →</a>
+        <a href="#buketler" class="tv-btn-ghost">Koleksiyonu Gör</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/boutique-product.webp" alt="Modern seramik vazo ve butik çiçek tasarımı">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="buketler">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Günün Tasarım Buketleri</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/boutique-product.webp" alt="Pastel Bahar Buketi"><h3>Pastel Bahar Buketi</h3><div class="tv-price">₺1.450</div><p>Pembe şakayık, beyaz lisyantus, okaliptüs ve keten kurdele.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><img class="tv-card-img" src="assets/images/templates/cafe-artisan.webp" alt="Seramik Vazoda Aranjman"><h3>El Yapımı Vazoda Seçki</h3><div class="tv-price">₺2.150</div><p>Özel mat seramik vazo içinde uzun ömürlü mevsim çiçekleri.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/culinary-dining.webp" alt="Özel Gün Kutusu"><h3>Kutu &amp; Çikolata Seti</h3><div class="tv-price">₺2.650</div><p>Taze gül kutusu, el yapımı pralin ve kişisel not kartı.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="abonelik">
+  <div class="tv-wrap">
+    <div class="tv-cta-box" id="siparis">
+      <h2 class="tv-h2">Aynı Gün Teslimat veya Haftalık Ofis Aboneliği</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Beğendiğiniz buketi ve notunuzu WhatsApp'tan yazın; hazırlayıp fotoğraf onayınızla yola çıkaralım.</p>
+      <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp'tan Sipariş Ver →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Flora Atölye · İstanbul</span>
+    <a href="mailto:siparis@floraatolye.com">siparis@floraatolye.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'oto-galeri-kiralama',
+    name: 'Rent a Car & Araç Kiralama',
+    tag: 'Otomotiv / Filo',
+    desc: 'Günlük kiralık araç filosu, şeffaf fiyatlar, tam kasko güvencesi ve havalimanı teslimat.',
+    defaultRemix: 'matte-graphite',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">NOVA RENT A CAR</a>
+    <nav class="tv-links">
+      <a href="#filo">Araç Filosu</a>
+      <a href="#kosullar">Koşullar</a>
+      <a href="#rezervasyon" class="tv-btn">Araç Ayırt</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">HAVALİMANI &amp; ŞEHİR İÇİ · 2025–2026 MODEL TEMİZ FİLO</span>
+      <h1 class="tv-h1">Gizli depozito olmadan, havalimanı kapısında anahtar teslim kiralama.</h1>
+      <p class="tv-lead">Tam kasko, sınırsız 7/24 yol yardımı ve yeni model otomatik araç filomuzla iş veya tatil yolculuğunuza dakikalar içinde başlayın.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Araç Ayırt →</a>
+        <a href="#filo" class="tv-btn-ghost">Araçları Gör</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/auto-detailing.webp" alt="Modern spor ve lüks kiralık araç">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="filo">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Popüler Kiralık Araçlarımız</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/auto-detailing.webp" alt="Ekonomik Otomatik"><h3>Ekonomik Hatchback</h3><div class="tv-price">₺1.650 / gün</div><p>Otomatik · Benzin/Hibrit · CarPlay · Tam kasko dâhil.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><img class="tv-card-img" src="assets/images/templates/auto-detailing.webp" alt="Aile SUV"><h3>Konfor SUV · 2026</h3><div class="tv-price">₺2.450 / gün</div><p>Otomatik · Geniş bagaj · 360° kamera · Havalimanı teslim.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/auto-detailing.webp" alt="VIP Executive"><h3>VIP Sedan / Şoförlü</h3><div class="tv-price">₺4.900 / gün</div><p>Premium segment · İsteğe bağlı özel şoför ve kurumsal fatura.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="kosullar">
+  <div class="tv-wrap">
+    <div class="tv-cta-box" id="rezervasyon">
+      <h2 class="tv-h2">7/24 Havalimanı Karşılama &amp; Anında Onay</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Alış-dönüş tarihini yazın; araç müsaitliğini ve toplam tutarı 2 dakikada iletelim.</p>
+      <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Müsaitlik Sor →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Nova Rent a Car · IST &amp; SAW</span>
+    <a href="mailto:filo@novarent.com">filo@novarent.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'yazilim-freelancer',
+    name: 'Yazılım Geliştirici & Freelancer',
+    tag: 'Yazılım / Portföy',
+    desc: 'Full-stack geliştirici portföyü, açık kaynak / canlı projeler, teknoloji yığını ve freelance teklif.',
+    defaultRemix: 'matte-graphite',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">KAAN.DEV</a>
+    <nav class="tv-links">
+      <a href="#projeler">Projeler</a>
+      <a href="#yigin">Teknolojiler</a>
+      <a href="#iletisim" class="tv-btn">Proje Konuşalım</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">FULL-STACK DEVELOPER · TYPESCRIPT · REACT · CLOUDFLARE</span>
+      <h1 class="tv-h1">Hızlı, ölçeklenebilir SaaS ürünleri ve modern web uygulamaları geliştiriyorum.</h1>
+      <p class="tv-lead">Girişimler ve ürün ekipleri için MVP'den canlı yüksek trafikli mimarilere kadar temiz, testli ve sürdürülebilir kod teslim ediyorum.</p>
+      <div class="tv-actions">
+        <a href="mailto:kaan@kaan.dev" class="tv-btn">Proje Teklifi Al →</a>
+        <a href="https://github.com" target="_blank" rel="noopener" class="tv-btn-ghost">GitHub Profilim</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/workspace-laptop.webp" alt="Yazılım geliştirici çalışma masası">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="projeler">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Seçilmiş Canlı Projeler</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><span class="tv-eyebrow">SAAS · NEXT.JS</span><h3>PulseMetrics Analitik</h3><p>Günde 4M+ olayı gerçek zamanlı işleyen hafif web analitik platformu.</p></div>
+      <div class="tv-card"><span class="tv-eyebrow">FİNTECH · NODE.JS</span><h3>KasaFlow Ödeme API</h3><p>Çoklu para birimi abonelik ve otomatik fatura entegrasyon motoru.</p></div>
+      <div class="tv-card"><span class="tv-eyebrow">AÇIK KAYNAK · TS</span><h3>SnapForm Doğrulayıcı</h3><p>2.4K+ GitHub yıldızlı, sıfır bağımlılıklı form şema doğrulama kütüphanesi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="yigin">
+  <div class="tv-wrap">
+    <div class="tv-cta-box" id="iletisim">
+      <h2 class="tv-h2">Yeni bir MVP veya teknik danışmanlık mı gerekiyor?</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Kısa proje özetinizi gönderin; 24 saat içinde teknik yol haritası ve süre paylaşayım.</p>
+      <a href="mailto:kaan@kaan.dev" class="tv-btn">kaan@kaan.dev →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Kaan Demir · Uzaktan &amp; İstanbul</span>
+    <a href="mailto:kaan@kaan.dev">kaan@kaan.dev</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'oyun-espor-yayinci',
+    name: 'Yayıncı, E-Spor & Oyun Topluluğu',
+    tag: 'Oyun / Yayıncı',
+    desc: 'Canlı yayın takvimi, Twitch/YouTube/Discord bağlantıları, ekipman listesi ve sponsorluk iletişimi.',
+    defaultRemix: 'midnight-brass',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">VALKYRIE ESPORTS</a>
+    <nav class="tv-links">
+      <a href="#takvim">Yayın Takvimi</a>
+      <a href="#ekipman">Ekipman</a>
+      <a href="#sponsor" class="tv-btn">Sponsorluk</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">CANLI YAYIN · E-SPOR · 180K+ TOPLULUK</span>
+      <h1 class="tv-h1">Haftada 5 gün yüksek tempolu canlı yayın, turnuva ve topluluk geceleri.</h1>
+      <p class="tv-lead">Discord sunucumuza katıl, özel turnuva ödüllerini yakala ve tüm yayın takvimini tek sayfadan takip et.</p>
+      <div class="tv-actions">
+        <a href="https://youtube.com" target="_blank" rel="noopener" class="tv-btn">YouTube'da İzle →</a>
+        <a href="https://discord.com" target="_blank" rel="noopener" class="tv-btn-ghost">Discord'a Katıl</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/editorial-grid.webp" alt="Modern oyun ve yayın stüdyosu kurulumu">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="takvim">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Haftalık Canlı Yayın &amp; Turnuva Takvimi</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><span class="tv-eyebrow">PZT · ÇAR · CUM</span><h3>20:30 · Rekabetçi Ranked</h3><p>İzleyicilerle özel lobi maçları ve canlı analiz yayınları.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><span class="tv-eyebrow">CUMARTESİ</span><h3>21:00 · Topluluk Turnuvası</h3><p>Ödüllü 5v5 Discord turnuvası ve canlı anlatım.</p></div>
+      <div class="tv-card"><span class="tv-eyebrow">PAZAR</span><h3>19:00 · Yeni Oyun İnceleme</h3><p>Haftanın öne çıkan bağımsız oyunları ve sohbet yayını.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="ekipman">
+  <div class="tv-wrap">
+    <div class="tv-cta-box" id="sponsor">
+      <h2 class="tv-h2">Marka İş Birliği &amp; Sponsorluk İletişimi</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Medya kiti, izlenme istatistikleri ve kampanya teklifleri için doğrudan e-posta gönderin.</p>
+      <a href="mailto:business@valkyrie.gg" class="tv-btn">business@valkyrie.gg →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Valkyrie Esports &amp; Media</span>
+    <a href="mailto:business@valkyrie.gg">business@valkyrie.gg</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'pastane-tatlici',
+    name: 'Artizan Pastane & Çikolata Atölyesi',
+    tag: 'Yeme-İçme / Pasta',
+    desc: 'Özel tasarım doğum günü pastaları, günlük taze kruvasan & tatlı vitrini ve WhatsApp sipariş.',
+    defaultRemix: 'warm-terracotta',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">ATÖLYE KREMA</a>
+    <nav class="tv-links">
+      <a href="#vitrin">Günlük Vitrin</a>
+      <a href="#ozel-pasta">Özel Pasta</a>
+      <a href="#siparis" class="tv-btn">Pasta Siparişi</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL · GERÇEK TEREYAĞI, BELÇİKA ÇİKOLATASI &amp; ÖZEL PASTALAR</span>
+      <h1 class="tv-h1">Her sabah fırından çıkan kat kat kruvasanlar ve butik kutlama pastaları.</h1>
+      <p class="tv-lead">Hiçbir koruyucu ve margarin kullanmadan, günlük taze meyveler ve gerçek vanilya çubuğuyla hazırlanan tatlılarımızı keşfedin.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">Özel Pasta Siparişi →</a>
+        <a href="#vitrin" class="tv-btn-ghost">Günün Tatlıları</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/cafe-artisan.webp" alt="Taze artizan kruvasan ve pastane kahvesi">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="vitrin">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">En Çok Tercih Edilen Tatlılarımız</h2>
+    <div class="tv-grid-3" id="ozel-pasta">
+      <div class="tv-card"><h3>Antep Fıstıklı Kruvasan</h3><div class="tv-price">₺195</div><p>72 saat soğuk mayalı tereyağlı hamur ve kavrulmuş fıstık kreması.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><h3>Özel Tasarım Kutlama Pastası</h3><div class="tv-price">₺1.850+</div><p>8–20 kişilik; meyveli, ganajlı veya sade minimalist tasarım seçenekleri.</p></div>
+      <div class="tv-card"><h3>El Yapımı Trüf Kutu (16'lı)</h3><div class="tv-price">₺780</div><p>Bitter, tuzlu karamel ve fındık pralinli özel hediye kutusu.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec">
+  <div class="tv-wrap">
+    <div class="tv-cta-box" id="siparis">
+      <h2 class="tv-h2">Doğum Günü &amp; Davet Pastanızı 48 Saat Önceden Ayırtın</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Kişi sayısı, içerik tercihi ve teslimat gününü WhatsApp'tan iletin, hemen hazırlayalım.</p>
+      <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Sipariş Hattı →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Atölye Krema · Moda, Kadıköy</span>
+    <a href="mailto:siparis@atolyekrema.com">siparis@atolyekrema.com</a>
+  </div>
+</footer>`,
+  },
 ];
 
 export const BLANK_PROJECT_TEMPLATE = {
@@ -2161,6 +2537,12 @@ export const TEMPLATE_PALETTE_PRESETS = {
   'dugun-organizasyon': ['rose-clay', 'warm-terracotta', 'monochrome-ink', 'mediterranean-olive'],
   'lojistik-nakliyat': ['bauhaus-ochre', 'swiss-paper', 'matte-graphite', 'ocean-slate'],
   'emlak-danismani': ['midnight-brass', 'monochrome-ink', 'matte-graphite', 'bauhaus-ochre'],
+  'diyetisyen-beslenme': ['nordic-forest', 'mediterranean-olive', 'swiss-paper', 'ocean-slate'],
+  'cicekci-butik': ['rose-clay', 'warm-terracotta', 'mediterranean-olive', 'swiss-paper'],
+  'oto-galeri-kiralama': ['matte-graphite', 'midnight-brass', 'studio-vermilion', 'swiss-paper'],
+  'yazilim-freelancer': ['matte-graphite', 'swiss-paper', 'ocean-slate', 'monochrome-ink'],
+  'oyun-espor-yayinci': ['midnight-brass', 'matte-graphite', 'studio-vermilion', 'ocean-slate'],
+  'pastane-tatlici': ['warm-terracotta', 'rose-clay', 'artisan-espresso', 'bauhaus-ochre'],
 };
 
 function sanitizePhoneDigits(raw = '') {
@@ -2846,6 +3228,138 @@ const SECTOR_SUBPAGE_PROFILES = {
     contactLead: 'Kriterlerinizi ya da satmak istediğiniz mülkü paylaşın, aynı gün dönüş yapalım.',
     contactCta: 'Ücretsiz Değerleme Al →',
   },
+  'diyetisyen-beslenme': {
+    photo: 'assets/images/templates/culinary-dining.webp',
+    altPhoto: 'assets/images/templates/cv-portrait.webp',
+    aboutEyebrow: 'HAKKIMDA · BİLİMSEL & SÜRDÜRÜLEBİLİR BESLENME',
+    aboutH1: 'Şok diyetler yerine hayat boyu sürecek dengeli alışkanlıklar.',
+    aboutLead: 'Beslenme ve Diyetetik lisans ve klinik uzmanlık eğitimimin ardından 1.500+ danışanın kan değerleri ve yaşam ritmine uygun sağlıklı beslenme yolculuğuna eşlik ettim.',
+    stats: [['1.500+', 'Mutlu yüz yüze & online danışan'], ['%94', 'Programı sürdürme başarısı'], ['Haftalık', 'Birebir kontrol & liste güncelleme']],
+    pillars: [
+      ['Kişiye Özel Liste', 'Sevmediğiniz besinleri zorlamayan, bütçe ve mesai saatlerinize uygun plan.'],
+      ['Kan Tahlili Odaklı', 'İnsülin direnci, tiroit ve vitamin dengelerini gözeten bilimsel yaklaşım.'],
+      ['Yakın WhatsApp Desteği', 'Restoran seçimi ve günlük sorularınız için ulaşılabilir diyetisyen takibi.'],
+    ],
+    servicesH1: 'Online diyet, klinik takip ve kurumsal beslenme hizmetleri.',
+    services: [
+      ['Online Aylık Takip', '₺2.400 / ay', '4 haftalık özel program, görüntülü görüşme ve günlük mesaj desteği.'],
+      ['Yüz Yüze Klinik + Analiz', '₺3.200 / ay', 'Profesyonel cihazla yağ-kas ölçümü ve yüz yüze haftalık kontrol.'],
+      ['Sporcu & Özel Durumlar', '₺3.600 / ay', 'Maraton, fitness, gebelik veya kronik hastalıklarda tıbbi beslenme.'],
+    ],
+    contactH1: 'Hedefinizi paylaşın, size en uygun programı seçelim.',
+    contactLead: 'İlk ön görüşme veya paket detayları için WhatsApp ya da e-posta ile ulaşın.',
+    contactCta: 'Randevu Planla →',
+  },
+  'cicekci-butik': {
+    photo: 'assets/images/templates/boutique-product.webp',
+    altPhoto: 'assets/images/templates/cafe-artisan.webp',
+    aboutEyebrow: 'ATÖLYEMİZ · MEVSİMSEL ÇİÇEK TASARIMI',
+    aboutH1: 'Her buketi özgün bir sanat objesi özeniyle elde bağlıyoruz.',
+    aboutLead: 'Sabahın ilk ışıklarında seçtiğimiz taze çiçekleri doğal keten, el yapımı seramik ve sürdürülebilir ambalajlarla bir araya getiriyoruz.',
+    stats: [['2 Saat', 'Şehir içi aynı gün hızlı teslim'], ['%100', 'Günlük mezat taze çiçek garantisi'], ['500+', 'Düzenli kurumsal & bireysel müşteri']],
+    pillars: [
+      ['Fotoğraflı Onay', 'Buketiniz yola çıkmadan önce fotoğrafını WhatsApp üzerinden paylaşıyoruz.'],
+      ['Uzun Ömürlü Bakım', 'Her siparişle birlikte tazeliği uzatan çiçek besini ve bakım kartı.'],
+      ['Kurumsal Abonelik', 'Ofis, otel ve restoranlar için haftalık yenilenen taze aranjmanlar.'],
+    ],
+    servicesH1: 'Özel buketler, seramik vazolar ve kurumsal çiçek aboneliği.',
+    services: [
+      ['Tasarım Buketler', '₺1.450+', 'Mevsimin en canlı çiçekleriyle elde bağlanan modern buketler.'],
+      ['Vazolu & Kutulu Seçkiler', '₺2.150+', 'Özel seramik vazo veya hediye kutusu içinde kalıcı sunumlar.'],
+      ['Haftalık Ofis Aboneliği', 'Özel', 'Karşılama bankosu ve toplantı odaları için taze haftalık yenileme.'],
+    ],
+    contactH1: 'Bugün sevdiklerinize taze bir sürpriz gönderin.',
+    contactLead: 'Özel renk tercihi, teslimat saati veya kurumsal sipariş için hemen yazın.',
+    contactCta: 'Hızlı Sipariş Ver →',
+  },
+  'oto-galeri-kiralama': {
+    photo: 'assets/images/templates/auto-detailing.webp',
+    altPhoto: 'assets/images/templates/editorial-grid.webp',
+    aboutEyebrow: 'FİLOMUZ · ŞEFFAF & GÜVENLİ ARAÇ KİRALAMA',
+    aboutH1: 'Yeni model bakımlı araçlar, net fiyat ve 7/24 kesintisiz destek.',
+    aboutLead: 'Her teslimat öncesi detaylı ozon temizliğinden ve yetkili servis kontrolünden geçen araçlarımızla güvenli ve konforlu sürüş sağlıyoruz.',
+    stats: [['120+', '2025–2026 model genç araç filosu'], ['7/24', 'Havalimanı teslim & yol yardımı'], ['0 Sürpriz', 'Şeffaf sözleşme & tam kasko']],
+    pillars: [
+      ['Havalimanında Karşılama', 'Uçağınız indiğinde kapıda beklemeden 5 dakikada anahtar teslimi.'],
+      ['Tam Kasko Güvencesi', 'Lastik, cam, far ve mini hasar seçenekleriyle stressiz yolculuk.'],
+      ['Kurumsal Filo', 'Şirketler için aylık ve yıllık faturalı esnek filo kiralama.'],
+    ],
+    servicesH1: 'Günlük, haftalık ve kurumsal araç kiralama seçenekleri.',
+    services: [
+      ['Ekonomik Sınıf', '₺1.650 / gün', 'Düşük yakıt tüketimli yeni model otomatik şehir içi araçlar.'],
+      ['SUV & Aile Segmenti', '₺2.450 / gün', 'Geniş bagaj hacmi, ileri sürüş destek sistemleri ve tam konfor.'],
+      ['VIP & Şoförlü Transfer', '₺4.900 / gün', 'Havalimanı VIP karşılama ve günlük özel şoförlü lüks sedan.'],
+    ],
+    contactH1: 'Tarihinizi yazın, aracınızı 2 dakikada ayırtalım.',
+    contactLead: 'Havalimanı veya adrese teslim araç müsaitliği için hemen ulaşın.',
+    contactCta: 'Araç Rezerve Et →',
+  },
+  'yazilim-freelancer': {
+    photo: 'assets/images/templates/workspace-laptop.webp',
+    altPhoto: 'assets/images/templates/team-creative.webp',
+    aboutEyebrow: 'HAKKIMDA · FULL-STACK MÜHENDİSLİK',
+    aboutH1: 'Karmaşık iş problemlerini temiz, hızlı ve ölçeklenebilir yazılıma dönüştürüyorum.',
+    aboutLead: '8+ yıllık üretim deneyimimle erken aşama girişimlerden büyüyen teknoloji şirketlerine kadar uçtan uca web uygulaması, API ve performans mimarisi kuruyorum.',
+    stats: [['8+ Yıl', 'Full-stack ürün mühendisliği'], ['45+', 'Canlıya alınan web & SaaS ürünü'], ['99/100', 'Core Web Vitals standartı']],
+    pillars: [
+      ['Temiz & Testli Kod', 'TypeScript, otomatik testler ve okunaklı dokümantasyonla devredilebilir mimari.'],
+      ['Hızlı İterasyon', 'Haftalık canlı demo ve şeffaf GitHub ilerleme takibi.'],
+      ['Doğrudan İletişim', 'Aracı olmadan doğrudan geliştiriciyle net teknik kararlar.'],
+    ],
+    servicesH1: 'MVP geliştirme, frontend mimarisi ve teknik danışmanlık.',
+    services: [
+      ['Hızlı MVP Sprint (2 Hafta)', '₺45.000', 'Fikrinizi canlı kullanıcılarla test edebileceğiniz çalışan v1 web ürünü.'],
+      ['Tam Kapsamlı Web / SaaS', '₺85.000+', 'Kimlik doğrulama, ödeme, panel ve API dâhil uçtan uca teslim.'],
+      ['Kod Denetimi & Danışmanlık', 'Özel', 'Performans iyileştirme, mimari geçiş ve ekip mentorluğu.'],
+    ],
+    contactH1: 'Bir sonraki yazılım projenizi birlikte hayata geçirelim.',
+    contactLead: 'Proje özetinizi veya takviminizi paylaşın, 24 saatte dönüş yapayım.',
+    contactCta: 'Teknik Görüşme Al →',
+  },
+  'oyun-espor-yayinci': {
+    photo: 'assets/images/templates/editorial-grid.webp',
+    altPhoto: 'assets/images/templates/workspace-laptop.webp',
+    aboutEyebrow: 'TOPLULUĞUMUZ · YAYIN & E-SPOR KÜLTÜRÜ',
+    aboutH1: 'Eğlence, rekabet ve pozitif oyun topluluğu tek çatı altında.',
+    aboutLead: '2021’den bu yana canlı yayınlar, haftalık ödüllü topluluk turnuvaları ve özgün oyun içerikleriyle 180.000+ kişilik aktif bir topluluk büyütüyoruz.',
+    stats: [['180K+', 'YouTube, Twitch & Discord takipçi'], ['1.2M+', 'Aylık ortalama video & yayın izlenme'], ['5 Gün', 'Haftalık düzenli canlı yayın']],
+    pillars: [
+      ['Aktif Discord Topluluğu', 'Takım arkadaşı bulma, özel etkinlikler ve güvenli moderasyon.'],
+      ['Ödüllü Turnuvalar', 'Her hafta sonu izleyicilere açık 5v5 rekabetçi ligler.'],
+      ['Özgün Marka Entegrasyonu', 'İzleyiciyi sıkmayan, doğal ve yüksek etkileşimli sponsorluk kurguları.'],
+    ],
+    servicesH1: 'Marka iş birlikleri, sponsorluk ve topluluk etkinlikleri.',
+    services: [
+      ['Canlı Yayın Entegrasyonu', 'Özel', 'Yayın içi ürün tanıtımı, sabit banner ve topluluk çekilişi.'],
+      ['Özel YouTube İçeriği', 'Özel', 'Ürüne özel kurgulanmış yüksek izlenmeli tanıtım veya inceleme videosu.'],
+      ['Turnuva İsim Sponsorluğu', 'Özel', 'Marka adına özel ödüllü topluluk turnuvası ve sosyal medya kapsamı.'],
+    ],
+    contactH1: 'Sponsorluk, basın veya topluluk iş birliği için yazın.',
+    contactLead: 'Güncel medya kitimizi ve kampanya müsaitliğini talep edebilirsiniz.',
+    contactCta: 'Medya Kiti İste →',
+  },
+  'pastane-tatlici': {
+    photo: 'assets/images/templates/cafe-artisan.webp',
+    altPhoto: 'assets/images/templates/culinary-dining.webp',
+    aboutEyebrow: 'ATÖLYEMİZ · GERÇEK MALZEME & EL İŞÇİLİĞİ',
+    aboutH1: 'Tereyağı, Belçika çikolatası ve sabırla mayalanan artizan tatlılar.',
+    aboutLead: 'Hazır karışımlar ve yapay aromalar olmadan; her sabah küçük partiler hâlinde taze kruvasan, tart ve kişiye özel kutlama pastaları üretiyoruz.',
+    stats: [['72 Saat', 'Soğuk fermantasyon kruvasan hamuru'], ['%100', 'Gerçek tereyağı & Belçika çikolatası'], ['48 Saat', 'Özel tasarım pasta hazırlık süresi']],
+    pillars: [
+      ['Günlük Taze Üretim', 'Vitrinimizdeki her ürün o sabah atölyemizde taze pişer.'],
+      ['Kişiye Özel Tasarım', 'Doğum günü, baby shower ve nişan için zevkinize özel pasta süsleme.'],
+      ['Kurumsal İkram Kutuları', 'Ofis toplantıları ve lansmanlar için şık tatlı & kahve kutuları.'],
+    ],
+    servicesH1: 'Özel kutlama pastaları, hediye kutuları ve kurumsal ikramlar.',
+    services: [
+      ['Günlük Vitrin & Kruvasan', '₺195+', 'Fıstıklı, çikolatalı ve bademli taze kruvasan ve tart çeşitleri.'],
+      ['Özel Kutlama Pastası', '₺1.850+', '8–20 kişilik taze meyveli, ganajlı ve minimalist tasarım pastalar.'],
+      ['Kurumsal İkram & Hediye', 'Özel', 'Logolu kurumsal çikolata kutuları ve etkinlik tatlı masası.'],
+    ],
+    contactH1: 'Özel pastanız veya ikram kutunuz için hemen yazın.',
+    contactLead: 'Teslimat tarihi, kişi sayısı ve aroma tercihinizi paylaşın; hemen planlayalım.',
+    contactCta: 'Sipariş Oluştur →',
+  },
 };
 
 export function buildSmartSubPageHtml({
@@ -2871,7 +3385,7 @@ export function buildSmartSubPageHtml({
     navLinksHtml ||
     `<a href="index.html">Ana Sayfa</a><a href="hakkimizda.html">Hakkımızda</a><a href="iletisim.html" class="tv-btn">İletişim</a>`;
   const header = `<header class="tv-nav"><div class="tv-wrap tv-nav-in"><a class="tv-logo" href="index.html">${cleanBrand}</a><nav class="tv-links">${navInner}</nav></div></header>`;
-  const footer = `<footer class="tv-footer"><div class="tv-wrap tv-nav-in"><span>© 2026 ${cleanBrand} · ${cleanCity}</span><span style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;"><a href="${safeEmailHref}">${safeEmailText}</a><a href="index.html">Ana Sayfaya Dön ↑</a></span></div></footer>`;
+  const footer = `<footer class="tv-footer"><div class="tv-wrap tv-nav-in"><span>© 2026 ${cleanBrand} · ${cleanCity}</span><div class="tv-footer-links"><a href="${safeEmailHref}">${safeEmailText}</a><a href="index.html">Ana Sayfaya Dön ↑</a></div></div></footer>`;
   const imgTag = profile.isPortrait
     ? `<div style="text-align:center;"><img class="tv-avatar-lg" src="${profile.photo}" alt="${cleanBrand} görseli"></div>`
     : `<div><img class="tv-photo" src="${profile.photo}" alt="${cleanBrand} görseli"></div>`;

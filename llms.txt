@@ -3,9 +3,9 @@
 > TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, sıfır takip çerezli, filigransız ve ücretsiz çift modlu web üretim platformudur.
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
-## Ana Sayfalar (10 Ana Hub + 24 Şablon Sayfası = 34 İndekslenebilir Sayfa)
-- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 43 blok, 64 ikon, 12 yerleşik stüdyo fotoğrafı, 24 hazır şablon, Otonom Çok Sayfalı Site Kurucu ve VS Code Monaco IDE tek sekmede.
-- [30 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 24 fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
+## Ana Sayfalar (10 Ana Hub + 30 Şablon Sayfası = 40 İndekslenebilir Sayfa)
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 43 blok, 64 ikon, 12 yerleşik stüdyo fotoğrafı, 30 hazır şablon, Cloudflare Edge kısa yönlendirmeli mini QR önizleme, Otonom Çok Sayfalı Site Kurucu ve VS Code Monaco IDE tek sekmede.
+- [36 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 30 fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
 - [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 0 kod bilgisiyle canlı YouTube/Google Harita gömme, Google Fonts, sağ tık menüsü ve SEO .ZIP çıktısı.
 - [Ücretsiz Fotoğraflı CV & Portföy Sitesi Yap](https://web.haking.tr/cv-sitesi-yap.html): Portre alanlı, yetenek barlı, deneyim geçmişli ve proje kartlı Pro CV şablonu.
 - [Ücretsiz İşletme Sitesi Yap](https://web.haking.tr/isletme-sitesi-yap.html): Restoran QR Menü, Kuaför, Butik Otel, Emlak, Psikolog, Veteriner, Düğün, Nakliyat, Kafe, Hukuk, Diş Kliniği, Spor, Oto Detailing ve Mimarlık şablonları.
@@ -15,7 +15,7 @@
 - [5 Dakikada Public Yayınlama Rehberi](https://web.haking.tr/rehber.html): Otomatik README.md + BASLANGIC-REHBERI.html ile Cloudflare Pages, Netlify Drop ve GitHub Pages'te ücretsiz HTTPS yayınlama.
 - [İletişim — Yardım, İş Birliği & Reklam](https://web.haking.tr/iletisim.html): web@haking.tr.
 
-## 24 Doğrudan Kullanılabilir Kodsuz Web Sitesi Şablonu
+## 30 Doğrudan Kullanılabilir Kodsuz Web Sitesi Şablonu
 - [Modern Ajans & Yazılım Stüdyosu](https://web.haking.tr/sablon/ajans-portfoy.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=ajans-portfoy)): Stüdyo kapak fotoğraflı giriş, 3 hizmet kartı, görselli proje vitrini ve teklif CTA.
 - [Kişisel CV & Portföy (Fotoğraflı Pro)](https://web.haking.tr/sablon/kisisel-cv.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=kisisel-cv)): Büyük portre fotoğrafı, yetenek çubukları, deneyim geçmişi, görselli projeler ve doğrudan iletişim.
 - [Zanaat Kafe & Restoran](https://web.haking.tr/sablon/kafe-restoran.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=kafe-restoran)): Gerçek kahve fotoğrafı, fiyatlı menü kartları, çalışma saatleri ve masa rezervasyonu.
@@ -40,3 +40,9 @@
 - [Düğün, Davet & Organizasyon](https://web.haking.tr/sablon/dugun-organizasyon.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=dugun-organizasyon)): Kır düğünü, nişan ve kurumsal davet konseptleri, paket fiyatları ve tarih müsaitlik formu.
 - [Nakliyat, Lojistik & Taşıma](https://web.haking.tr/sablon/lojistik-nakliyat.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=lojistik-nakliyat)): Sigortalı evden eve & kurumsal nakliyat, 4 adım süreç, araç filosu ve hızlı fiyat teklifi.
 - [Gayrimenkul & Emlak Portföyü](https://web.haking.tr/sablon/emlak-danismani.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=emlak-danismani)): Satılık ve kiralık lüks konut portföy kartları, m² & oda etiketleri, danışman profili ve ekspertiz.
+- [Diyetisyen & Beslenme Kliniği](https://web.haking.tr/sablon/diyetisyen-beslenme.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=diyetisyen-beslenme)): Kişiye özel beslenme programları, online diyet takibi, uzman profili ve WhatsApp randevu.
+- [Çiçekçi & Buket Tasarım Stüdyosu](https://web.haking.tr/sablon/cicekci-butik.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=cicekci-butik)): Aynı gün teslimat özel buketler, fiyatlı aranjman vitrini, abonelik ve WhatsApp hızlı sipariş.
+- [Rent a Car & Araç Kiralama](https://web.haking.tr/sablon/oto-galeri-kiralama.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=oto-galeri-kiralama)): Günlük kiralık araç filosu, şeffaf fiyatlar, tam kasko güvencesi ve havalimanı teslimat.
+- [Yazılım Geliştirici & Freelancer](https://web.haking.tr/sablon/yazilim-freelancer.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=yazilim-freelancer)): Full-stack geliştirici portföyü, açık kaynak / canlı projeler, teknoloji yığını ve freelance teklif.
+- [Yayıncı, E-Spor & Oyun Topluluğu](https://web.haking.tr/sablon/oyun-espor-yayinci.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=oyun-espor-yayinci)): Canlı yayın takvimi, Twitch/YouTube/Discord bağlantıları, ekipman listesi ve sponsorluk iletişimi.
+- [Artizan Pastane & Çikolata Atölyesi](https://web.haking.tr/sablon/pastane-tatlici.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=pastane-tatlici)): Özel tasarım doğum günü pastaları, günlük taze kruvasan & tatlı vitrini ve WhatsApp sipariş.

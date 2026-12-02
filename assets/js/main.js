@@ -32,6 +32,7 @@ import {
   hasEncryptedHash,
   renderQrSvg,
 } from './modules/crypto-share.js';
+import { shortenShareForQr } from './modules/qr-shortener.js';
 import { createVisualStudio } from './modules/visual-studio.js';
 import { exportProductionSeoZip, createDiskFolderSync } from './modules/publish-and-disk.js';
 import { createStudioRouter } from './modules/router.js';
@@ -614,7 +615,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     } else {
       if (fileLangEl) fileLangEl.textContent = 'TUVAL · Kodsuz Tasarım Tuvali';
-      if (cursorPosEl) cursorPosEl.textContent = 'Otonom Kurucu · 24 Şablon · Son 3 Yerel Proje';
+      if (cursorPosEl) cursorPosEl.textContent = 'Otonom Kurucu · 30 Şablon · Son 3 Yerel Proje';
       visualApi.ensureInit();
       // 2-Way Sync: if HTML files were deleted/added/edited in Code IDE, mirror immediately back to Visual pages!
       if (comingFromCode && codeDirtySinceVisual) {
@@ -1244,6 +1245,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const sharePwInput = document.getElementById('share-pw-input');
   const shareModeTabs = [...document.querySelectorAll('[data-share-mode]')];
   let shareMode = 'preview';
+  let shareReqSeq = 0;
 
   const getActiveSharePayload = () => {
     if (studioMode === 'visual' && visualApi.isInitialized()) {
@@ -1253,20 +1255,43 @@ document.addEventListener('DOMContentLoaded', async () => {
     return { kind: 'code', ...state };
   };
 
+  const buildFullPreviewHtmlForShortLink = (payload) => {
+    try {
+      const origin = window.location.origin;
+      const absAssets = (s = '') =>
+        String(s || '').replace(/(["'(])assets\/images\//g, `$1${origin}/assets/images/`);
+      const files = {};
+      Object.entries(payload.files || {}).forEach(([k, v]) => {
+        files[k] = absAssets(v);
+      });
+      return buildPreviewDocument({
+        files,
+        packages: payload.packages || [],
+        customCdns: payload.customCdns || [],
+        mockRoutes: payload.mockRoutes || [],
+        standalone: true,
+      });
+    } catch {
+      return '';
+    }
+  };
+
   const refreshShareOpen = async (viewMode) => {
+    const mySeq = ++shareReqSeq;
     const payload = getActiveSharePayload();
-    let url = '';
+    let longUrl = '';
     let imagesStripped = false;
 
     if (payload.kind === 'visual') {
       const strippedHtml = stripInlineDataImages(payload.html);
       const strippedCss = stripInlineDataImages(payload.extraCss || '');
       imagesStripped = strippedHtml.stripped || strippedCss.stripped;
-      url = await buildVisualShareUrl({
+      longUrl = await buildVisualShareUrl({
         tplId: payload.tplId,
         appendedBlocks: payload.appendedBlocks,
         name: payload.name,
         remixId: payload.remixId,
+        customPalette: payload.customPalette || null,
         html: strippedHtml.html,
         extraCss: strippedCss.html,
         viewMode,
@@ -1278,33 +1303,67 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (r.stripped) imagesStripped = true;
         lightFiles[fname] = r.html;
       });
-      url = await buildShareUrl({ ...payload, files: lightFiles }, viewMode);
+      longUrl = await buildShareUrl({ ...payload, files: lightFiles }, viewMode);
     }
 
-    if (shareUrlOut) shareUrlOut.value = url;
-    if (shareOpenLink) {
-      shareOpenLink.href = url;
-      shareOpenLink.hidden = false;
-    }
+    if (mySeq !== shareReqSeq) return;
+
     if (shareQrTitle) {
       shareQrTitle.textContent =
-        viewMode === 'preview' ? 'Telefondan Canlı Siteyi Test Et (QR)' : 'Düzenlenebilir Stüdyo Linki (QR)';
-    }
-    if (shareQrDesc) {
-      shareQrDesc.innerHTML =
-        (viewMode === 'preview'
-          ? 'QR kodu okuttuğunda yaptığın site doğrudan telefon ekranında <strong>tam ekran canlı önizleme</strong> olarak açılır. Hiçbir veri sunucuya gönderilmez.'
-          : 'Bu bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
-        (imagesStripped
-          ? '<br><br><strong style="color:var(--warn);">📷 Not:</strong> Yüklediğin fotoğraflar link/QR içine sığmaz; telefonda yer tutucu görsel görünür. Fotoğraflı tam siteyi yayınlamak için <strong>.ZIP İndir</strong> kullan.'
-          : '');
+        viewMode === 'preview' ? 'Telefondan Canlı Siteyi Test Et (Mini QR)' : 'Düzenlenebilir Stüdyo Linki (Mini QR)';
     }
 
-    const res = renderQrSvg(shareQrBox, url);
+    const needsShortening = longUrl.length > 135 || (imagesStripped && viewMode === 'preview');
+    if (needsShortening) {
+      if (shareUrlOut) shareUrlOut.value = 'Ultra-kısa yönlendirme linki & mini QR hazırlanıyor…';
+      if (shareMeta) shareMeta.textContent = 'Cloudflare Edge kısa yönlendirme bağlantısı üretiliyor…';
+      if (shareQrBox) {
+        shareQrBox.innerHTML =
+          '<div style="padding:26px 14px;font-size:0.75rem;color:var(--ink-2);text-align:center;">Kısa yönlendirme QR hazırlanıyor…</div>';
+      }
+    }
+
+    const fullHtml =
+      imagesStripped && viewMode === 'preview' ? buildFullPreviewHtmlForShortLink(payload) : '';
+    const shortRes = await shortenShareForQr({ url: longUrl, fullHtml, mode: viewMode });
+    if (mySeq !== shareReqSeq) return;
+
+    const finalUrl = shortRes.shortUrl || longUrl;
+    if (shareUrlOut) shareUrlOut.value = finalUrl;
+    if (shareOpenLink) {
+      shareOpenLink.href = finalUrl;
+      shareOpenLink.hidden = false;
+    }
+
+    if (shareQrDesc) {
+      if (shortRes.shortened) {
+        shareQrDesc.innerHTML =
+          (viewMode === 'preview'
+            ? 'Bu <strong>mini QR kodu</strong> okuttuğunda kısa yönlendirme bağlantısı (<code>/s/...</code>) telefonunu milisaniyede tam ekran canlı önizlemeye yönlendirir.'
+            : 'Bu kısa bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
+          (shortRes.withPhotos
+            ? '<br><br><strong style="color:var(--run);">✓ Yüklediğin fotoğraflar ve videolar bu kısa QR linkinde canlı olarak korunur!</strong>'
+            : '');
+      } else {
+        shareQrDesc.innerHTML =
+          (viewMode === 'preview'
+            ? 'QR kodu okuttuğunda yaptığın site doğrudan telefon ekranında <strong>tam ekran canlı önizleme</strong> olarak açılır.'
+            : 'Bu bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
+          (imagesStripped
+            ? '<br><br><strong style="color:var(--warn);">Not:</strong> Yerel test ortamında büyük fotoğraflar linke sığmaz; canlı <code>web.haking.tr</code> üzerinde otomatik kısa QR köprüsü devreye girer.'
+            : '');
+      }
+    }
+
+    const res = renderQrSvg(shareQrBox, finalUrl);
     if (shareMeta) {
-      shareMeta.textContent = res.ok
-        ? `✓ ${viewMode === 'preview' ? 'Mobil Canlı Önizleme' : 'Stüdyo Linki'} · ${url.length} karakter · ${res.modules}×${res.modules} net QR`
-        : `${url.length} karakter (QR için çok büyük — üstten kopyalayın)`;
+      if (res.ok) {
+        shareMeta.textContent = shortRes.shortened
+          ? `✓ Kısa Yönlendirme Linki · ${finalUrl.length} karakter · ${res.modules}×${res.modules} ultra net QR`
+          : `✓ ${viewMode === 'preview' ? 'Mobil Canlı Önizleme' : 'Stüdyo Linki'} · ${finalUrl.length} karakter · ${res.modules}×${res.modules} net QR`;
+      } else {
+        shareMeta.textContent = `${finalUrl.length} karakter (QR için çok büyük — üstten kopyalayın)`;
+      }
     }
   };
 
@@ -1351,18 +1410,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     try {
       const encUrl = await buildEncryptedShareUrl(getActiveSharePayload(), pw, 'studio');
-      if (shareUrlOut) shareUrlOut.value = encUrl;
+      const shortRes = await shortenShareForQr({ url: encUrl, mode: 'private' });
+      const finalEncUrl = shortRes.shortUrl || encUrl;
+      if (shareUrlOut) shareUrlOut.value = finalEncUrl;
       if (shareOpenLink) {
-        shareOpenLink.href = encUrl;
+        shareOpenLink.href = finalEncUrl;
         shareOpenLink.hidden = false;
       }
-      const res = renderQrSvg(shareQrBox, encUrl);
+      const res = renderQrSvg(shareQrBox, finalEncUrl);
       if (shareMeta) {
         shareMeta.textContent = res.ok
-          ? `🔒 AES-GCM 256 şifreli özel link · ${encUrl.length} karakter · QR hazır`
-          : `🔒 AES-GCM 256 şifreli özel link · ${encUrl.length} karakter`;
+          ? `AES-GCM 256 şifreli özel link · ${finalEncUrl.length} karakter · ${res.modules}×${res.modules} net QR`
+          : `AES-GCM 256 şifreli özel link · ${finalEncUrl.length} karakter`;
       }
-      showToast('AES-GCM 256 şifreli özel link oluşturuldu 🔒');
+      showToast('AES-GCM 256 şifreli kısa link ve QR oluşturuldu');
     } catch (e) {
       showToast('Şifreleme başarısız: ' + e.message);
     }

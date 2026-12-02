@@ -271,12 +271,14 @@ export async function decodeSharedHash(rawHash = window.location.hash || '', raw
       const d = JSON.parse(json);
       if (!d || typeof d.h !== 'string') return null;
       const remixId = d.r || 'swiss-paper';
+      const customPalette = d.cp && typeof d.cp === 'object' ? d.cp : null;
       const extraCss = typeof d.x === 'string' ? d.x : '';
-      const fullCss = `${buildBaseSiteCss(remixId).trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
+      const fullCss = `${buildBaseSiteCss(remixId, customPalette).trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
       return {
         kind: 'visual',
         name: d.n || 'TUVAL Görsel Site',
         remixId,
+        customPalette,
         html: d.h,
         extraCss,
         packages: [],
@@ -312,12 +314,14 @@ export async function decodeSharedHash(rawHash = window.location.hash || '', raw
       const d = JSON.parse(json);
       if (!d || typeof d.h !== 'string') return null;
       const remixId = d.r || 'swiss-paper';
+      const customPalette = d.cp && typeof d.cp === 'object' ? d.cp : null;
       const extraCss = typeof d.x === 'string' ? d.x : '';
-      const fullCss = `${buildBaseSiteCss(remixId).trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
+      const fullCss = `${buildBaseSiteCss(remixId, customPalette).trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
       return {
         kind: 'visual',
         name: d.n || 'TUVAL Görsel Site',
         remixId,
+        customPalette,
         html: d.h,
         extraCss,
         packages: [],
@@ -366,6 +370,7 @@ export async function buildVisualShareUrl({
   tplId = '',
   name = '',
   remixId = 'swiss-paper',
+  customPalette = null,
   html = '',
   extraCss = '',
   appendedBlocks = [],
@@ -375,7 +380,7 @@ export async function buildVisualShareUrl({
   const modeQs = viewMode === 'preview' ? 'view=preview' : 'mode=visual';
 
   // Strategy 1 & 2: Try Template-Delta encoding!
-  if (tplId) {
+  if (tplId && !customPalette) {
     const res = computeTemplateDelta({ tplId, remixId, name, html, extraCss, appendedBlocks });
     if (res) {
       if (res.isExactUnmodified) {
@@ -390,6 +395,7 @@ export async function buildVisualShareUrl({
 
   // Strategy 3: Full DEFLATE-RAW (#zv=) — ~2× smaller than LZString!
   const payload = { n: name || 'TUVAL Site', r: remixId, h: minifyHtmlForUrl(html) };
+  if (customPalette && customPalette.accent) payload.cp = customPalette;
   if (extraCss && extraCss.trim()) payload.x = extraCss.trim();
   const json = JSON.stringify(payload);
   const def = await deflateToB64Url(json);

@@ -11,7 +11,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SABLON_DIR = path.join(ROOT, 'sablon');
 const TODAY = '2026-12-02';
-const VER = '20261202-2';
+const VER = '20261202-3';
+const TOTAL_TPL = VISUAL_TEMPLATES.length + 6;
 
 fs.mkdirSync(SABLON_DIR, { recursive: true });
 
@@ -40,6 +41,12 @@ const CAT_GROUP = {
   'etkinlik-lansman': 'dijital',
   'kurs-egitim': 'dijital',
   'mobil-uygulama': 'dijital',
+  'diyetisyen-beslenme': 'saglik',
+  'cicekci-butik': 'isletme',
+  'oto-galeri-kiralama': 'isletme',
+  'pastane-tatlici': 'isletme',
+  'yazilim-freelancer': 'kisisel',
+  'oyun-espor-yayinci': 'dijital',
 };
 
 const CODE_STARTERS_META = [
@@ -225,7 +232,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
           {
             "@type": "Question",
             "name": "${esc(tpl.name)} şablonu gerçekten ücretsiz mi?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Evet. TUVAL üzerindeki tüm 24 kodsuz web sitesi şablonu %100 ücretsizdir, üyelik gerektirmez ve indirilen HTML/CSS dosyalarında hiçbir filigran bulunmaz." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Evet. TUVAL üzerindeki tüm ${VISUAL_TEMPLATES.length} kodsuz web sitesi şablonu %100 ücretsizdir, üyelik gerektirmez ve indirilen HTML/CSS dosyalarında hiçbir filigran bulunmaz." }
           },
           {
             "@type": "Question",
@@ -248,10 +255,10 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
     <div class="about-nav-inner">
       <a class="about-brand" href="../index.html">
         <img src="../assets/images/brand/logo-64.png?v=${VER}" alt="TUVAL logosu" width="34" height="34">
-        <div>TUVAL <small>30 Hazır Şablon</small></div>
+        <div>TUVAL <small>${TOTAL_TPL} Hazır Şablon</small></div>
       </a>
       <nav class="about-nav-links" aria-label="Ana menü">
-        <a class="abtn hide-mob" href="../sablonlar.html">Tüm Şablonlar (30)</a>
+        <a class="abtn hide-mob" href="../sablonlar.html">Tüm Şablonlar (${TOTAL_TPL})</a>
         <a class="abtn hide-mob" href="../kodsuz-site-yap.html">Kodsuz Tasarım</a>
         <a class="abtn hide-mob" href="../rehber.html">Yayın Rehberi</a>
         <a class="abtn hide-mob" href="../hakkinda.html">Hakkında</a>
@@ -266,7 +273,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
       <div class="wrap">
         <nav class="tpl-detail-bc" aria-label="Sayfa konumu">
           <a href="../index.html">TUVAL Stüdyo</a><span>›</span>
-          <a href="../sablonlar.html">30 Hazır Şablon</a><span>›</span>
+          <a href="../sablonlar.html">${TOTAL_TPL} Hazır Şablon</a><span>›</span>
           <strong>${esc(tpl.name)}</strong>
         </nav>
         <div class="hero-grid">
@@ -277,7 +284,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
             <div class="hero-ctas">
               <a class="abtn abtn-primary" href="../index.html?mode=visual&amp;tpl=${tpl.id}">Bu Şablonu Tuvalde Hemen Aç →</a>
               <a class="abtn abtn-run" href="../index.html?view=preview&amp;tpl=${tpl.id}" target="_blank" rel="noopener">Canlı Tam Ekran Önizle ↗</a>
-              <a class="abtn" href="../sablonlar.html">Diğer 23 Şablon</a>
+              <a class="abtn" href="../sablonlar.html">Diğer ${VISUAL_TEMPLATES.length - 1} Şablon</a>
             </div>
             <div class="pal-launch-row" aria-label="Renk paletiyle doğrudan aç">
               ${palLaunchHtml}
@@ -362,7 +369,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
       <span>© 2026 TUVAL by HaKING · <a href="mailto:web@haking.tr">web@haking.tr</a></span>
       <div class="about-footer-links">
         <a href="../index.html">Stüdyo</a>
-        <a href="../sablonlar.html">30 Şablon</a>
+        <a href="../sablonlar.html">${TOTAL_TPL} Şablon</a>
         <a href="../kodsuz-site-yap.html">Kodsuz Site</a>
         <a href="../rehber.html">Yayın Rehberi</a>
         <a href="../hakkinda.html">Hakkında</a>
@@ -421,8 +428,8 @@ const sablonlarHtml = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>30 Ücretsiz Hazır Web Sitesi &amp; Kod Şablonu Galerisi | TUVAL</title>
-  <meta name="description" content="24 fotoğraflı kodsuz web sitesi şablonu (Pro CV, Restoran QR Menü, Kuaför, Emlak, Butik Otel, Psikolog, Veteriner, Düğün, Nakliyat, Diş Kliniği, Hukuk, Spor, Oto Detailing, Ajans, Kafe, SaaS...) ve 6 React/Vue/Tailwind/Three.js kod şablonu — %100 ücretsiz.">
+  <title>${TOTAL_TPL} Ücretsiz Hazır Web Sitesi &amp; Kod Şablonu Galerisi | TUVAL</title>
+  <meta name="description" content="${VISUAL_TEMPLATES.length} fotoğraflı kodsuz web sitesi şablonu (Pro CV, Restoran QR Menü, Kuaför, Emlak, Butik Otel, Psikolog, Veteriner, Düğün, Nakliyat, Diyetisyen, Çiçekçi, Rent a Car, Yazılım Portföy, Yayıncı, Pastane, Diş Kliniği, Hukuk, Spor, Oto Detailing, Ajans, Kafe, SaaS...) ve 6 React/Vue/Tailwind/Three.js kod şablonu — %100 ücretsiz.">
   <meta name="keywords" content="ücretsiz html site şablonları, hazır web sitesi şablonları, fotoğraflı cv sitesi şablonu, restoran qr menü sitesi, kuaför berber web sitesi, emlak sitesi şablonu, psikolog web sitesi, butik otel sitesi, diş kliniği sitesi, hukuk bürosu şablonu, TUVAL">
   <meta name="author" content="Halit Güneş">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -432,8 +439,8 @@ const sablonlarHtml = `<!doctype html>
   <link rel="apple-touch-icon" href="assets/images/brand/apple-touch-icon.png?v=${VER}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://web.haking.tr/sablonlar.html">
-  <meta property="og:title" content="30 Ücretsiz Fotoğraflı Web Sitesi &amp; Kod Şablonu — TUVAL">
-  <meta property="og:description" content="24 sektöre özel kodsuz web sitesi şablonu + 6 framework başlangıç projesi — şablon içi renk paleti seçiciyle tek tıkla aç ve SEO .ZIP indir.">
+  <meta property="og:title" content="${TOTAL_TPL} Ücretsiz Fotoğraflı Web Sitesi &amp; Kod Şablonu — TUVAL">
+  <meta property="og:description" content="${VISUAL_TEMPLATES.length} sektöre özel kodsuz web sitesi şablonu + 6 framework başlangıç projesi — şablon içi renk paleti seçiciyle tek tıkla aç ve SEO .ZIP indir.">
   <meta property="og:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -447,9 +454,9 @@ const sablonlarHtml = `<!doctype html>
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": "TUVAL 30 Ücretsiz Web Sitesi ve Kod Şablonu",
+    "name": "TUVAL ${TOTAL_TPL} Ücretsiz Web Sitesi ve Kod Şablonu",
     "url": "https://web.haking.tr/sablonlar.html",
-    "description": "Kodsuz sürükle-bırak tuvalinde ve Monaco kod editöründe tek tıkla açılabilen 24 fotoğraflı web sitesi ve 6 framework başlangıç şablonu.",
+    "description": "Kodsuz sürükle-bırak tuvalinde ve Monaco kod editöründe tek tıkla açılabilen ${VISUAL_TEMPLATES.length} fotoğraflı web sitesi ve 6 framework başlangıç şablonu.",
     "mainEntity": {
       "@type": "ItemList",
       "numberOfItems": ${VISUAL_TEMPLATES.length},
@@ -465,7 +472,7 @@ ${VISUAL_TEMPLATES.map((t, idx) => `        { "@type": "ListItem", "position": $
     <div class="about-nav-inner">
       <a class="about-brand" href="index.html">
         <img src="assets/images/brand/logo-64.png?v=${VER}" alt="TUVAL logosu" width="34" height="34">
-        <div>TUVAL <small>30 Hazır Şablon</small></div>
+        <div>TUVAL <small>${TOTAL_TPL} Hazır Şablon</small></div>
       </a>
       <nav class="about-nav-links" aria-label="Ana menü">
         <a class="abtn hide-mob" href="kodsuz-site-yap.html">Kodsuz Site</a>
@@ -484,14 +491,14 @@ ${VISUAL_TEMPLATES.map((t, idx) => `        { "@type": "ListItem", "position": $
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">Ücretsiz · Ticari Kullanıma Uygun · 12 Palet + Özel WCAG Renk</span>
-          <h1 style="margin:10px 0 10px;font-size:clamp(1.8rem,3.4vw,2.5rem);line-height:1.15;">30 Hazır Web Sitesi &amp; Kod Şablonu</h1>
+          <h1 style="margin:10px 0 10px;font-size:clamp(1.8rem,3.4vw,2.5rem);line-height:1.15;">${TOTAL_TPL} Hazır Web Sitesi &amp; Kod Şablonu</h1>
           <p>Her görsel şablon gerçek sürükle-bırak tuvali, 43 modüler blok, sektöre özel akıllı alt sayfalar (Hakkımızda, Hizmetler, İletişim, Galeri, SSS) ve otomatik README'li SEO .ZIP export ile uyumludur.</p>
         </div>
 
         <div class="gallery-toolbar">
           <div class="filter-bar" role="tablist" aria-label="Şablon kategorileri">
-            <button type="button" class="filter-btn is-active" data-tpl-filter="all">Tümü (30)</button>
-            <button type="button" class="filter-btn" data-tpl-filter="visual">Kodsuz Siteler (24)</button>
+            <button type="button" class="filter-btn is-active" data-tpl-filter="all">Tümü (${TOTAL_TPL})</button>
+            <button type="button" class="filter-btn" data-tpl-filter="visual">Kodsuz Siteler (${VISUAL_TEMPLATES.length})</button>
             <button type="button" class="filter-btn" data-tpl-filter="isletme">İşletme &amp; Emlak</button>
             <button type="button" class="filter-btn" data-tpl-filter="saglik">Sağlık &amp; Hukuk</button>
             <button type="button" class="filter-btn" data-tpl-filter="kisisel">CV &amp; Portföy</button>
@@ -513,7 +520,7 @@ ${codeCardsHtml}
 
   <footer class="about-footer">
     <div class="wrap about-footer-inner">
-      <span>© 2026 TUVAL by HaKING · 30 Ücretsiz Şablon · <a href="mailto:web@haking.tr">web@haking.tr</a></span>
+      <span>© 2026 TUVAL by HaKING · ${TOTAL_TPL} Ücretsiz Şablon · <a href="mailto:web@haking.tr">web@haking.tr</a></span>
       <div class="about-footer-links">
         <a href="index.html">Stüdyo</a>
         <a href="kodsuz-site-yap.html">Kodsuz Site</a>
@@ -535,7 +542,7 @@ console.log('GENERATED sablonlar.html (30 templates)!');
 // 3. Regenerate image-enabled sitemap.xml (34 URLs: 10 core hubs + 24 dedicated /sablon/*.html landing pages!)
 const coreUrls = [
   { loc: 'https://web.haking.tr/', freq: 'weekly', prio: '1.0', img: 'https://web.haking.tr/assets/images/brand/og-web.png', title: 'TUVAL — Kodsuz Web Sitesi Oluşturucu ve Online Kod Stüdyosu' },
-  { loc: 'https://web.haking.tr/sablonlar.html', freq: 'weekly', prio: '0.96', img: 'https://web.haking.tr/assets/images/brand/poster-web.webp', title: '30 Ücretsiz Hazır Web Sitesi ve Kod Şablonu' },
+  { loc: 'https://web.haking.tr/sablonlar.html', freq: 'weekly', prio: '0.96', img: 'https://web.haking.tr/assets/images/brand/poster-web.webp', title: `${TOTAL_TPL} Ücretsiz Hazır Web Sitesi ve Kod Şablonu` },
   { loc: 'https://web.haking.tr/kodsuz-site-yap.html', freq: 'monthly', prio: '0.95' },
   { loc: 'https://web.haking.tr/ucretsiz-kod-editoru.html', freq: 'monthly', prio: '0.95' },
   { loc: 'https://web.haking.tr/cv-sitesi-yap.html', freq: 'monthly', prio: '0.93', img: 'https://web.haking.tr/assets/images/templates/cv-portrait.webp', title: 'Ücretsiz Fotoğraflı CV ve Portföy Web Sitesi' },
@@ -590,9 +597,9 @@ const llmsTxt = `# TUVAL (web.haking.tr) — Sıfırdan Sürükle-Bırak Kodsuz 
 > TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, sıfır takip çerezli, filigransız ve ücretsiz çift modlu web üretim platformudur.
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
-## Ana Sayfalar (10 Ana Hub + 24 Şablon Sayfası = 34 İndekslenebilir Sayfa)
-- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 43 blok, 64 ikon, 12 yerleşik stüdyo fotoğrafı, 24 hazır şablon, Otonom Çok Sayfalı Site Kurucu ve VS Code Monaco IDE tek sekmede.
-- [30 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 24 fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
+## Ana Sayfalar (10 Ana Hub + ${VISUAL_TEMPLATES.length} Şablon Sayfası = ${allUrls.length} İndekslenebilir Sayfa)
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 43 blok, 64 ikon, 12 yerleşik stüdyo fotoğrafı, ${VISUAL_TEMPLATES.length} hazır şablon, Cloudflare Edge kısa yönlendirmeli mini QR önizleme, Otonom Çok Sayfalı Site Kurucu ve VS Code Monaco IDE tek sekmede.
+- [${TOTAL_TPL} Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): ${VISUAL_TEMPLATES.length} fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
 - [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 0 kod bilgisiyle canlı YouTube/Google Harita gömme, Google Fonts, sağ tık menüsü ve SEO .ZIP çıktısı.
 - [Ücretsiz Fotoğraflı CV & Portföy Sitesi Yap](https://web.haking.tr/cv-sitesi-yap.html): Portre alanlı, yetenek barlı, deneyim geçmişli ve proje kartlı Pro CV şablonu.
 - [Ücretsiz İşletme Sitesi Yap](https://web.haking.tr/isletme-sitesi-yap.html): Restoran QR Menü, Kuaför, Butik Otel, Emlak, Psikolog, Veteriner, Düğün, Nakliyat, Kafe, Hukuk, Diş Kliniği, Spor, Oto Detailing ve Mimarlık şablonları.
@@ -602,7 +609,7 @@ const llmsTxt = `# TUVAL (web.haking.tr) — Sıfırdan Sürükle-Bırak Kodsuz 
 - [5 Dakikada Public Yayınlama Rehberi](https://web.haking.tr/rehber.html): Otomatik README.md + BASLANGIC-REHBERI.html ile Cloudflare Pages, Netlify Drop ve GitHub Pages'te ücretsiz HTTPS yayınlama.
 - [İletişim — Yardım, İş Birliği & Reklam](https://web.haking.tr/iletisim.html): web@haking.tr.
 
-## 24 Doğrudan Kullanılabilir Kodsuz Web Sitesi Şablonu
+## ${VISUAL_TEMPLATES.length} Doğrudan Kullanılabilir Kodsuz Web Sitesi Şablonu
 ${VISUAL_TEMPLATES.map(
   (t) => `- [${t.name}](https://web.haking.tr/sablon/${t.id}.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=${t.id})): ${t.desc}`
 ).join('\n')}

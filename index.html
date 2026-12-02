@@ -35,10 +35,10 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/vendor/grapes.min.css">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261202-2">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261202-2">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261202-2">
-  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261202-2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261202-3">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261202-3">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261202-3">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261202-3">
 
   <script src="assets/js/theme-init.js"></script>
 
@@ -54,7 +54,7 @@
   <script src="assets/vendor/prettier-postcss.js" defer></script>
   <script src="assets/vendor/prettier-babel.js" defer></script>
   <script src="assets/vendor/prettier-estree.js" defer></script>
-  <script type="module" src="assets/js/main.js?v=20261202-2"></script>
+  <script type="module" src="assets/js/main.js?v=20261202-3"></script>
 
   <script type="application/ld+json">
   {
@@ -76,7 +76,7 @@
 <body>
   <!-- Full-Screen Live Mobile Preview Shell (?view=preview...) -->
   <div class="live-preview-shell" id="live-preview-shell" hidden>
-    <iframe id="standalone-preview-frame" title="Canlı Mobil Site Önizleme" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+    <iframe id="standalone-preview-frame" title="Canlı Mobil Site Önizleme" sandbox="allow-scripts allow-modals allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe>
     <div class="live-preview-badge" id="live-preview-badge">
       <span>TUVAL Önizleme</span>
       <button type="button" id="lp-edit-btn">Stüdyoda Düzenle ✎</button>
@@ -116,7 +116,7 @@
       </div>
 
       <div class="topbar-right">
-        <a class="tbtn hide-lg" href="sablonlar.html" title="30 Ücretsiz Hazır Web Sitesi ve Kod Şablonu">
+        <a class="tbtn hide-lg" href="sablonlar.html" title="36 Ücretsiz Hazır Web Sitesi ve Kod Şablonu">
           <i data-lucide="layout-template"></i><span>Şablonlar</span>
         </a>
         <a class="tbtn hide-sm" href="hakkinda.html" title="TUVAL Hakkında, Kullanım Alanları & Karşılaştırma">
@@ -183,7 +183,7 @@
           <div class="visual-pane-tabs" role="tablist">
             <button type="button" class="vpane-tab is-active" data-vleft-tab="blocks">Bölümler</button>
             <button type="button" class="vpane-tab" data-vleft-tab="wizard">Otonom</button>
-            <button type="button" class="vpane-tab" data-vleft-tab="templates">Şablon (24)</button>
+            <button type="button" class="vpane-tab" data-vleft-tab="templates">Şablon (30)</button>
             <button type="button" class="vpane-tab" data-vleft-tab="remix">Paletler</button>
           </div>
           <div class="visual-pane-scroll">
@@ -241,7 +241,7 @@
                   <input id="qw-cta" type="text" placeholder="ör. Teklif Al →">
                 </label>
                 <label class="qw-field">
-                  <span>Sektör Şablonu (24 Hazır)</span>
+                  <span>Sektör Şablonu (30 Hazır)</span>
                   <select id="qw-tpl"></select>
                 </label>
                 <label class="qw-field">
@@ -264,7 +264,7 @@
               <label for="vtpl-search" class="sr-only">Şablon ara</label>
               <input id="vtpl-search" class="panel-search" type="search" placeholder="Şablon ara (CV, kafe, klinik, hukuk...)..." style="margin-bottom:6px;">
               <div class="vtpl-filter-bar" role="tablist">
-                <button type="button" class="vblock-cat-btn is-active" data-vtpl-cat="all">Tümü (24)</button>
+                <button type="button" class="vblock-cat-btn is-active" data-vtpl-cat="all">Tümü (30)</button>
                 <button type="button" class="vblock-cat-btn" data-vtpl-cat="isletme">İşletme</button>
                 <button type="button" class="vblock-cat-btn" data-vtpl-cat="kisisel">CV / Portföy</button>
                 <button type="button" class="vblock-cat-btn" data-vtpl-cat="saglik">Sağlık / Hukuk</button>
@@ -656,7 +656,7 @@
     <footer class="statusbar">
       <div class="status-group">
         <span id="file-lang-status">TUVAL · Kodsuz Tasarım Tuvali</span>
-        <span id="cursor-pos" class="hide-sm">Otonom Kurucu · 24 Şablon · Son 3 Yerel Proje</span>
+        <span id="cursor-pos" class="hide-sm">Otonom Kurucu · 30 Şablon · Son 3 Yerel Proje</span>
         <span id="diag-status" style="color:var(--run);font-weight:700;">0 Hata</span>
         <label class="auto-toggle" id="auto-run-wrap" hidden><input id="auto-run-chk" type="checkbox" checked> Otomatik Çalıştır</label>
       </div>
