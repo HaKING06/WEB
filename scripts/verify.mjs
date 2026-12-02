@@ -63,6 +63,7 @@ const requiredFiles = [
   'assets/js/modules/site-audit.js',
   'assets/js/modules/project-store.js',
   'assets/vendor/grapes.min.js',
+  'assets/vendor/grapesjs-touch.min.js',
   'assets/vendor/grapes.min.css',
   'assets/vendor/jszip.min.js',
   'assets/vendor/lz-string.min.js',
@@ -85,6 +86,12 @@ const requiredFiles = [
   'assets/images/templates/boutique-product.webp',
   'assets/images/templates/workspace-laptop.webp',
   'assets/images/templates/editorial-grid.webp',
+  'assets/images/templates/architecture-interior.webp',
+  'assets/images/templates/clinic-wellness.webp',
+  'assets/images/templates/fitness-studio.webp',
+  'assets/images/templates/auto-detailing.webp',
+  'assets/images/templates/culinary-dining.webp',
+  'assets/images/templates/team-creative.webp',
 ];
 
 for (const rel of requiredFiles) {

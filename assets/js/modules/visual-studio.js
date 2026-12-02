@@ -7,7 +7,14 @@
 // - Live Site Health, SEO, Broken-Link & Google SERP Auditor with 1-Click Focus & Auto-Fix!
 // - Entrance Animations + Brand-Harmonized Color Swatches + 10-Second Quick Brand Wizard!
 
-import { VISUAL_BLOCKS, QUICK_ICONS } from '../data/visual-blocks.js';
+import {
+  VISUAL_BLOCKS,
+  QUICK_ICONS,
+  STOCK_MEDIA_LIBRARY,
+  GOOGLE_FONT_PRESETS,
+  GRADIENT_PRESETS,
+  SHADOW_PRESETS,
+} from '../data/visual-blocks.js';
 import {
   BRAND_REMIX_THEMES,
   VISUAL_TEMPLATES,
@@ -42,9 +49,67 @@ const TAG_LABELS_TR = {
   details: 'Açılır Soru (SSS)',
   summary: 'Soru Başlığı',
   hr: 'Ayırıcı Çizgi',
+  ul: 'Madde Listesi',
+  li: 'Liste Maddesi',
+  table: 'Karşılaştırma Tablosu',
+  iframe: 'Gömülü Medya',
+  svg: 'Vektör İkon',
 };
 
 const ANIM_CLASSES = ['tv-anim-fade', 'tv-anim-up', 'tv-anim-zoom', 'tv-anim-float'];
+const HOVER_CLASSES = ['tv-hover-lift', 'tv-hover-scale', 'tv-hover-glow'];
+
+function toVideoEmbedUrl(raw = '') {
+  const s = String(raw || '').trim();
+  if (!s) return 'https://www.youtube.com/embed/LXb3EKWsInQ';
+  if (/youtube\.com\/embed\//i.test(s) || /player\.vimeo\.com\/video\//i.test(s)) return s;
+  const ytWatch = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+  if (ytWatch) return `https://www.youtube.com/embed/${ytWatch[1]}`;
+  const vm = s.match(/vimeo\.com\/(?:video\/)?(\d{5,})/);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+  return s;
+}
+
+function toGoogleMapEmbedUrl(query = '') {
+  const q = String(query || 'İstanbul, Türkiye').trim() || 'İstanbul, Türkiye';
+  return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+}
+
+function parseRotateDeg(transformStr = '') {
+  const m = String(transformStr || '').match(/rotate\(\s*(-?\d+(?:\.\d+)?)deg\s*\)/i);
+  return m ? Math.round(parseFloat(m[1]) || 0) : 0;
+}
+
+function buildTransformString(x, y, deg) {
+  const parts = [];
+  if (x !== 0 || y !== 0) parts.push(`translate(${x}px, ${y}px)`);
+  if (deg !== 0) parts.push(`rotate(${deg}deg)`);
+  return parts.join(' ');
+}
+
+function ensureCanvasGoogleFont(frameDoc, fontId) {
+  if (!frameDoc?.head || !fontId) return;
+  const preset = GOOGLE_FONT_PRESETS.find((f) => f.id === fontId);
+  if (!preset) return;
+  const linkId = `tv-gfont-${preset.id.replace(/\s+/g, '-').toLowerCase()}`;
+  if (frameDoc.getElementById(linkId)) return;
+  const link = frameDoc.createElement('link');
+  link.id = linkId;
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${preset.importName}&display=swap`;
+  frameDoc.head.appendChild(link);
+}
+
+function buildGoogleFontImportsCss(rawCss = '') {
+  const imports = [];
+  GOOGLE_FONT_PRESETS.forEach((f) => {
+    if (f.id === 'Plus Jakarta Sans') return;
+    if (rawCss.includes(f.id)) {
+      imports.push(`@import url('https://fonts.googleapis.com/css2?family=${f.importName}&display=swap');`);
+    }
+  });
+  return imports.length ? `${imports.join('\n')}\n` : '';
+}
 
 function rgbToHex(val) {
   if (!val) return '#161614';
@@ -185,6 +250,10 @@ export function createVisualStudio({
   let freeDragOn = false;
   let auditTimer = null;
   let suppressMutation = false;
+  let copiedStyleObj = null;
+  let mediaModalCtx = { mode: 'insert', targetComp: null };
+  let mediaCatFilter = 'Tümü';
+  let activeDropPlan = null;
 
   // Multi-Page Site State (Ana Sayfa + unlimited sub-pages, 2-way synced with Code IDE!)
   let pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: VISUAL_TEMPLATES[0].html, css: '' }];
@@ -264,6 +333,12 @@ export function createVisualStudio({
         ed.Css?.clear();
       } catch {}
       ed.setStyle(`${baseCss}${pageExtraCss ? `\n${pageExtraCss}` : ''}`);
+      const frameDoc = ed.Canvas?.getDocument?.();
+      if (frameDoc && pageExtraCss) {
+        GOOGLE_FONT_PRESETS.forEach((f) => {
+          if (pageExtraCss.includes(f.id)) ensureCanvasGoogleFont(frameDoc, f.id);
+        });
+      }
     } finally {
       suppressMutation = false;
     }
@@ -529,22 +604,147 @@ export function createVisualStudio({
     markDirty(false);
   };
 
-  const setTranslateXY = (comp, x, y) => {
+  const setTransformXYDeg = (comp, x, y, deg) => {
     if (!comp) return;
-    if (x === 0 && y === 0) {
-      comp.removeStyle('transform');
-    } else {
-      comp.addStyle({ transform: `translate(${x}px, ${y}px)` });
-    }
+    const tr = buildTransformString(x, y, deg);
+    if (!tr) comp.removeStyle('transform');
+    else comp.addStyle({ transform: tr });
     const xLbl = document.getElementById('ei-tx-val');
     const yLbl = document.getElementById('ei-ty-val');
+    const rLbl = document.getElementById('ei-rot-val');
     const xRng = document.getElementById('ei-tx-range');
     const yRng = document.getElementById('ei-ty-range');
+    const rRng = document.getElementById('ei-rot-range');
     if (xLbl) xLbl.textContent = `${x}px`;
     if (yLbl) yLbl.textContent = `${y}px`;
+    if (rLbl) rLbl.textContent = `${deg}°`;
     if (xRng) xRng.value = String(Math.max(-260, Math.min(260, x)));
     if (yRng) yRng.value = String(Math.max(-160, Math.min(160, y)));
+    if (rRng) rRng.value = String(Math.max(-15, Math.min(15, deg)));
     markDirty(false);
+  };
+
+  const setTranslateXY = (comp, x, y) => {
+    if (!comp) return;
+    const deg = parseRotateDeg(comp.getStyle()?.transform || '');
+    setTransformXYDeg(comp, x, y, deg);
+  };
+
+  // Interactive DOM Breadcrumb Trail at bottom of artboard
+  const renderBreadcrumb = (comp) => {
+    const trail = document.getElementById('v-bc-trail');
+    if (!trail) return;
+    if (!comp || comp.get('type') === 'wrapper') {
+      trail.innerHTML =
+        '<span class="v-bc-hint">İpucu: Soldan tuvale sürükle-bırak · Masaüstünden fotoğraf bırak · Sağ tıkla hızlı menü aç</span>';
+      return;
+    }
+    const chain = [];
+    let cur = comp;
+    while (cur && cur.get('type') !== 'wrapper' && chain.length < 7) {
+      chain.unshift(cur);
+      cur = cur.parent();
+    }
+    const parts = [
+      `<button type="button" class="v-bc-pill" data-bc-idx="-1">Sayfa</button>`,
+      ...chain.map((c, idx) => {
+        const tag = (c.get('tagName') || 'div').toLowerCase();
+        const name = TAG_LABELS_TR[tag] || tag;
+        const isLast = idx === chain.length - 1;
+        return `<span class="v-bc-sep">›</span><button type="button" class="v-bc-pill${isLast ? ' is-current' : ''}" data-bc-idx="${idx}">${name.split(' (')[0]}</button>`;
+      }),
+    ];
+    trail.innerHTML = parts.join('');
+    trail._chain = chain;
+  };
+
+  const hideContextMenu = () => {
+    const m = document.getElementById('canvas-ctx-menu');
+    if (m) m.hidden = true;
+  };
+
+  const openContextMenu = (comp, clientX, clientY) => {
+    const m = document.getElementById('canvas-ctx-menu');
+    if (!m || !comp || comp.get('type') === 'wrapper') return;
+    const pasteBtn = document.getElementById('ctx-paste-style-btn');
+    if (pasteBtn) pasteBtn.disabled = !copiedStyleObj;
+    m.hidden = false;
+    const mw = m.offsetWidth || 220;
+    const mh = m.offsetHeight || 310;
+    const left = Math.max(8, Math.min(window.innerWidth - mw - 8, clientX));
+    const top = Math.max(8, Math.min(window.innerHeight - mh - 8, clientY));
+    m.style.left = `${left}px`;
+    m.style.top = `${top}px`;
+  };
+
+  const copyStyleFrom = (comp) => {
+    if (!comp || comp.get('type') === 'wrapper') return;
+    const st = { ...(comp.getStyle() || {}) };
+    delete st.transform;
+    const classes = (comp.getClasses ? comp.getClasses() : []).filter(
+      (c) => ANIM_CLASSES.includes(c) || HOVER_CLASSES.includes(c)
+    );
+    copiedStyleObj = { style: st, classes };
+    showToast('Öğe stili kopyalandı — başka bir öğeye yapıştırabilirsin');
+  };
+
+  const pasteStyleTo = (comp) => {
+    if (!comp || comp.get('type') === 'wrapper' || !copiedStyleObj) return;
+    comp.addStyle({ ...copiedStyleObj.style });
+    [...ANIM_CLASSES, ...HOVER_CLASSES].forEach((c) => comp.removeClass(c));
+    copiedStyleObj.classes.forEach((c) => comp.addClass(c));
+    renderEasyInspector(comp);
+    markDirty(false);
+    showToast('Kopyalanan stil uygulandı ✓');
+  };
+
+  const applyComponentAction = (comp, act) => {
+    const ed = editor;
+    if (!comp || !ed || comp.get('type') === 'wrapper') return;
+    const parent = comp.parent();
+    if (act === 'parent') {
+      if (parent && parent.get('type') !== 'wrapper') ed.select(parent);
+      else ed.select(null);
+    } else if (act === 'insert-after') {
+      openQuickInsertModal();
+    } else if (act === 'copy-style') {
+      copyStyleFrom(comp);
+    } else if (act === 'paste-style') {
+      pasteStyleTo(comp);
+    } else if (act === 'del') {
+      comp.remove();
+      renderEasyInspector(null);
+      markDirty(false);
+      showToast('Öğe silindi (Geri almak için Ctrl+Z)');
+    } else if (act === 'dup' && parent) {
+      const idx = comp.index();
+      const clone = comp.clone();
+      parent.components().add(clone, { at: idx + 1 });
+      ed.select(clone);
+      markDirty(false);
+      showToast('Öğe çoğaltıldı ✓');
+    } else if ((act === 'up' || act === 'down') && parent) {
+      const col = parent.components();
+      const idx = comp.index();
+      const nextIdx = act === 'up' ? Math.max(0, idx - 1) : Math.min(col.length - 1, idx + 1);
+      if (nextIdx !== idx) {
+        comp.move(parent, { at: nextIdx });
+        ed.select(comp);
+        markDirty(false);
+      }
+    } else if (act === 'front' || act === 'back') {
+      const curZ = parseInt(comp.getStyle()?.['z-index'] || '0', 10) || 0;
+      const nextZ = act === 'front' ? curZ + 1 : Math.max(-2, curZ - 1);
+      comp.addStyle({ position: comp.getStyle()?.position || 'relative', 'z-index': String(nextZ) });
+      markDirty(false);
+      showToast(act === 'front' ? `Öne getirildi (Z-Index: ${nextZ})` : `Arkaya gönderildi (Z-Index: ${nextZ})`);
+    } else if (act === 'reset-style') {
+      comp.setStyle({});
+      [...ANIM_CLASSES, ...HOVER_CLASSES].forEach((c) => comp.removeClass(c));
+      renderEasyInspector(comp);
+      markDirty(false);
+      showToast('Öğe stili sıfırlandı');
+    }
   };
 
   const renderEasyInspector = (comp) => {
@@ -586,10 +786,42 @@ export function createVisualStudio({
     const attrs = comp.getAttributes() || {};
 
     const isImg = tag === 'img' || comp.is('image');
-    const canLink = ['a', 'button', 'img', 'div', 'span'].includes(tag);
+    const classes = comp.getClasses ? comp.getClasses() : [];
+    const parentCls = comp.parent()?.getClasses ? comp.parent().getClasses() : [];
+    const videoBoxComp =
+      attrs['data-tv-video'] !== undefined || classes.includes('tv-video-frame')
+        ? comp
+        : tag === 'iframe' && (comp.parent()?.getAttributes?.()?.['data-tv-video'] !== undefined || parentCls.includes('tv-video-frame'))
+          ? comp.parent()
+          : null;
+    const mapBoxComp =
+      attrs['data-tv-map'] !== undefined || classes.includes('tv-map-frame')
+        ? comp
+        : tag === 'iframe' && (comp.parent()?.getAttributes?.()?.['data-tv-map'] !== undefined || parentCls.includes('tv-map-frame'))
+          ? comp.parent()
+          : null;
+    const progressComp =
+      attrs['data-tv-progress'] !== undefined || classes.includes('tv-progress-box')
+        ? comp
+        : comp.parent()?.getAttributes?.()?.['data-tv-progress'] !== undefined
+          ? comp.parent()
+          : null;
+    const isContainerLike =
+      !isImg &&
+      !videoBoxComp &&
+      !mapBoxComp &&
+      (['section', 'header', 'footer'].includes(tag) ||
+        classes.some((c) => ['tv-grid-2', 'tv-grid-3', 'tv-grid-4', 'tv-grid-sidebar', 'tv-card', 'tv-box', 'tv-cta-box', 'tv-cover-hero', 'tv-wrap'].includes(c)));
+    const gridComp = classes.some((c) => ['tv-grid-2', 'tv-grid-3', 'tv-grid-4'].includes(c))
+      ? comp
+      : comp.find?.('.tv-grid-2, .tv-grid-3, .tv-grid-4')?.[0] || null;
+
+    const canLink = ['a', 'button', 'img', 'div', 'span'].includes(tag) && !videoBoxComp && !mapBoxComp;
     const hasOnlyTextChildren =
       !isImg &&
-      !['section', 'header', 'footer', 'nav', 'form', 'hr'].includes(tag) &&
+      !videoBoxComp &&
+      !mapBoxComp &&
+      !['section', 'header', 'footer', 'nav', 'form', 'hr', 'ul', 'table', 'iframe', 'svg'].includes(tag) &&
       comp.components().every((ch) => ch.is('textnode') || ch.get('type') === 'textnode');
     const currentText = hasOnlyTextChildren ? (el?.innerText || el?.textContent || '').trim() : '';
     const currentHref = attrs.href || attrs['data-href'] || '';
@@ -599,19 +831,30 @@ export function createVisualStudio({
     const fontSizePx = parsePx(style['font-size'] || cs?.fontSize, 16);
     const radiusPx = parsePx(style['border-radius'] || cs?.borderRadius, 0);
     const padPx = parsePx(style['padding'] || style['padding-top'] || cs?.paddingTop, 0);
+    const marYPx = parsePx(style['margin-top'] || cs?.marginTop, 0);
+    const borderW = parsePx(style['border-width'] || cs?.borderWidth, 0);
+    const borderColorHex = rgbToHex(style['border-color'] || cs?.borderColor || '#2f5bff');
+    const opacityPct = Math.round((parseFloat(style.opacity ?? cs?.opacity ?? '1') || 1) * 100);
     const fontWeight = String(style['font-weight'] || cs?.fontWeight || '400');
     const textAlign = String(style['text-align'] || cs?.textAlign || 'left');
     const textColorHex = rgbToHex(style['color'] || cs?.color || '#161614');
     const bgColorHex = rgbToHex(style['background-color'] || cs?.backgroundColor || '#ffffff');
+    const currentFontFam = String(style['font-family'] || cs?.fontFamily || '');
+    const activeFontId = GOOGLE_FONT_PRESETS.find((f) => currentFontFam.includes(f.id))?.id || '';
     const { x: tx, y: ty } = parseTranslateXY(style['transform'] || cs?.transform || '');
-    const classes = comp.getClasses ? comp.getClasses() : [];
+    const rotDeg = parseRotateDeg(style['transform'] || '');
     const activeAnim = ANIM_CLASSES.find((c) => classes.includes(c)) || '';
+    const activeHover = HOVER_CLASSES.find((c) => classes.includes(c)) || '';
     const swatches = getCurrentPaletteSwatches();
 
     const pageChips = pages
       .filter((_, i) => i !== activePageIdx)
       .map((p) => `<button type="button" class="ei-link-chip" data-ei-qlink="${p.filename}">${p.title}</button>`)
       .join('');
+
+    const curVideoVal = videoBoxComp ? videoBoxComp.getAttributes()?.['data-tv-video'] || '' : '';
+    const curMapVal = mapBoxComp ? mapBoxComp.getAttributes()?.['data-tv-map'] || 'İstanbul, Türkiye' : '';
+    const curProgVal = progressComp ? parseInt(progressComp.getAttributes()?.['data-tv-progress'] || '85', 10) || 85 : 85;
 
     host.innerHTML = `
       <div class="ei-card">
@@ -621,12 +864,47 @@ export function createVisualStudio({
             <strong>${label}</strong>
           </div>
           <div class="ei-act-row">
+            <button type="button" class="mini-icon-btn" data-ei-act="parent" title="Üst Kapsayıcıyı Seç (Esc)">↖</button>
             <button type="button" class="mini-icon-btn" data-ei-act="up" title="Yukarı Taşı">↑</button>
             <button type="button" class="mini-icon-btn" data-ei-act="down" title="Aşağı Taşı">↓</button>
-            <button type="button" class="mini-icon-btn" data-ei-act="dup" title="Çoğalt">⧉</button>
-            <button type="button" class="mini-icon-btn ei-del-btn" data-ei-act="del" title="Sil">✕</button>
+            <button type="button" class="mini-icon-btn" data-ei-act="dup" title="Çoğalt (Ctrl+D)">⧉</button>
+            <button type="button" class="mini-icon-btn ei-del-btn" data-ei-act="del" title="Sil (Del)">✕</button>
           </div>
         </div>
+
+        <div class="ei-style-copy-row">
+          <button type="button" class="tbtn tbtn-xs" data-ei-act="copy-style" style="height:26px;">Stili Kopyala</button>
+          <button type="button" class="tbtn tbtn-xs" data-ei-act="paste-style" style="height:26px;" ${copiedStyleObj ? '' : 'disabled'}>Stili Yapıştır</button>
+        </div>
+
+        ${
+          videoBoxComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Canlı Video Linki (YouTube / Vimeo)</span>
+                <input id="ei-video-url" type="text" value="${curVideoVal.replace(/"/g, '&quot;')}" placeholder="https://youtube.com/watch?v=...">
+                <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-video-apply" style="height:28px;width:100%;">Videoyu Güncelle</button>
+              </div>`
+            : ''
+        }
+
+        ${
+          mapBoxComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Canlı Google Harita Adresi</span>
+                <input id="ei-map-query" type="text" value="${curMapVal.replace(/"/g, '&quot;')}" placeholder="ör. Kadıköy, İstanbul">
+                <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-map-apply" style="height:28px;width:100%;">Haritayı Güncelle</button>
+              </div>`
+            : ''
+        }
+
+        ${
+          progressComp
+            ? `<div class="ei-field ei-field-highlight">
+                <div class="ei-row-between"><span>Yetenek / İlerleme Yüzdesi</span><code id="ei-prog-val">%${curProgVal}</code></div>
+                <input id="ei-prog-range" type="range" min="5" max="100" value="${Math.min(100, Math.max(5, curProgVal))}">
+              </div>`
+            : ''
+        }
 
         ${
           hasOnlyTextChildren
@@ -660,19 +938,52 @@ export function createVisualStudio({
           isImg
             ? `<div class="ei-field ei-field-highlight">
                 <span>Görsel / Fotoğraf</span>
-                <label class="tbtn tbtn-cyan tbtn-xs" style="width:100%;cursor:pointer;height:30px;">
-                  Bilgisayardan Fotoğraf Yükle
-                  <input id="ei-img-file" type="file" accept="image/*" hidden>
-                </label>
+                <div class="ei-mini-grid-2">
+                  <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-open-stock-btn" style="height:29px;">Stüdyo (12)</button>
+                  <label class="tbtn tbtn-xs" style="cursor:pointer;height:29px;">
+                    PC Yükle
+                    <input id="ei-img-file" type="file" accept="image/*" hidden>
+                  </label>
+                </div>
                 <input id="ei-img-src" type="text" value="${currentSrc.startsWith('data:') ? '(Yerel fotoğraf yüklendi)' : currentSrc.replace(/"/g, '&quot;')}" placeholder="https://... görsel adresi">
                 <input id="ei-img-alt" type="text" value="${(attrs.alt || '').replace(/"/g, '&quot;')}" placeholder="Google SEO görsel açıklaması (alt)">
+                <div class="ei-row-between" style="margin-top:2px;"><span>Kırpma / Oran</span></div>
+                <div class="ei-mini-grid-4">
+                  <button type="button" class="ei-seg" data-ei-img-ratio="auto">Oto</button>
+                  <button type="button" class="ei-seg" data-ei-img-ratio="16/9">16:9</button>
+                  <button type="button" class="ei-seg" data-ei-img-ratio="1/1">1:1</button>
+                  <button type="button" class="ei-seg" data-ei-img-ratio="circle">Daire</button>
+                </div>
+              </div>`
+            : ''
+        }
+
+        ${
+          isContainerLike
+            ? `<div class="ei-field">
+                <span>Düzen, Sütun &amp; Arka Plan Fotoğrafı</span>
+                ${
+                  gridComp
+                    ? `<div class="ei-mini-grid-4">
+                        <button type="button" class="ei-seg" data-ei-cols="1">1 Sütun</button>
+                        <button type="button" class="ei-seg" data-ei-cols="2">2 Sütun</button>
+                        <button type="button" class="ei-seg" data-ei-cols="3">3 Sütun</button>
+                        <button type="button" class="ei-seg" data-ei-cols="4">4 Sütun</button>
+                      </div>
+                      <button type="button" class="tbtn tbtn-xs" data-ei-add-grid-card="1" style="width:100%;height:27px;">+ Bu Izgaraya Yeni Kart Ekle</button>`
+                    : ''
+                }
+                <div class="ei-mini-grid-2">
+                  <button type="button" class="tbtn tbtn-xs" id="ei-sec-bg-photo-btn" style="height:27px;">Arka Plan Fotoğrafı</button>
+                  <button type="button" class="tbtn tbtn-xs" id="ei-sec-bg-clear-btn" style="height:27px;">Fotoyu Kaldır</button>
+                </div>
               </div>`
             : ''
         }
 
         <div class="ei-field">
           <div class="ei-row-between">
-            <span>Konum &amp; Sağa/Sola Oynat</span>
+            <span>Konum, Döndür &amp; Katman</span>
             <button type="button" class="ei-mini-link" data-ei-nudge="reset">Sıfırla</button>
           </div>
           <div class="ei-nudge-pad">
@@ -685,12 +996,23 @@ export function createVisualStudio({
           <input id="ei-tx-range" type="range" min="-260" max="260" step="2" value="${Math.max(-260, Math.min(260, tx))}">
           <div class="ei-row-between"><span>Dikey (Y)</span><code id="ei-ty-val">${ty}px</code></div>
           <input id="ei-ty-range" type="range" min="-160" max="160" step="2" value="${Math.max(-160, Math.min(160, ty))}">
+          <div class="ei-row-between"><span>Döndür (Açı)</span><code id="ei-rot-val">${rotDeg}°</code></div>
+          <input id="ei-rot-range" type="range" min="-15" max="15" step="1" value="${Math.max(-15, Math.min(15, rotDeg))}">
+          <div class="ei-mini-grid-2" style="margin-top:4px;">
+            <button type="button" class="tbtn tbtn-xs" data-ei-act="front" style="height:25px;">Öne Getir (Z+)</button>
+            <button type="button" class="tbtn tbtn-xs" data-ei-act="back" style="height:25px;">Arkaya Gönder (Z-)</button>
+          </div>
         </div>
 
         ${
           !isImg
             ? `<div class="ei-field">
-                <div class="ei-row-between"><span>Yazı Boyutu</span><code id="ei-fs-val">${fontSizePx}px</code></div>
+                <span>Google Yazı Tipi</span>
+                <select id="ei-font-select" class="zoom-select" style="width:100%;height:28px;">
+                  <option value="">Varsayılan Tema Fontu</option>
+                  ${GOOGLE_FONT_PRESETS.map((f) => `<option value="${f.id}"${activeFontId === f.id ? ' selected' : ''}>${f.label}</option>`).join('')}
+                </select>
+                <div class="ei-row-between" style="margin-top:4px;"><span>Yazı Boyutu</span><code id="ei-fs-val">${fontSizePx}px</code></div>
                 <input id="ei-fs-range" type="range" min="12" max="72" value="${Math.min(72, Math.max(12, fontSizePx))}">
                 <div class="ei-seg-row">
                   <button type="button" class="ei-seg${Number(fontWeight) < 600 ? ' is-active' : ''}" data-ei-fw="400">Normal</button>
@@ -714,24 +1036,53 @@ export function createVisualStudio({
         }
 
         <div class="ei-field">
-          <div class="ei-row-between"><span>Arka Plan Rengi</span><input id="ei-bg-pick" type="color" value="${bgColorHex}" class="ei-color-input"></div>
+          <div class="ei-row-between"><span>Arka Plan &amp; Gradyanlar</span><input id="ei-bg-pick" type="color" value="${bgColorHex}" class="ei-color-input"></div>
           <div class="ei-swatches">
             <button type="button" class="ei-swatch ei-swatch-none" data-ei-bg="transparent" title="Şeffaf">∅</button>
             ${swatches.map((c) => `<button type="button" class="ei-swatch" data-ei-bg="${c}" style="background:${c};" title="${c}"></button>`).join('')}
           </div>
+          <div class="ei-grad-grid" style="margin-top:4px;">
+            ${GRADIENT_PRESETS.map((g) => `<button type="button" class="ei-grad-chip" data-ei-grad="${g.id}" title="Gradyan: ${g.label}" style="background:${g.css === 'none' ? 'var(--bg-panel)' : g.css};">${g.id === 'none' ? 'Düz' : ''}</button>`).join('')}
+          </div>
         </div>
 
         <div class="ei-field">
-          <div class="ei-row-between"><span>Köşe Yuvarlaklığı</span><code id="ei-rad-val">${radiusPx}px</code></div>
-          <input id="ei-rad-range" type="range" min="0" max="44" value="${Math.min(44, Math.max(0, radiusPx))}">
+          <span>Genişlik, Boşluk &amp; Köşe</span>
+          <div class="ei-mini-grid-4">
+            <button type="button" class="ei-seg" data-ei-width="auto">Oto</button>
+            <button type="button" class="ei-seg" data-ei-width="100%">%100</button>
+            <button type="button" class="ei-seg" data-ei-width="75%">%75</button>
+            <button type="button" class="ei-seg" data-ei-width="50%">%50</button>
+          </div>
+          <div class="ei-row-between" style="margin-top:4px;"><span>Köşe Yuvarlaklığı</span><code id="ei-rad-val">${radiusPx}px</code></div>
+          <input id="ei-rad-range" type="range" min="0" max="48" value="${Math.min(48, Math.max(0, radiusPx))}">
           <div class="ei-row-between" style="margin-top:4px;"><span>İç Boşluk (Padding)</span><code id="ei-pad-val">${padPx}px</code></div>
           <input id="ei-pad-range" type="range" min="0" max="80" value="${Math.min(80, Math.max(0, padPx))}">
+          <div class="ei-row-between" style="margin-top:4px;"><span>Üst/Alt Dış Boşluk</span><code id="ei-my-val">${marYPx}px</code></div>
+          <input id="ei-my-range" type="range" min="0" max="80" value="${Math.min(80, Math.max(0, marYPx))}">
         </div>
 
         <div class="ei-field">
-          <span>Giriş Animasyonu</span>
+          <span>Gölge, Kenarlık &amp; Şeffaflık</span>
+          <div class="ei-seg-row">
+            ${SHADOW_PRESETS.map((s) => `<button type="button" class="ei-seg" data-ei-shadow="${s.id}">${s.label}</button>`).join('')}
+          </div>
+          <div class="ei-row-between" style="margin-top:4px;"><span>Kenarlık: <code id="ei-bw-val">${borderW}px</code></span><input id="ei-bc-pick" type="color" value="${borderColorHex}" class="ei-color-input"></div>
+          <input id="ei-bw-range" type="range" min="0" max="6" value="${Math.min(6, Math.max(0, borderW))}">
+          <div class="ei-row-between" style="margin-top:4px;"><span>Şeffaflık (Opacity)</span><code id="ei-op-val">%${opacityPct}</code></div>
+          <input id="ei-op-range" type="range" min="20" max="100" value="${Math.min(100, Math.max(20, opacityPct))}">
+        </div>
+
+        <div class="ei-field">
+          <span>Hover &amp; Giriş Animasyonu</span>
+          <select id="ei-hover-select" class="zoom-select" style="width:100%;height:28px;margin-bottom:5px;">
+            <option value=""${activeHover === '' ? ' selected' : ''}>Hover Efekti: Yok</option>
+            <option value="tv-hover-lift"${activeHover === 'tv-hover-lift' ? ' selected' : ''}>Hover: Yukarı Kalk</option>
+            <option value="tv-hover-scale"${activeHover === 'tv-hover-scale' ? ' selected' : ''}>Hover: Hafif Büyü</option>
+            <option value="tv-hover-glow"${activeHover === 'tv-hover-glow' ? ' selected' : ''}>Hover: Marka Parıltısı</option>
+          </select>
           <select id="ei-anim-select" class="zoom-select" style="width:100%;height:28px;">
-            <option value=""${activeAnim === '' ? ' selected' : ''}>Yok (Sabit)</option>
+            <option value=""${activeAnim === '' ? ' selected' : ''}>Giriş Animasyonu: Yok</option>
             <option value="tv-anim-fade"${activeAnim === 'tv-anim-fade' ? ' selected' : ''}>Yumuşak Belir (Fade)</option>
             <option value="tv-anim-up"${activeAnim === 'tv-anim-up' ? ' selected' : ''}>Yukarı Kay (Slide Up)</option>
             <option value="tv-anim-zoom"${activeAnim === 'tv-anim-zoom' ? ' selected' : ''}>Yakınlaş (Zoom In)</option>
@@ -882,10 +1233,12 @@ export function createVisualStudio({
       return null;
     }
 
+    const touchPlugins = typeof window['grapesjs-touch'] === 'function' ? ['grapesjs-touch'] : [];
     editor = window.grapesjs.init({
       container: '#gjs-canvas',
       height: '100%',
       width: '100%',
+      plugins: touchPlugins,
       storageManager: false,
       noticeOnUnload: false,
       canvas: {
@@ -919,14 +1272,34 @@ export function createVisualStudio({
       editor.Blocks.add(b.id, { label: b.label, category: b.category, content: b.content });
     });
 
+    const isDirectResizable = (comp) => {
+      if (!comp || comp.get('type') === 'wrapper') return false;
+      if (freeDragOn) return true;
+      const tag = (comp.get('tagName') || '').toLowerCase();
+      if (['img', 'iframe', 'video'].includes(tag)) return true;
+      const cls = comp.getClasses ? comp.getClasses() : [];
+      return cls.some((c) => ['tv-card', 'tv-box', 'tv-spacer', 'tv-video-frame', 'tv-map-frame', 'tv-btn', 'tv-btn-ghost', 'tv-cta-box'].includes(c));
+    };
+
     editor.on('component:selected', (comp) => {
-      if (freeDragOn && comp && comp.get('type') !== 'wrapper') {
-        comp.set('resizable', { tl: 0, tc: 0, tr: 0, cl: 1, cr: 1, bl: 0, bc: 1, br: 1 });
+      hideContextMenu();
+      if (comp && comp.get('type') !== 'wrapper') {
+        comp.set(
+          'resizable',
+          isDirectResizable(comp)
+            ? { tl: 0, tc: 0, tr: 0, cl: 1, cr: 1, bl: 0, bc: 1, br: 1 }
+            : false
+        );
       }
+      renderBreadcrumb(comp);
       renderEasyInspector(comp);
     });
     editor.on('component:deselected', () => {
-      if (!editor.getSelected()) renderEasyInspector(null);
+      hideContextMenu();
+      if (!editor.getSelected()) {
+        renderBreadcrumb(null);
+        renderEasyInspector(null);
+      }
     });
     editor.on('component:update:components', () => {
       if (initialized) markDirty(false);
@@ -937,60 +1310,382 @@ export function createVisualStudio({
     editor.on('component:update:content', () => {
       if (initialized) markDirty(false);
     });
+
+    const updateCanvasOverlayHud = (comp, { showSnap = false } = {}) => {
+      try {
+        const frameDoc = editor.Canvas.getDocument();
+        const el = comp?.getEl?.();
+        if (!frameDoc || !el) return;
+        const rect = el.getBoundingClientRect();
+        const hud = frameDoc.getElementById('tv-dim-hud');
+        if (hud) {
+          hud.textContent = `${Math.round(rect.width)} × ${Math.round(rect.height)} px`;
+          hud.style.left = `${Math.max(8, rect.left + rect.width / 2)}px`;
+          hud.style.top = `${Math.max(8, rect.top - 28)}px`;
+          hud.style.display = 'block';
+        }
+        const snapV = frameDoc.getElementById('tv-snap-v');
+        if (snapV) {
+          if (showSnap && el.parentElement) {
+            const pRect = el.parentElement.getBoundingClientRect();
+            const elMid = rect.left + rect.width / 2;
+            const pMid = pRect.left + pRect.width / 2;
+            if (Math.abs(elMid - pMid) <= 7) {
+              snapV.style.left = `${Math.round(pMid)}px`;
+              snapV.style.display = 'block';
+            } else {
+              snapV.style.display = 'none';
+            }
+          } else {
+            snapV.style.display = 'none';
+          }
+        }
+      } catch {}
+    };
+
+    const hideCanvasOverlayHud = () => {
+      try {
+        const frameDoc = editor.Canvas.getDocument();
+        const hud = frameDoc?.getElementById('tv-dim-hud');
+        const snapV = frameDoc?.getElementById('tv-snap-v');
+        if (hud) hud.style.display = 'none';
+        if (snapV) snapV.style.display = 'none';
+      } catch {}
+    };
+
+    editor.on('component:drag', (ev) => {
+      updateCanvasOverlayHud(ev?.target || editor.getSelected(), { showSnap: true });
+    });
     editor.on('component:drag:end', () => {
+      hideCanvasOverlayHud();
+      if (initialized) {
+        renderEasyInspector(editor.getSelected());
+        markDirty(false);
+      }
+    });
+    editor.on('component:resize', (ev) => {
+      updateCanvasOverlayHud(ev?.target || editor.getSelected(), { showSnap: false });
+    });
+    editor.on('component:resize:end', () => {
+      hideCanvasOverlayHud();
       if (initialized) {
         renderEasyInspector(editor.getSelected());
         markDirty(false);
       }
     });
 
+    const findGjsComponentByDom = (domEl) => {
+      if (!domEl || !editor) return null;
+      const wrapper = editor.getWrapper();
+      let node = domEl;
+      while (node && node !== wrapper?.getEl?.()) {
+        if (node.__gjsv?.model) return node.__gjsv.model;
+        node = node.parentElement;
+      }
+      // Fallback: match by id or walk components
+      const walk = (cmp) => {
+        if (!cmp) return null;
+        if (cmp.getEl && cmp.getEl() === domEl) return cmp;
+        const ch = cmp.components?.();
+        if (ch) {
+          for (let i = 0; i < ch.length; i++) {
+            const hit = walk(ch.at(i));
+            if (hit) return hit;
+          }
+        }
+        return null;
+      };
+      return walk(wrapper);
+    };
+
+    const isDropContainerComp = (comp) => {
+      if (!comp) return false;
+      const cls = comp.getClasses ? comp.getClasses() : [];
+      const tag = (comp.get('tagName') || '').toLowerCase();
+      return (
+        cls.some((c) => ['tv-card', 'tv-box', 'tv-grid-2', 'tv-grid-3', 'tv-grid-4', 'tv-grid-sidebar', 'tv-cta-box', 'tv-wrap'].includes(c)) ||
+        (tag === 'div' && comp.components().length > 0 && !comp.components().every((c) => c.is('textnode')))
+      );
+    };
+
+    const unwrapForNestedContainer = (htmlContent, isSectionBlock) => {
+      if (isSectionBlock) return htmlContent;
+      try {
+        const doc = new DOMParser().parseFromString(`<div>${htmlContent}</div>`, 'text/html');
+        const first = doc.body.firstElementChild?.firstElementChild;
+        if (first && first.classList?.contains('tv-wrap') && first.children.length === 1) {
+          return first.innerHTML;
+        }
+      } catch {}
+      return htmlContent;
+    };
+
     editor.on('load', () => {
       const frameDoc = editor.Canvas.getDocument();
-      if (frameDoc?.body) {
-        frameDoc.body.addEventListener('dragover', (e) => {
-          if (e.dataTransfer?.types?.includes('text/x-tuval-block') || e.dataTransfer?.types?.includes('text/x-tuval-icon')) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'copy';
-          }
-        });
-        frameDoc.body.addEventListener('drop', (e) => {
-          const bid = e.dataTransfer?.getData('text/x-tuval-block');
-          const iid = e.dataTransfer?.getData('text/x-tuval-icon');
-          if (bid) {
-            e.preventDefault();
-            insertBlockById(bid);
-          } else if (iid) {
-            e.preventDefault();
-            insertIconById(iid);
-          }
-        });
+      if (!frameDoc?.body) return;
+
+      // Inject studio-only visual drop/snap overlays directly on <html> (OUTSIDE <body> so exported HTML stays 100% pure!)
+      if (!frameDoc.getElementById('tv-studio-guide-css')) {
+        const st = frameDoc.createElement('style');
+        st.id = 'tv-studio-guide-css';
+        st.textContent = `
+          #tv-drop-line { position: fixed; left: 10px; right: 10px; height: 3px; background: #2f5bff; z-index: 99999; pointer-events: none; display: none; border-radius: 99px; box-shadow: 0 0 0 3px rgba(47,91,255,0.22); }
+          #tv-drop-line::after { content: attr(data-label); position: absolute; left: 50%; top: -12px; transform: translateX(-50%); background: #2f5bff; color: #ffffff; font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 10px; border-radius: 99px; white-space: nowrap; box-shadow: 0 4px 12px rgba(47,91,255,0.35); }
+          #tv-drop-box { position: fixed; border: 2px dashed #2f5bff; background: rgba(47,91,255,0.08); z-index: 99998; pointer-events: none; display: none; border-radius: 10px; }
+          #tv-drop-box::after { content: '+ Kutunun İçine Bırak'; position: absolute; top: 8px; right: 8px; background: #2f5bff; color: #ffffff; font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 9px; border-radius: 99px; }
+          #tv-snap-v { position: fixed; top: 0; bottom: 0; width: 1.5px; background: #ff2e63; z-index: 99997; pointer-events: none; display: none; }
+          #tv-dim-hud { position: fixed; transform: translateX(-50%); background: #141413; color: #ffffff; border: 1px solid rgba(255,255,255,0.2); font: 700 11px/1 'JetBrains Mono', monospace; padding: 4px 8px; border-radius: 6px; z-index: 99999; pointer-events: none; display: none; white-space: nowrap; }
+        `;
+        frameDoc.head.appendChild(st);
       }
+      const ensureOverlayEl = (id) => {
+        let el = frameDoc.getElementById(id);
+        if (!el) {
+          el = frameDoc.createElement('div');
+          el.id = id;
+          frameDoc.documentElement.appendChild(el);
+        }
+        return el;
+      };
+      const dropLine = ensureOverlayEl('tv-drop-line');
+      const dropBox = ensureOverlayEl('tv-drop-box');
+      ensureOverlayEl('tv-snap-v');
+      ensureOverlayEl('tv-dim-hud');
+
+      const clearDropGuides = () => {
+        dropLine.style.display = 'none';
+        dropBox.style.display = 'none';
+        activeDropPlan = null;
+      };
+
+      const computeSpatialDrop = (e) => {
+        const types = Array.from(e.dataTransfer?.types || []);
+        const isFile = types.includes('Files');
+        const isTuval = types.includes('text/x-tuval-block') || types.includes('text/x-tuval-icon') || isFile;
+        if (!isTuval) return null;
+
+        let comp = findGjsComponentByDom(e.target);
+        if (!comp || comp.get('type') === 'wrapper') {
+          return { mode: 'append', target: editor.getWrapper(), rect: null };
+        }
+        // If hovering over an image during file drag, highlight replacing that image!
+        if (isFile && (comp.get('tagName') || '').toLowerCase() === 'img') {
+          const r = comp.getEl()?.getBoundingClientRect();
+          return { mode: 'replace-img', target: comp, rect: r };
+        }
+        // For section-level blocks or text leaves, snap nicely to section/card boundaries
+        const el = comp.getEl?.();
+        const rect = el?.getBoundingClientRect?.();
+        if (!rect || rect.height < 4) return { mode: 'append', target: editor.getWrapper(), rect: null };
+
+        const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
+        if (isDropContainerComp(comp) && relY > 0.24 && relY < 0.76) {
+          return { mode: 'inside', target: comp, rect };
+        }
+        // Walk up to meaningful block if inside a small inline text leaf
+        let anchor = comp;
+        const tag = (anchor.get('tagName') || '').toLowerCase();
+        if (['span', 'strong', 'em', 'small', 'a'].includes(tag) && anchor.parent() && anchor.parent().get('type') !== 'wrapper') {
+          anchor = anchor.parent();
+        }
+        const aRect = anchor.getEl?.()?.getBoundingClientRect?.() || rect;
+        const aRelY = (e.clientY - aRect.top) / Math.max(1, aRect.height);
+        return { mode: aRelY < 0.5 ? 'before' : 'after', target: anchor, rect: aRect };
+      };
+
+      frameDoc.addEventListener('dragover', (e) => {
+        const plan = computeSpatialDrop(e);
+        if (!plan) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        activeDropPlan = plan;
+
+        if (plan.mode === 'inside' && plan.rect) {
+          dropLine.style.display = 'none';
+          dropBox.style.display = 'block';
+          dropBox.style.left = `${plan.rect.left}px`;
+          dropBox.style.top = `${plan.rect.top}px`;
+          dropBox.style.width = `${plan.rect.width}px`;
+          dropBox.style.height = `${plan.rect.height}px`;
+        } else if (plan.mode === 'replace-img' && plan.rect) {
+          dropLine.style.display = 'none';
+          dropBox.style.display = 'block';
+          dropBox.style.left = `${plan.rect.left}px`;
+          dropBox.style.top = `${plan.rect.top}px`;
+          dropBox.style.width = `${plan.rect.width}px`;
+          dropBox.style.height = `${plan.rect.height}px`;
+        } else if ((plan.mode === 'before' || plan.mode === 'after') && plan.rect) {
+          dropBox.style.display = 'none';
+          dropLine.style.display = 'block';
+          dropLine.style.left = `${Math.max(6, plan.rect.left)}px`;
+          dropLine.style.right = `${Math.max(6, frameDoc.documentElement.clientWidth - plan.rect.right)}px`;
+          dropLine.style.top = `${Math.max(6, plan.mode === 'before' ? plan.rect.top : plan.rect.bottom)}px`;
+          dropLine.setAttribute('data-label', plan.mode === 'before' ? '↑ Buraya Bırak' : '↓ Buraya Bırak');
+        } else {
+          dropBox.style.display = 'none';
+          dropLine.style.display = 'block';
+          dropLine.style.left = '16px';
+          dropLine.style.right = '16px';
+          dropLine.style.top = `${Math.max(18, frameDoc.documentElement.clientHeight - 28)}px`;
+          dropLine.setAttribute('data-label', '+ Sayfa Sonuna Bırak');
+        }
+      });
+
+      frameDoc.addEventListener('dragleave', (e) => {
+        if (!e.relatedTarget || e.relatedTarget === frameDoc.documentElement) clearDropGuides();
+      });
+
+      frameDoc.addEventListener('drop', (e) => {
+        const plan = activeDropPlan || computeSpatialDrop(e);
+        const bid = e.dataTransfer?.getData('text/x-tuval-block');
+        const iid = e.dataTransfer?.getData('text/x-tuval-icon');
+        const files = e.dataTransfer?.files ? Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith('image/')) : [];
+        clearDropGuides();
+
+        if (files.length > 0) {
+          e.preventDefault();
+          const file = files[0];
+          compressImageFile(file).then((dataUrl) => {
+            if (plan?.mode === 'replace-img' && plan.target) {
+              plan.target.addAttributes({ src: dataUrl, alt: file.name });
+              editor.select(plan.target);
+              renderEasyInspector(plan.target);
+              markDirty(false);
+              showToast(`Fotoğraf değiştirildi: ${file.name} ✓`);
+            } else {
+              const imgHtml =
+                plan?.mode === 'inside'
+                  ? `<img class="tv-photo" src="${dataUrl}" alt="${file.name}" style="margin-top:10px;max-height:360px;">`
+                  : `<div class="tv-wrap" style="padding-top:12px;padding-bottom:12px;"><img class="tv-photo" src="${dataUrl}" alt="${file.name}" style="max-height:420px;"></div>`;
+              insertContentSmart(imgHtml, file.name, 'drop-image', plan);
+            }
+          });
+          return;
+        }
+        if (bid) {
+          e.preventDefault();
+          insertBlockById(bid, plan);
+        } else if (iid) {
+          e.preventDefault();
+          insertIconById(iid, plan);
+        }
+      });
+
+      // Custom Right-Click Context Menu on Canvas Elements
+      frameDoc.addEventListener('contextmenu', (e) => {
+        const comp = findGjsComponentByDom(e.target);
+        if (!comp || comp.get('type') === 'wrapper') return;
+        e.preventDefault();
+        editor.select(comp);
+        const frameEl = editor.Canvas.getFrameEl();
+        const fRect = frameEl ? frameEl.getBoundingClientRect() : { left: 0, top: 0 };
+        openContextMenu(comp, fRect.left + e.clientX, fRect.top + e.clientY);
+      });
+
+      frameDoc.addEventListener('click', () => hideContextMenu());
+
+      // Canvas Keyboard Power Shortcuts (Ctrl+D, Ctrl+Shift+C/V, Esc, Alt+Up/Down, Arrows, Del)
+      frameDoc.addEventListener('keydown', (e) => {
+        const t = e.target;
+        const isTyping = Boolean(
+          t?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName || '')
+        );
+        if (isTyping) return;
+        const sel = editor.getSelected();
+        if (!sel || sel.get('type') === 'wrapper') return;
+
+        const key = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && key === 'd') {
+          e.preventDefault();
+          applyComponentAction(sel, 'dup');
+        } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'c') {
+          e.preventDefault();
+          copyStyleFrom(sel);
+        } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'v') {
+          e.preventDefault();
+          pasteStyleTo(sel);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          applyComponentAction(sel, 'parent');
+        } else if (e.altKey && e.key === 'ArrowUp') {
+          e.preventDefault();
+          applyComponentAction(sel, 'up');
+        } else if (e.altKey && e.key === 'ArrowDown') {
+          e.preventDefault();
+          applyComponentAction(sel, 'down');
+        } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && !e.altKey && !e.ctrlKey) {
+          e.preventDefault();
+          const step = e.shiftKey ? 10 : 2;
+          const cur = parseTranslateXY(sel.getStyle()?.transform || '');
+          const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+          const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+          setTranslateXY(sel, cur.x + dx, cur.y + dy);
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
+          applyComponentAction(sel, 'del');
+        }
+      });
+
       scheduleAuditScore();
     });
 
     loadTemplate(currentTemplateId, { silent: true, pushHistory: false });
     initialized = true;
+    renderBreadcrumb(null);
     renderEasyInspector(null);
     renderPageTabs();
     return editor;
   };
 
-  const insertContentSmart = (htmlContent, labelText, blockTrackId = '') => {
+  const insertContentSmart = (htmlContent, labelText, blockTrackId = '', dropPlan = null, { isSectionBlock = false } = {}) => {
     const ed = ensureInit();
     if (!ed) return;
-    const sel = ed.getSelected();
     let target = null;
 
-    // Insert right after selected block/section if one is selected (not blindly at page bottom!)
-    if (sel && sel.get('type') !== 'wrapper' && sel.parent()) {
-      const parent = sel.parent();
-      const idx = sel.index();
-      const added = parent.components().add(htmlContent, { at: idx + 1 });
-      target = Array.isArray(added) ? added[0] : added;
-    } else {
-      const added = ed.getWrapper().append(htmlContent);
-      target = Array.isArray(added) ? added[0] : added;
-      if (blockTrackId) appendedBlocks.push(blockTrackId);
+    if (dropPlan && dropPlan.target && dropPlan.mode !== 'append') {
+      const tComp = dropPlan.target;
+      if (dropPlan.mode === 'inside') {
+        const cleanHtml = unwrapForNestedContainer(htmlContent, isSectionBlock);
+        const added = tComp.components().add(cleanHtml);
+        target = Array.isArray(added) ? added[0] : added;
+      } else if (tComp.parent()) {
+        const parent = tComp.parent();
+        const at = dropPlan.mode === 'before' ? Math.max(0, tComp.index()) : tComp.index() + 1;
+        const cleanHtml = isDropContainerComp(parent) ? unwrapForNestedContainer(htmlContent, isSectionBlock) : htmlContent;
+        const added = parent.components().add(cleanHtml, { at });
+        target = Array.isArray(added) ? added[0] : added;
+      }
+    }
+
+    if (!target) {
+      const sel = ed.getSelected();
+      if (sel && sel.get('type') !== 'wrapper' && sel.parent()) {
+        // For section blocks, walk up to top-level section so a new section NEVER nests inside a paragraph or button!
+        let anchor = sel;
+        if (isSectionBlock) {
+          while (anchor.parent() && anchor.parent().get('type') !== 'wrapper') {
+            anchor = anchor.parent();
+          }
+        }
+        const parent = anchor.parent();
+        const idx = anchor.index();
+        const added = parent.components().add(htmlContent, { at: idx + 1 });
+        target = Array.isArray(added) ? added[0] : added;
+      } else {
+        const wrapper = ed.getWrapper();
+        const children = wrapper.components();
+        const lastChild = children.length ? children.at(children.length - 1) : null;
+        const lastIsFooter =
+          isSectionBlock &&
+          lastChild &&
+          ((lastChild.get('tagName') || '').toLowerCase() === 'footer' ||
+            (lastChild.getClasses?.() || []).includes('tv-footer'));
+        const added = lastIsFooter
+          ? children.add(htmlContent, { at: Math.max(0, children.length - 1) })
+          : wrapper.append(htmlContent);
+        target = Array.isArray(added) ? added[0] : added;
+        if (blockTrackId) appendedBlocks.push(blockTrackId);
+      }
     }
 
     if (target) {
@@ -1003,17 +1698,17 @@ export function createVisualStudio({
     showToast(`"${labelText}" sayfaya eklendi ✓`);
   };
 
-  const insertBlockById = (blockId) => {
+  const insertBlockById = (blockId, dropPlan = null) => {
     const b = VISUAL_BLOCKS.find((x) => x.id === blockId);
     if (!b) return;
-    insertContentSmart(b.content, b.label, b.id);
+    insertContentSmart(b.content, b.label, b.id, dropPlan, { isSectionBlock: b.catKey === 'sections' });
   };
 
-  const insertIconById = (iconId) => {
+  const insertIconById = (iconId, dropPlan = null) => {
     const ic = QUICK_ICONS.find((x) => x.id === iconId);
     if (!ic) return;
     const html = `<span style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;background-color:var(--tv-surface);border:1px solid var(--tv-border);color:var(--tv-accent);margin:6px;">${ic.svg}</span>`;
-    insertContentSmart(html, `${ic.label} İkonu`);
+    insertContentSmart(html, `${ic.label} İkonu`, '', dropPlan, { isSectionBlock: false });
   };
 
   const syncPaletteUIHighlights = () => {
@@ -1166,6 +1861,7 @@ export function createVisualStudio({
       .filter(Boolean)
       .join('\n');
     const mergedRawCss = `${getActiveBaseCss()}${allPagesExtraCss ? `\n${allPagesExtraCss}` : ''}`;
+    const fontImportsCss = buildGoogleFontImportsCss(mergedRawCss);
     const siteName = document.getElementById('project-name')?.value?.trim() || currentSiteName;
 
     const formattedPages = [];
@@ -1179,7 +1875,7 @@ export function createVisualStudio({
         customPalette,
         name: siteName,
       });
-      if (i === 0 || !sharedCss) sharedCss = fmt.css;
+      if (i === 0 || !sharedCss) sharedCss = `${fontImportsCss}${fmt.css}`;
       formattedPages.push({ title: pg.title, filename: pg.filename, html: fmt.html });
     }
 
@@ -1202,6 +1898,7 @@ export function createVisualStudio({
     const baseCss = getActiveBaseCss();
     const extraCss = extractExtraVisualCss(rawCss, currentRemixId);
     const html = cleanVisualHtml(rawHtml, `${baseCss}\n${extraCss}`);
+    const fontImportsCss = buildGoogleFontImportsCss(extraCss);
     return {
       kind: 'visual',
       tplId: activePageIdx === 0 && !customPalette ? currentTemplateId : '',
@@ -1212,7 +1909,7 @@ export function createVisualStudio({
       extraCss,
       files: {
         'index.html': html,
-        'styles.css': `${baseCss.trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`,
+        'styles.css': `${fontImportsCss}${baseCss.trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`,
       },
     };
   };
@@ -1356,7 +2053,11 @@ export function createVisualStudio({
     const q = String(query || '').toLocaleLowerCase('tr-TR').trim();
 
     if (cat === 'icons') {
-      const iconItems = QUICK_ICONS.filter((ic) => !q || ic.label.toLocaleLowerCase('tr-TR').includes(q));
+      const iconItems = QUICK_ICONS.filter((ic) => !q || (ic.kw || ic.label.toLocaleLowerCase('tr-TR')).includes(q));
+      if (!iconItems.length) {
+        host.innerHTML = '<small style="color:var(--ink-muted);padding:8px;">Eşleşen ikon bulunamadı.</small>';
+        return;
+      }
       host.innerHTML = `<div class="vicon-grid">${iconItems
         .map(
           (ic) => `<button type="button" class="vicon-tile" draggable="true" data-vicon-id="${ic.id}" title="Tıkla veya sürükle: ${ic.label}">
@@ -1388,6 +2089,109 @@ export function createVisualStudio({
         </div>`
       )
       .join('');
+  };
+
+  const applySelectedMediaImage = (src, alt = 'Stüdyo fotoğrafı') => {
+    const ed = ensureInit();
+    if (!ed || !src) return;
+    const { mode, targetComp } = mediaModalCtx || { mode: 'insert', targetComp: null };
+    const comp = targetComp || ed.getSelected();
+    if (mode === 'replace-img' && comp && (comp.is('image') || (comp.get('tagName') || '').toLowerCase() === 'img')) {
+      comp.addAttributes({ src, alt });
+      renderEasyInspector(comp);
+      markDirty(false);
+      showToast('Fotoğraf güncellendi ✓');
+    } else if (mode === 'section-bg' && comp && comp.get('type') !== 'wrapper') {
+      comp.addStyle({
+        'background-image': `linear-gradient(rgba(14,16,22,0.58), rgba(14,16,22,0.68)), url('${src}')`,
+        'background-size': 'cover',
+        'background-position': 'center',
+        color: '#ffffff',
+      });
+      renderEasyInspector(comp);
+      markDirty(false);
+      showToast('Bölüm arka plan fotoğrafı uygulandı ✓');
+    } else {
+      insertContentSmart(
+        `<div class="tv-wrap" style="padding-top:12px;padding-bottom:12px;"><img class="tv-photo" src="${src}" alt="${alt.replace(/"/g, '&quot;')}" style="max-height:420px;"></div>`,
+        alt,
+        'studio-media'
+      );
+    }
+    const modal = document.getElementById('media-modal');
+    if (modal) modal.hidden = true;
+  };
+
+  const renderMediaModalGrid = () => {
+    const catBar = document.getElementById('media-cat-bar');
+    const grid = document.getElementById('media-grid');
+    if (!catBar || !grid) return;
+    const cats = ['Tümü', ...new Set(STOCK_MEDIA_LIBRARY.map((m) => m.cat))];
+    catBar.innerHTML = cats
+      .map(
+        (c) =>
+          `<button type="button" class="vblock-cat-btn${mediaCatFilter === c ? ' is-active' : ''}" data-media-cat="${c}">${c}</button>`
+      )
+      .join('');
+    const list =
+      mediaCatFilter === 'Tümü'
+        ? STOCK_MEDIA_LIBRARY
+        : STOCK_MEDIA_LIBRARY.filter((m) => m.cat === mediaCatFilter);
+    grid.innerHTML = list
+      .map(
+        (m) => `<button type="button" class="media-card" data-media-pick="${m.id}">
+          <img src="${m.src}" alt="${m.alt}" loading="lazy">
+          <div class="media-card-meta"><strong>${m.title}</strong><small>${m.cat}</small></div>
+        </button>`
+      )
+      .join('');
+  };
+
+  const openMediaModal = ({ mode = 'insert', targetComp = null } = {}) => {
+    mediaModalCtx = { mode, targetComp };
+    const modal = document.getElementById('media-modal');
+    const hint = document.getElementById('media-mode-hint');
+    if (hint) {
+      hint.textContent =
+        mode === 'replace-img'
+          ? 'Seçtiğin fotoğraf aktif görselin yerine uygulanacak.'
+          : mode === 'section-bg'
+            ? 'Seçtiğin fotoğraf seçili bölümün arka plan kapağı olarak uygulanacak.'
+            : 'Seçtiğin fotoğraf sayfaya yeni görsel bloğu olarak eklenecek.';
+    }
+    renderMediaModalGrid();
+    if (modal) modal.hidden = false;
+  };
+
+  const renderQuickInsertGrid = (query = '') => {
+    const grid = document.getElementById('qi-grid');
+    if (!grid) return;
+    const q = String(query || '').toLocaleLowerCase('tr-TR').trim();
+    const list = VISUAL_BLOCKS.filter(
+      (b) => !q || `${b.label} ${b.shortDesc} ${b.category}`.toLocaleLowerCase('tr-TR').includes(q)
+    );
+    if (!list.length) {
+      grid.innerHTML = '<small style="color:var(--ink-muted);padding:8px;">Eşleşen bölüm bulunamadı.</small>';
+      return;
+    }
+    grid.innerHTML = list
+      .map(
+        (b) => `<button type="button" class="qi-card" data-qi-block="${b.id}">
+          <div class="qi-card-thumb">${b.thumb}</div>
+          <strong>${b.label}</strong>
+          <small>${b.shortDesc}</small>
+        </button>`
+      )
+      .join('');
+  };
+
+  const openQuickInsertModal = () => {
+    const modal = document.getElementById('quick-insert-modal');
+    const inp = document.getElementById('qi-search');
+    if (inp) inp.value = '';
+    renderQuickInsertGrid('');
+    if (modal) modal.hidden = false;
+    setTimeout(() => inp?.focus(), 40);
   };
 
   const bindUI = () => {
@@ -1830,35 +2634,140 @@ export function createVisualStudio({
 
       const actBtn = e.target.closest('[data-ei-act]');
       if (actBtn) {
-        const act = actBtn.dataset.eiAct;
-        const parent = comp.parent();
-        if (act === 'del') {
-          comp.remove();
-          renderEasyInspector(null);
+        applyComponentAction(comp, actBtn.dataset.eiAct);
+        return;
+      }
+
+      // Live YouTube / Vimeo Embed Apply (0-Code!)
+      if (e.target.closest('#ei-video-apply')) {
+        const rawUrl = document.getElementById('ei-video-url')?.value?.trim() || '';
+        const box = comp.getAttributes?.()?.['data-tv-video'] !== undefined || (comp.getClasses?.() || []).includes('tv-video-frame') ? comp : comp.parent();
+        if (box) {
+          const embedUrl = toVideoEmbedUrl(rawUrl);
+          box.addAttributes({ 'data-tv-video': rawUrl || embedUrl });
+          box.components(`<iframe src="${embedUrl.replace(/"/g, '&quot;')}" title="Tanıtım Videosu" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`);
+          ed.select(box);
           markDirty(false);
-          showToast('Öğe silindi (Geri almak için Ctrl+Z)');
-        } else if (act === 'dup' && parent) {
-          const idx = comp.index();
-          const clone = comp.clone();
-          parent.components().add(clone, { at: idx + 1 });
-          ed.select(clone);
+          showToast('Video oynatıcı güncellendi ✓');
+        }
+        return;
+      }
+
+      // Live Google Maps Address Apply (0-Code!)
+      if (e.target.closest('#ei-map-apply')) {
+        const qAddr = document.getElementById('ei-map-query')?.value?.trim() || 'İstanbul, Türkiye';
+        const box = comp.getAttributes?.()?.['data-tv-map'] !== undefined || (comp.getClasses?.() || []).includes('tv-map-frame') ? comp : comp.parent();
+        if (box) {
+          const mapSrc = toGoogleMapEmbedUrl(qAddr);
+          box.addAttributes({ 'data-tv-map': qAddr });
+          box.components(`<iframe src="${mapSrc}" title="Konum Haritası: ${qAddr.replace(/"/g, '&quot;')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`);
+          ed.select(box);
           markDirty(false);
-          showToast('Öğe çoğaltıldı ✓');
-        } else if ((act === 'up' || act === 'down') && parent) {
-          const col = parent.components();
-          const idx = comp.index();
-          const nextIdx = act === 'up' ? Math.max(0, idx - 1) : Math.min(col.length - 1, idx + 1);
-          if (nextIdx !== idx) {
-            comp.move(parent, { at: nextIdx });
-            ed.select(comp);
-            markDirty(false);
-          }
-        } else if (act === 'reset-style') {
-          comp.setStyle({});
-          ANIM_CLASSES.forEach((c) => comp.removeClass(c));
-          renderEasyInspector(comp);
+          showToast(`Harita güncellendi: ${qAddr} ✓`);
+        }
+        return;
+      }
+
+      // Open Built-In 12-Photo Studio Gallery for Image Replace / Section Background
+      if (e.target.closest('#ei-open-stock-btn')) {
+        openMediaModal({ mode: 'replace-img', targetComp: comp });
+        return;
+      }
+      if (e.target.closest('#ei-sec-bg-photo-btn')) {
+        openMediaModal({ mode: 'section-bg', targetComp: comp });
+        return;
+      }
+      if (e.target.closest('#ei-sec-bg-clear-btn')) {
+        comp.removeStyle('background-image');
+        comp.removeStyle('background-size');
+        comp.removeStyle('background-position');
+        renderEasyInspector(comp);
+        markDirty(false);
+        showToast('Bölüm arka plan fotoğrafı kaldırıldı');
+        return;
+      }
+
+      // Image Aspect Ratio / Crop Presets
+      const ratioBtn = e.target.closest('[data-ei-img-ratio]');
+      if (ratioBtn) {
+        const r = ratioBtn.dataset.eiImgRatio;
+        if (r === 'auto') {
+          comp.removeStyle('aspect-ratio');
+          comp.removeStyle('object-fit');
+          comp.addStyle({ 'border-radius': 'var(--tv-radius)' });
+        } else if (r === 'circle') {
+          comp.addStyle({ 'aspect-ratio': '1 / 1', 'object-fit': 'cover', 'border-radius': '999px' });
+        } else {
+          comp.addStyle({ 'aspect-ratio': r.replace('/', ' / '), 'object-fit': 'cover' });
+        }
+        renderEasyInspector(comp);
+        markDirty(false);
+        return;
+      }
+
+      // 1-Click Grid Column Switcher (1 / 2 / 3 / 4 Columns) & Add New Card
+      const colBtn = e.target.closest('[data-ei-cols]');
+      if (colBtn) {
+        const n = Number(colBtn.dataset.eiCols) || 3;
+        const gridTarget = (comp.getClasses?.() || []).some((c) => ['tv-grid-2', 'tv-grid-3', 'tv-grid-4'].includes(c))
+          ? comp
+          : comp.find?.('.tv-grid-2, .tv-grid-3, .tv-grid-4')?.[0];
+        if (gridTarget) {
+          gridTarget.addStyle({ display: 'grid', 'grid-template-columns': `repeat(${n}, minmax(0, 1fr))` });
           markDirty(false);
-          showToast('Öğe stili sıfırlandı');
+          showToast(`Izgara ${n} sütun olarak güncellendi ✓`);
+        }
+        return;
+      }
+      if (e.target.closest('[data-ei-add-grid-card]')) {
+        const gridTarget = (comp.getClasses?.() || []).some((c) => ['tv-grid-2', 'tv-grid-3', 'tv-grid-4'].includes(c))
+          ? comp
+          : comp.find?.('.tv-grid-2, .tv-grid-3, .tv-grid-4')?.[0];
+        if (gridTarget) {
+          const children = gridTarget.components();
+          const last = children.length ? children.at(children.length - 1) : null;
+          const added = last
+            ? gridTarget.components().add(last.clone())
+            : gridTarget.components().add('<div class="tv-card"><h3>Yeni Kart</h3><p>İçeriği düzenlemek için tıklayın.</p></div>');
+          const nextCard = Array.isArray(added) ? added[0] : added;
+          if (nextCard) ed.select(nextCard);
+          markDirty(false);
+          showToast('Izgaraya yeni kart eklendi ✓');
+        }
+        return;
+      }
+
+      // Width Preset Buttons
+      const wBtn = e.target.closest('[data-ei-width]');
+      if (wBtn) {
+        const w = wBtn.dataset.eiWidth;
+        if (w === 'auto') comp.removeStyle('width');
+        else comp.addStyle({ width: w });
+        markDirty(false);
+        return;
+      }
+
+      // Gradient Presets
+      const gradBtn = e.target.closest('[data-ei-grad]');
+      if (gradBtn) {
+        const gObj = GRADIENT_PRESETS.find((g) => g.id === gradBtn.dataset.eiGrad);
+        if (gObj) {
+          if (gObj.css === 'none') comp.removeStyle('background-image');
+          else comp.addStyle({ 'background-image': gObj.css });
+          markDirty(false);
+          showToast(gObj.css === 'none' ? 'Gradyan kaldırıldı' : `Gradyan uygulandı: ${gObj.label}`);
+        }
+        return;
+      }
+
+      // Shadow Presets
+      const shBtn = e.target.closest('[data-ei-shadow]');
+      if (shBtn) {
+        const sObj = SHADOW_PRESETS.find((s) => s.id === shBtn.dataset.eiShadow);
+        if (sObj) {
+          if (sObj.css === 'none') comp.removeStyle('box-shadow');
+          else comp.addStyle({ 'box-shadow': sObj.css });
+          markDirty(false);
         }
         return;
       }
@@ -1917,12 +2826,28 @@ export function createVisualStudio({
       } else if (t.id === 'ei-img-alt') {
         comp.addAttributes({ alt: t.value });
         markDirty(false);
+      } else if (t.id === 'ei-prog-range') {
+        const pct = Math.min(100, Math.max(5, Number(t.value) || 85));
+        const box = comp.getAttributes?.()?.['data-tv-progress'] !== undefined ? comp : comp.parent();
+        if (box) {
+          box.addAttributes({ 'data-tv-progress': String(pct) });
+          const fill = box.find?.('.tv-progress-fill')?.[0];
+          const span = box.find?.('.tv-progress-head span')?.[0];
+          if (fill) fill.addStyle({ width: `${pct}%` });
+          if (span) span.components(`%${pct}`);
+        }
+        const lbl = document.getElementById('ei-prog-val');
+        if (lbl) lbl.textContent = `%${pct}`;
+        markDirty(false);
       } else if (t.id === 'ei-tx-range') {
         const cur = parseTranslateXY(comp.getStyle()?.transform || comp.getEl()?.ownerDocument?.defaultView?.getComputedStyle(comp.getEl())?.transform || '');
         setTranslateXY(comp, Number(t.value), cur.y);
       } else if (t.id === 'ei-ty-range') {
         const cur = parseTranslateXY(comp.getStyle()?.transform || comp.getEl()?.ownerDocument?.defaultView?.getComputedStyle(comp.getEl())?.transform || '');
         setTranslateXY(comp, cur.x, Number(t.value));
+      } else if (t.id === 'ei-rot-range') {
+        const cur = parseTranslateXY(comp.getStyle()?.transform || '');
+        setTransformXYDeg(comp, cur.x, cur.y, Number(t.value) || 0);
       } else if (t.id === 'ei-fs-range') {
         comp.addStyle({ 'font-size': `${t.value}px` });
         const lbl = document.getElementById('ei-fs-val');
@@ -1937,6 +2862,29 @@ export function createVisualStudio({
         comp.addStyle({ padding: `${t.value}px` });
         const lbl = document.getElementById('ei-pad-val');
         if (lbl) lbl.textContent = `${t.value}px`;
+        markDirty(false);
+      } else if (t.id === 'ei-my-range') {
+        comp.addStyle({ 'margin-top': `${t.value}px`, 'margin-bottom': `${t.value}px` });
+        const lbl = document.getElementById('ei-my-val');
+        if (lbl) lbl.textContent = `${t.value}px`;
+        markDirty(false);
+      } else if (t.id === 'ei-bw-range') {
+        const w = Number(t.value) || 0;
+        const bc = document.getElementById('ei-bc-pick')?.value || '#2f5bff';
+        if (w === 0) comp.addStyle({ 'border-width': '0px', 'border-style': 'none' });
+        else comp.addStyle({ 'border-width': `${w}px`, 'border-style': 'solid', 'border-color': bc });
+        const lbl = document.getElementById('ei-bw-val');
+        if (lbl) lbl.textContent = `${w}px`;
+        markDirty(false);
+      } else if (t.id === 'ei-bc-pick') {
+        const w = Number(document.getElementById('ei-bw-range')?.value) || 1;
+        comp.addStyle({ 'border-width': `${Math.max(1, w)}px`, 'border-style': 'solid', 'border-color': t.value });
+        markDirty(false);
+      } else if (t.id === 'ei-op-range') {
+        const pct = Math.min(100, Math.max(20, Number(t.value) || 100));
+        comp.addStyle({ opacity: (pct / 100).toFixed(2) });
+        const lbl = document.getElementById('ei-op-val');
+        if (lbl) lbl.textContent = `%${pct}`;
         markDirty(false);
       } else if (t.id === 'ei-color-pick') {
         comp.addStyle({ color: t.value });
@@ -1954,6 +2902,22 @@ export function createVisualStudio({
       if (t.id === 'ei-target-chk') {
         const inp = document.getElementById('ei-href-input');
         applyElementLink(comp, inp?.value || '', t.checked);
+      } else if (t.id === 'ei-font-select') {
+        const preset = GOOGLE_FONT_PRESETS.find((f) => f.id === t.value);
+        if (preset) {
+          ensureCanvasGoogleFont(editor?.Canvas?.getDocument(), preset.id);
+          comp.addStyle({ 'font-family': preset.stack });
+          showToast(`Yazı tipi uygulandı: ${preset.id}`);
+        } else {
+          comp.removeStyle('font-family');
+          showToast('Tema varsayılan yazı tipine dönüldü');
+        }
+        markDirty(false);
+      } else if (t.id === 'ei-hover-select') {
+        HOVER_CLASSES.forEach((c) => comp.removeClass(c));
+        if (t.value) comp.addClass(t.value);
+        markDirty(false);
+        showToast(t.value ? 'Hover efekti uygulandı' : 'Hover efekti kaldırıldı');
       } else if (t.id === 'ei-anim-select') {
         ANIM_CLASSES.forEach((c) => comp.removeClass(c));
         if (t.value) comp.addClass(t.value);
@@ -1969,6 +2933,85 @@ export function createVisualStudio({
           showToast(`Görsel güncellendi (WebP küçültüldü): ${file.name} ✓`);
         });
       }
+    });
+
+    // Interactive Breadcrumb Trail & Quick Inserter / Media Modals / Context Menu Delegation
+    document.getElementById('v-bc-trail')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bc-idx]');
+      if (!btn || !editor) return;
+      const idx = Number(btn.dataset.bcIdx);
+      if (idx < 0) {
+        editor.select(null);
+        return;
+      }
+      const chain = document.getElementById('v-bc-trail')?._chain || [];
+      if (chain[idx]) editor.select(chain[idx]);
+    });
+    document.getElementById('v-bc-insert-btn')?.addEventListener('click', openQuickInsertModal);
+    document.getElementById('v-quick-insert-btn')?.addEventListener('click', openQuickInsertModal);
+    document.getElementById('v-media-btn')?.addEventListener('click', () => {
+      const sel = editor?.getSelected?.();
+      const isImg = sel && (sel.is('image') || (sel.get('tagName') || '').toLowerCase() === 'img');
+      openMediaModal({ mode: isImg ? 'replace-img' : 'insert', targetComp: isImg ? sel : null });
+    });
+
+    // Right-Click Context Menu Actions
+    document.getElementById('canvas-ctx-menu')?.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-ctx-act]');
+      if (!item || item.disabled) return;
+      const act = item.dataset.ctxAct;
+      hideContextMenu();
+      const sel = editor?.getSelected?.() || selectedComp;
+      if (sel) applyComponentAction(sel, act);
+    });
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('canvas-ctx-menu');
+      if (menu && !menu.hidden && !e.target.closest('#canvas-ctx-menu')) hideContextMenu();
+    });
+
+    // Modal 11: Studio Media & 12 Stock Photos Gallery
+    const mediaModal = document.getElementById('media-modal');
+    document.getElementById('media-close-btn')?.addEventListener('click', () => {
+      if (mediaModal) mediaModal.hidden = true;
+    });
+    mediaModal?.addEventListener('click', (e) => {
+      if (e.target === mediaModal) mediaModal.hidden = true;
+    });
+    document.getElementById('media-cat-bar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-media-cat]');
+      if (!btn) return;
+      mediaCatFilter = btn.dataset.mediaCat || 'Tümü';
+      renderMediaModalGrid();
+    });
+    document.getElementById('media-grid')?.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-media-pick]');
+      if (!card) return;
+      const item = STOCK_MEDIA_LIBRARY.find((m) => m.id === card.dataset.mediaPick);
+      if (item) applySelectedMediaImage(item.src, item.alt);
+    });
+    document.getElementById('media-pc-upload')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file).then((dataUrl) => {
+        applySelectedMediaImage(dataUrl, file.name);
+      });
+      e.target.value = '';
+    });
+
+    // Modal 12: Quick Visual Section Inserter
+    const qiModal = document.getElementById('quick-insert-modal');
+    document.getElementById('quick-insert-close-btn')?.addEventListener('click', () => {
+      if (qiModal) qiModal.hidden = true;
+    });
+    qiModal?.addEventListener('click', (e) => {
+      if (e.target === qiModal) qiModal.hidden = true;
+    });
+    document.getElementById('qi-search')?.addEventListener('input', (e) => renderQuickInsertGrid(e.target.value));
+    document.getElementById('qi-grid')?.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-qi-block]');
+      if (!card) return;
+      if (qiModal) qiModal.hidden = true;
+      insertBlockById(card.dataset.qiBlock);
     });
 
     const devBtns = [...document.querySelectorAll('[data-vdev]')];

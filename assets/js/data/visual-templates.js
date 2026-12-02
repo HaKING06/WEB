@@ -267,8 +267,44 @@ img { max-width: 100%; }
 .tv-h1 { margin-top: 0; margin-bottom: 14px; font-size: 2.55rem; line-height: 1.12; letter-spacing: -0.03em; color: ${v.ink}; }
 .tv-h2 { margin-top: 0; margin-bottom: 10px; font-size: 1.72rem; line-height: 1.2; letter-spacing: -0.02em; color: ${v.ink}; }
 .tv-lead { margin-top: 0; margin-bottom: 22px; color: ${v.muted}; font-size: 1.01rem; max-width: 58ch; }
+.tv-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .tv-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .tv-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.tv-grid-sidebar { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tv-announcement { background-color: ${v.accent}; color: ${v.accentInk}; padding-top: 9px; padding-bottom: 9px; font-size: 0.84rem; font-weight: 600; }
+.tv-announcement-in { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; text-align: center; }
+.tv-announcement a { text-decoration: underline; font-weight: 700; }
+.tv-cover-hero { padding-top: 84px; padding-bottom: 84px; background-size: cover; background-position: center; text-align: center; }
+.tv-cover-in { max-width: 720px; margin: 0 auto; }
+.tv-logo-strip { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; color: ${v.muted}; font-weight: 800; letter-spacing: 0.08em; font-size: 0.92rem; opacity: 0.78; }
+.tv-video-frame { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: #0e0e0d; }
+.tv-video-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.tv-map-frame { width: 100%; height: 360px; overflow: hidden; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: ${v.surface}; }
+.tv-map-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.tv-progress-box { width: 100%; }
+.tv-progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; margin-bottom: 7px; color: ${v.ink}; }
+.tv-progress-track { width: 100%; height: 10px; border-radius: 99px; background-color: ${v.surface}; border-width: 1px; border-style: solid; border-color: ${v.border}; overflow: hidden; }
+.tv-progress-fill { height: 100%; border-radius: 99px; background-color: ${v.accent}; transition: width 280ms ease; }
+.tv-checklist { list-style: none; padding-left: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; color: ${v.ink}; font-size: 0.95rem; font-weight: 500; }
+.tv-rating-pill { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; padding-left: 16px; padding-right: 16px; border-radius: 99px; background-color: ${v.surface}; border-width: 1px; border-style: solid; border-color: ${v.border}; font-size: 0.9rem; }
+.tv-social-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tv-social-btn { display: inline-flex; align-items: center; justify-content: center; padding-top: 8px; padding-bottom: 8px; padding-left: 16px; padding-right: 16px; border-radius: 99px; background-color: ${v.surface}; border-width: 1px; border-style: solid; border-color: ${v.border}; color: ${v.ink}; font-size: 0.85rem; font-weight: 700; transition: border-color 160ms ease, transform 160ms ease; }
+.tv-social-btn:hover { border-color: ${v.accent}; color: ${v.accent}; transform: translateY(-2px); }
+.tv-table-wrap { width: 100%; overflow-x: auto; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: ${v.surface}; }
+.tv-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left; }
+.tv-table th, .tv-table td { padding: 13px 16px; border-bottom: 1px solid ${v.border}; }
+.tv-table th { font-weight: 800; color: ${v.ink}; background-color: ${v.bg}; }
+.tv-table tr:last-child td { border-bottom: 0; }
+.tv-float-wa { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; padding-top: 12px; padding-bottom: 12px; padding-left: 20px; padding-right: 20px; border-radius: 99px; background-color: #1f925c; color: #ffffff; font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 28px rgba(31, 146, 92, 0.35); transition: transform 160ms ease; }
+.tv-float-wa:hover { transform: translateY(-2px); }
+.tv-spacer { width: 100%; display: block; }
+.tv-box { width: 100%; display: block; }
+.tv-hover-lift { transition: transform 200ms ease, box-shadow 200ms ease; }
+.tv-hover-lift:hover { transform: translateY(-5px); box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14); }
+.tv-hover-scale { transition: transform 200ms ease; }
+.tv-hover-scale:hover { transform: scale(1.03); }
+.tv-hover-glow { transition: box-shadow 200ms ease, border-color 200ms ease; }
+.tv-hover-glow:hover { border-color: ${v.accent}; box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.18); }
 .tv-card { padding-top: 22px; padding-bottom: 22px; padding-left: 22px; padding-right: 22px; border-radius: ${v.radius}; background-color: ${v.surface}; border-width: 1px; border-style: solid; border-color: ${v.border}; color: ${v.ink}; }
 .tv-card h3 { margin-top: 0; margin-bottom: 8px; font-size: 1.05rem; color: ${v.ink}; }
 .tv-card p { margin-top: 0; margin-bottom: 0; color: ${v.muted}; font-size: 0.9rem; }
@@ -295,10 +331,13 @@ img { max-width: 100%; }
 .tv-anim-up { animation: tvSlideUp 650ms ease both; }
 .tv-anim-zoom { animation: tvZoomIn 550ms ease both; }
 .tv-anim-float { animation: tvFloat 3.4s ease-in-out infinite; }
+@media (max-width: 820px) {
+  .tv-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 660px) {
-  .tv-hero-split, .tv-grid-3, .tv-grid-2 { grid-template-columns: 1fr; }
+  .tv-hero-split, .tv-grid-4, .tv-grid-3, .tv-grid-2, .tv-grid-sidebar { grid-template-columns: 1fr; }
   .tv-h1 { font-size: 1.95rem; }
-  .tv-hero { padding-top: 34px; padding-bottom: 28px; }
+  .tv-hero, .tv-cover-hero { padding-top: 38px; padding-bottom: 34px; }
   .tv-sec { padding-top: 30px; padding-bottom: 30px; }
 }`;
 }
@@ -829,7 +868,7 @@ export const VISUAL_TEMPLATES = [
       </div>
     </div>
     <div>
-      <img class="tv-photo" src="assets/images/templates/editorial-grid.webp" alt="Modern klinik çalışma ve danışmanlık ortamı">
+      <img class="tv-photo" src="assets/images/templates/clinic-wellness.webp" alt="Modern klinik çalışma ve danışmanlık ortamı">
     </div>
   </div>
 </section>
@@ -895,7 +934,7 @@ export const VISUAL_TEMPLATES = [
     <h1 class="tv-h1">Doğal ışık, yalın malzeme ve zamansız yaşam alanları.</h1>
     <p class="tv-lead">Konut, butik otel ve ticari mekânlar için konsept tasarımdan anahtar teslim uygulamaya uçtan uca mimarlık hizmeti.</p>
     <div style="margin-top:24px;">
-      <img class="tv-photo" src="assets/images/templates/agency-studio.webp" alt="Minimalist mimarlık stüdyosu ve maketler" style="max-height:420px;">
+      <img class="tv-photo" src="assets/images/templates/architecture-interior.webp" alt="Minimalist mimarlık stüdyosu ve iç mekân" style="max-height:420px;">
     </div>
   </div>
 </section>
@@ -968,7 +1007,7 @@ export const VISUAL_TEMPLATES = [
         </div>
       </div>
       <div>
-        <img class="tv-photo" src="assets/images/templates/workspace-laptop.webp" alt="Tasarım Zirvesi sahne ve atölye görseli">
+        <img class="tv-photo" src="assets/images/templates/team-creative.webp" alt="Tasarım Zirvesi sahne ve atölye görseli">
       </div>
     </div>
 </section>
@@ -1279,8 +1318,8 @@ export const VISUAL_TEMPLATES = [
     <h2 class="tv-h2">Seçilmiş Prodüksiyonlar</h2>
     <div class="tv-grid-3">
       <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/boutique-product.webp" alt="Seramik ürün çekimi"><h3>Butik Ürün Kataloğu</h3><p>Doğal dokulu stilize e-ticaret lookbook serisi.</p></div>
-      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/cafe-artisan.webp" alt="Kafe mekân çekimi"><h3>Mekân &amp; Gastronomi</h3><p>Restoran ve oteller için atmosferik menü fotoğrafçılığı.</p></div>
-      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/agency-studio.webp" alt="Mimari iç mekân"><h3>Mimari &amp; Ofis</h3><p>İç mimarlık projeleri için geniş açı ve detay çekimi.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/culinary-dining.webp" alt="Restoran ve gastronomi çekimi"><h3>Mekân &amp; Gastronomi</h3><p>Restoran ve oteller için atmosferik menü fotoğrafçılığı.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/architecture-interior.webp" alt="Mimari iç mekân"><h3>Mimari &amp; Ofis</h3><p>İç mimarlık projeleri için geniş açı ve detay çekimi.</p></div>
     </div>
   </div>
 </section>
@@ -1409,7 +1448,7 @@ export const VISUAL_TEMPLATES = [
       </div>
     </div>
     <div>
-      <img class="tv-photo" src="assets/images/templates/editorial-grid.webp" alt="Oto detailing stüdyo aydınlatması">
+      <img class="tv-photo" src="assets/images/templates/auto-detailing.webp" alt="Oto detailing stüdyo ve seramik parlaklığı">
     </div>
   </div>
 </section>
@@ -1525,7 +1564,7 @@ export const BLANK_PROJECT_TEMPLATE = {
   id: 'bos-proje',
   name: 'Sıfırdan Boş Proje',
   tag: 'Boş Tuval',
-  desc: 'Sadece üst menü ve temiz başlangıç bölümüyle kendi yapınızı sıfırdan oluşturun.',
+  desc: 'Sıfırdan sürükle-bırak ile kendi web sitenizi özgürce oluşturun.',
   defaultRemix: 'swiss-paper',
   html: `<header class="tv-nav">
   <div class="tv-wrap tv-nav-in">
@@ -1538,11 +1577,12 @@ export const BLANK_PROJECT_TEMPLATE = {
 </header>
 <section class="tv-hero" id="ust">
   <div class="tv-wrap">
-    <span class="tv-eyebrow">YENİ PROJE</span>
-    <h1 class="tv-h1">Kendi web sitenizi buradan inşa edin.</h1>
-    <p class="tv-lead">Sol paneldeki 26 hazır bölümü sürükleyip ekleyin, metinlere tıklayıp düzenleyin veya sağ panelden link ve renk atayın.</p>
+    <span class="tv-eyebrow">SIFIRDAN ÖZGÜR TUVAL</span>
+    <h1 class="tv-h1">Kendi web sitenizi sürükle-bırak ile inşa edin.</h1>
+    <p class="tv-lead">Sol panelden 43 hazır bölüm, canlı YouTube/Harita veya 64+ ikonu tuvalde istediğiniz çizgiye bırakın; masaüstünden fotoğraf sürükleyin veya sağ tık menüsüyle anında düzenleyin.</p>
     <div class="tv-actions">
       <a href="#iletisim" class="tv-btn">Hemen Başla →</a>
+      <a href="mailto:merhaba@sitem.com" class="tv-btn-ghost">İletişime Geç</a>
     </div>
   </div>
 </section>
@@ -1860,8 +1900,8 @@ const SECTOR_SUBPAGE_PROFILES = {
     contactCta: 'Randevu Talep Et →',
   },
   'mimarlik-emlak': {
-    photo: 'assets/images/templates/agency-studio.webp',
-    altPhoto: 'assets/images/templates/editorial-grid.webp',
+    photo: 'assets/images/templates/architecture-interior.webp',
+    altPhoto: 'assets/images/templates/agency-studio.webp',
     aboutEyebrow: 'STÜDYO HAKKINDA · MİMARİ YAKLAŞIM',
     aboutH1: 'Doğal ışık, işlevsel hacim ve zamansız malzemeyle kalıcı mekânlar.',
     aboutLead: 'Konut, ofis, butik otel ve ticari projelerde konsept tasarımdan ruhsat ve anahtar teslim şantiye yönetimine kadar bütüncül mimarlık hizmeti veriyoruz.',
@@ -1971,9 +2011,8 @@ const SECTOR_SUBPAGE_PROFILES = {
     contactCta: 'Randevu Talep Et →',
   },
   'spor-fitness': {
-    photo: 'assets/images/templates/cv-portrait.webp',
-    isPortrait: true,
-    altPhoto: 'assets/images/templates/editorial-grid.webp',
+    photo: 'assets/images/templates/fitness-studio.webp',
+    altPhoto: 'assets/images/templates/team-creative.webp',
     aboutEyebrow: 'STÜDYO & ANTRENÖR · METODOLOJİ',
     aboutH1: 'Bilimsel antrenman, doğru teknik ve sürdürülebilir yaşam alışkanlığı.',
     aboutLead: 'Geçici şok diyetler veya rastgele hareketler yerine; vücut analizinize, postürünüze ve günlük temponuza göre planlanmış ölçülebilir gelişim sunuyoruz.',
@@ -2016,9 +2055,8 @@ const SECTOR_SUBPAGE_PROFILES = {
     contactCta: 'Çekim Teklifi Al →',
   },
   'dis-klinigi': {
-    photo: 'assets/images/templates/cv-portrait.webp',
-    isPortrait: true,
-    altPhoto: 'assets/images/templates/agency-studio.webp',
+    photo: 'assets/images/templates/clinic-wellness.webp',
+    altPhoto: 'assets/images/templates/cv-portrait.webp',
     aboutEyebrow: 'KLİNİĞİMİZ HAKKINDA · DİJİTAL DİŞ HEKİMLİĞİ',
     aboutH1: 'Ağrısız protokoller, 3D dijital tarama ve doğal estetik gülüşler.',
     aboutLead: 'Modern sterilizasyon standartlarına sahip sakin kliniğimizde; dijital ağız içi tarayıcılar ve mikroskobik hassasiyetle uzun ömürlü diş hekimliği tedavileri uyguluyoruz.',
@@ -2039,8 +2077,8 @@ const SECTOR_SUBPAGE_PROFILES = {
     contactCta: 'Randevu Al →',
   },
   'oto-detailing': {
-    photo: 'assets/images/templates/editorial-grid.webp',
-    altPhoto: 'assets/images/templates/workspace-laptop.webp',
+    photo: 'assets/images/templates/auto-detailing.webp',
+    altPhoto: 'assets/images/templates/editorial-grid.webp',
     aboutEyebrow: 'STÜDYOMUZ HAKKINDA · MİKRON HASSASİYET',
     aboutH1: 'Tozsuz klimalı kabin, mikron boya ölçümü ve yazılı garanti standartı.',
     aboutLead: 'Aracınızın fabrika boya değerini koruyarak çok aşamalı çizik giderme, bilgisayarlı kesim TPU PPF ve 9H seramik kaplama uygulamalarını randevulu sistemle gerçekleştiriyoruz.',

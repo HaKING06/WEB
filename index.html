@@ -35,15 +35,16 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/vendor/grapes.min.css">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261130-4">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261130-4">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261130-4">
-  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261130-4">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261202-1">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261202-1">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261202-1">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261202-1">
 
   <script src="assets/js/theme-init.js"></script>
 
   <!-- Self-hosted open-source studio engines (zero build step, zero tracking) -->
   <script src="assets/vendor/grapes.min.js" defer></script>
+  <script src="assets/vendor/grapesjs-touch.min.js" defer></script>
   <script src="assets/vendor/lucide.min.js" defer></script>
   <script src="assets/vendor/lz-string.min.js" defer></script>
   <script src="assets/vendor/jszip.min.js" defer></script>
@@ -53,7 +54,7 @@
   <script src="assets/vendor/prettier-postcss.js" defer></script>
   <script src="assets/vendor/prettier-babel.js" defer></script>
   <script src="assets/vendor/prettier-estree.js" defer></script>
-  <script type="module" src="assets/js/main.js?v=20261130-6"></script>
+  <script type="module" src="assets/js/main.js?v=20261202-1"></script>
 
   <script type="application/ld+json">
   {
@@ -154,13 +155,16 @@
         </div>
 
         <div class="visual-tb-group">
+          <button type="button" class="tbtn tbtn-xs" id="v-quick-insert-btn" title="Hızlı Bölüm Seçici: Hazır bölüm, video veya haritayı tek tıkla ekle">
+            <i data-lucide="plus-square"></i><span>Bölüm Ekle</span>
+          </button>
           <button type="button" class="tbtn tbtn-xs" id="v-wizard-btn" title="Otonom Site Kurucu: 10 saniyede 4 sayfalı hazır site oluştur">
             <i data-lucide="wand-2"></i><span>Otonom Kur</span>
           </button>
-          <label class="tbtn tbtn-xs hide-sm" style="cursor:pointer;" title="Bilgisayarından fotoğraf yükleyip tuvale ekle (otomatik WebP küçültme)">
-            <i data-lucide="image-plus"></i><span>Fotoğraf</span>
-            <input id="v-upload-img-input" type="file" accept="image/*" hidden>
-          </label>
+          <button type="button" class="tbtn tbtn-xs hide-sm" id="v-media-btn" title="Stüdyo Medya Galerisi: 12 hazır fotoğraf seç veya bilgisayarından yükle">
+            <i data-lucide="images"></i><span>Medya</span>
+          </button>
+          <input id="v-upload-img-input" type="file" accept="image/*" hidden>
           <button type="button" class="tbtn tbtn-xs" id="v-qr-btn" title="Yaptığın siteyi telefon kamerasıyla QR okutarak canlı test et">
             <i data-lucide="smartphone"></i><span>Mobil QR</span>
           </button>
@@ -185,12 +189,13 @@
           <div class="visual-pane-scroll">
             <div data-vleft-view="blocks">
               <label for="vblock-search" class="sr-only">Bölüm, öğe veya ikon ara</label>
-              <input id="vblock-search" class="panel-search" type="search" placeholder="Bölüm veya ikon ara (hero, portre, form)...">
+              <input id="vblock-search" class="panel-search" type="search" placeholder="Bölüm, video, harita veya ikon ara...">
               <div class="vblock-cats" role="tablist">
                 <button type="button" class="vblock-cat-btn is-active" data-vblock-cat="all">Tümü</button>
                 <button type="button" class="vblock-cat-btn" data-vblock-cat="sections">Bölüm</button>
                 <button type="button" class="vblock-cat-btn" data-vblock-cat="layout">Düzen</button>
                 <button type="button" class="vblock-cat-btn" data-vblock-cat="elements">Öğe</button>
+                <button type="button" class="vblock-cat-btn" data-vblock-cat="media">Medya</button>
                 <button type="button" class="vblock-cat-btn" data-vblock-cat="icons">İkon</button>
               </div>
               <div id="visual-blocks-list" class="vblock-list"></div>
@@ -341,6 +346,14 @@
           </div>
           <div class="artboard-stage">
             <div id="gjs-canvas"></div>
+          </div>
+          <div class="v-breadcrumb-bar" id="v-breadcrumb-bar" aria-label="Seçili öğe katman yolu">
+            <div class="v-bc-trail" id="v-bc-trail">
+              <span class="v-bc-hint">İpucu: Soldan tuvale sürükle-bırak · Masaüstünden fotoğraf bırak · Sağ tıkla hızlı menü aç</span>
+            </div>
+            <div class="v-bc-actions">
+              <button type="button" class="v-bc-add-btn" id="v-bc-insert-btn" title="Seçili bölümün hemen altına yeni bölüm ekle">+ Bölüm Ekle</button>
+            </div>
           </div>
         </div>
 
@@ -918,6 +931,58 @@ console.log('Gelen ürünler:', urunler);</pre>
           <button type="button" class="tbtn" id="nav-ed-cancel-btn">Vazgeç</button>
           <button type="button" class="tbtn tbtn-run" id="nav-ed-apply-btn">Tüm Sayfalara Uygula</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Canvas Right-Click Context Menu -->
+  <div class="canvas-ctx-menu" id="canvas-ctx-menu" role="menu" hidden>
+    <button type="button" class="ctx-item" data-ctx-act="parent"><span>Üst Kutuyu Seç</span><kbd>Esc</kbd></button>
+    <button type="button" class="ctx-item" data-ctx-act="insert-after"><span>+ Altına Bölüm Ekle...</span><kbd>+</kbd></button>
+    <div class="ctx-sep"></div>
+    <button type="button" class="ctx-item" data-ctx-act="dup"><span>Çoğalt</span><kbd>Ctrl+D</kbd></button>
+    <button type="button" class="ctx-item" data-ctx-act="copy-style"><span>Stili Kopyala</span><kbd>⇧C</kbd></button>
+    <button type="button" class="ctx-item" data-ctx-act="paste-style" id="ctx-paste-style-btn"><span>Stili Yapıştır</span><kbd>⇧V</kbd></button>
+    <div class="ctx-sep"></div>
+    <button type="button" class="ctx-item" data-ctx-act="up"><span>Yukarı Taşı</span><kbd>Alt+↑</kbd></button>
+    <button type="button" class="ctx-item" data-ctx-act="down"><span>Aşağı Taşı</span><kbd>Alt+↓</kbd></button>
+    <button type="button" class="ctx-item" data-ctx-act="front"><span>Öne Getir (Z+)</span><kbd>]</kbd></button>
+    <button type="button" class="ctx-item" data-ctx-act="back"><span>Arkaya Gönder (Z-)</span><kbd>[</kbd></button>
+    <div class="ctx-sep"></div>
+    <button type="button" class="ctx-item is-danger" data-ctx-act="del"><span>Öğe Sil</span><kbd>Del</kbd></button>
+  </div>
+
+  <!-- Modal 11: Built-In Studio Stock Photo & Media Picker -->
+  <div class="modal-center" id="media-modal" hidden>
+    <div class="cmd-modal-card media-modal-card" role="dialog" aria-modal="true" aria-label="Stüdyo Medya ve Hazır Fotoğraf Galerisi">
+      <div class="sidebar-head" style="height:44px;">
+        <span id="media-modal-title">Stüdyo Medya &amp; 12 Hazır Fotoğraf Kütüphanesi</span>
+        <button type="button" class="mini-icon-btn" id="media-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="media-modal-body">
+        <div class="media-top-bar">
+          <div class="media-mode-pill" id="media-mode-hint">Seçilen görsel sayfaya yeni fotoğraf olarak eklenecek.</div>
+          <label class="tbtn tbtn-cyan tbtn-xs" style="cursor:pointer;height:30px;">
+            <i data-lucide="upload"></i><span>Bilgisayardan Yükle</span>
+            <input id="media-pc-upload" type="file" accept="image/*" hidden>
+          </label>
+        </div>
+        <div class="media-cat-bar" id="media-cat-bar" role="tablist"></div>
+        <div class="media-grid" id="media-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 12: Quick Visual Section Inserter -->
+  <div class="modal-center" id="quick-insert-modal" hidden>
+    <div class="cmd-modal-card media-modal-card" role="dialog" aria-modal="true" aria-label="Hızlı Bölüm ve Eklenti Seçici">
+      <div class="sidebar-head" style="height:44px;">
+        <span>Hızlı Bölüm &amp; Eklenti Seçici (Tek Tıkla Ekle)</span>
+        <button type="button" class="mini-icon-btn" id="quick-insert-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="media-modal-body">
+        <input id="qi-search" class="panel-search" type="search" placeholder="Bölüm, sütun, video, harita veya form ara...">
+        <div class="qi-grid" id="qi-grid"></div>
       </div>
     </div>
   </div>
