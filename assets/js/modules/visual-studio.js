@@ -227,6 +227,14 @@ const TPL_CAT_MAP = {
   'etkinlik-lansman': 'dijital',
   'kurs-egitim': 'dijital',
   'mobil-uygulama': 'dijital',
+  'restoran-qr-menu': 'isletme',
+  'berber-kuafor': 'isletme',
+  'butik-otel': 'isletme',
+  'dugun-organizasyon': 'isletme',
+  'lojistik-nakliyat': 'isletme',
+  'emlak-danismani': 'isletme',
+  'psikolog-terapi': 'saglik',
+  'veteriner-klinik': 'saglik',
 };
 
 export function createVisualStudio({
@@ -770,7 +778,7 @@ export function createVisualStudio({
           </div>
           <div class="ei-empty-actions">
             <button type="button" class="tbtn tbtn-cyan tbtn-xs" data-ei-goto-left="wizard">Otonom Site Kurucu</button>
-            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">16 Hazır Şablonu Gör</button>
+            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">24 Hazır Şablonu Gör</button>
             <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="remix">12 Palet &amp; Özel Marka Rengi</button>
           </div>
         </div>`;
@@ -1226,6 +1234,163 @@ export function createVisualStudio({
     modal.hidden = false;
   };
 
+  // Hoisted DOM <-> GrapesJS Spatial Helpers (shared by Pointer Drag Engine, OS File Drop & Smart Insert)
+  const findGjsComponentByDom = (domEl) => {
+    if (!domEl || !editor) return null;
+    const wrapper = editor.getWrapper();
+    const wrapEl = wrapper?.getEl?.();
+    let node = domEl;
+    while (node && node !== wrapEl) {
+      if (node.__gjsv?.model) return node.__gjsv.model;
+      node = node.parentElement;
+    }
+    const domMap = new WeakMap();
+    const indexTree = (cmp) => {
+      if (!cmp) return;
+      const el = cmp.getEl?.();
+      if (el) domMap.set(el, cmp);
+      const ch = cmp.components?.();
+      if (ch) {
+        for (let i = 0; i < ch.length; i++) indexTree(ch.at(i));
+      }
+    };
+    indexTree(wrapper);
+    node = domEl;
+    while (node && node !== wrapEl) {
+      if (domMap.has(node)) return domMap.get(node);
+      node = node.parentElement;
+    }
+    return null;
+  };
+
+  const getTopLevelSectionComp = (comp) => {
+    if (!comp || comp.get('type') === 'wrapper') return null;
+    let cur = comp;
+    while (cur.parent() && cur.parent().get('type') !== 'wrapper') {
+      cur = cur.parent();
+    }
+    return cur;
+  };
+
+  const isDropContainerComp = (comp) => {
+    if (!comp || comp.get('type') === 'wrapper') return false;
+    const cls = comp.getClasses ? comp.getClasses() : [];
+    const tag = (comp.get('tagName') || '').toLowerCase();
+    if (['header', 'footer', 'nav', 'h1', 'h2', 'h3', 'h4', 'p', 'a', 'button', 'img', 'span', 'hr', 'iframe'].includes(tag)) {
+      return false;
+    }
+    return (
+      cls.some((c) => ['tv-card', 'tv-box', 'tv-grid-2', 'tv-grid-3', 'tv-grid-4', 'tv-grid-sidebar', 'tv-cta-box'].includes(c)) ||
+      (tag === 'div' && comp.components().length > 0 && !comp.components().every((c) => c.is('textnode')))
+    );
+  };
+
+  const unwrapForNestedContainer = (htmlContent, isSectionBlock) => {
+    if (isSectionBlock) return htmlContent;
+    try {
+      const doc = new DOMParser().parseFromString(`<div>${htmlContent}</div>`, 'text/html');
+      const first = doc.body.firstElementChild?.firstElementChild;
+      if (first && first.classList?.contains('tv-wrap') && first.children.length === 1) {
+        return first.innerHTML;
+      }
+    } catch {}
+    return htmlContent;
+  };
+
+  const computePointerDropPlan = (clientX, clientY, { isSectionBlock = false } = {}) => {
+    const ed = editor;
+    if (!ed) return null;
+    const frameEl = ed.Canvas?.getFrameEl?.();
+    const frameDoc = ed.Canvas?.getDocument?.();
+    if (!frameEl || !frameDoc?.body) return null;
+    const fRect = frameEl.getBoundingClientRect();
+    if (clientX < fRect.left || clientX > fRect.right || clientY < fRect.top || clientY > fRect.bottom) {
+      return null;
+    }
+
+    // Smooth auto-scroll when dragging near top or bottom edge of canvas
+    const win = frameDoc.defaultView;
+    if (win) {
+      if (clientY < fRect.top + 48) win.scrollBy(0, -14);
+      else if (clientY > fRect.bottom - 48) win.scrollBy(0, 14);
+    }
+
+    const scaleX = fRect.width / Math.max(1, frameEl.offsetWidth || fRect.width);
+    const scaleY = fRect.height / Math.max(1, frameEl.offsetHeight || fRect.height);
+    const ix = (clientX - fRect.left) / scaleX;
+    const iy = (clientY - fRect.top) / scaleY;
+
+    const toParentRect = (r) => ({
+      left: fRect.left + r.left * scaleX,
+      top: fRect.top + r.top * scaleY,
+      right: fRect.left + r.right * scaleX,
+      bottom: fRect.top + r.bottom * scaleY,
+      width: r.width * scaleX,
+      height: r.height * scaleY,
+    });
+
+    const hitEl = frameDoc.elementFromPoint(ix, iy);
+    let comp = findGjsComponentByDom(hitEl);
+    const wrapper = ed.getWrapper();
+
+    // If pointer hit empty canvas margin, pick nearest top-level section vertically
+    if (!comp || comp.get('type') === 'wrapper') {
+      const topKids = wrapper?.components?.() || [];
+      let best = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < topKids.length; i++) {
+        const c = topKids.at(i);
+        const r = c.getEl?.()?.getBoundingClientRect?.();
+        if (!r || r.height < 4) continue;
+        const mid = r.top + r.height / 2;
+        const dist = Math.abs(iy - mid);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = { c, r };
+        }
+      }
+      if (!best) {
+        return { mode: 'append', target: wrapper, screenRect: null, frameRect: fRect };
+      }
+      const mode = iy < best.r.top + best.r.height / 2 ? 'before' : 'after';
+      return { mode, target: best.c, screenRect: toParentRect(best.r), frameRect: fRect };
+    }
+
+    // Section blocks always snap cleanly ABOVE or BELOW top-level sections (never buried inside a text leaf!)
+    if (isSectionBlock) {
+      const topSec = getTopLevelSectionComp(comp) || comp;
+      const r = topSec.getEl?.()?.getBoundingClientRect?.();
+      if (!r || r.height < 4) {
+        return { mode: 'append', target: wrapper, screenRect: null, frameRect: fRect };
+      }
+      const mode = iy < r.top + r.height / 2 ? 'before' : 'after';
+      return { mode, target: topSec, screenRect: toParentRect(r), frameRect: fRect };
+    }
+
+    // Layout / Element / Media / Icon blocks: allow dropping INSIDE containers or BEFORE/AFTER any block!
+    const elRect = comp.getEl?.()?.getBoundingClientRect?.();
+    if (!elRect || elRect.height < 4) {
+      return { mode: 'append', target: wrapper, screenRect: null, frameRect: fRect };
+    }
+    const relY = (iy - elRect.top) / Math.max(1, elRect.height);
+    if (isDropContainerComp(comp) && relY > 0.2 && relY < 0.8) {
+      return { mode: 'inside', target: comp, screenRect: toParentRect(elRect), frameRect: fRect };
+    }
+    let anchor = comp;
+    const tag = (anchor.get('tagName') || '').toLowerCase();
+    if (['span', 'strong', 'em', 'small'].includes(tag) && anchor.parent() && anchor.parent().get('type') !== 'wrapper') {
+      anchor = anchor.parent();
+    }
+    const aRect = anchor.getEl?.()?.getBoundingClientRect?.() || elRect;
+    const aRelY = (iy - aRect.top) / Math.max(1, aRect.height);
+    return {
+      mode: aRelY < 0.5 ? 'before' : 'after',
+      target: anchor,
+      screenRect: toParentRect(aRect),
+      frameRect: fRect,
+    };
+  };
+
   const ensureInit = () => {
     if (initialized && editor) return editor;
     if (typeof window.grapesjs === 'undefined') {
@@ -1373,52 +1538,6 @@ export function createVisualStudio({
         markDirty(false);
       }
     });
-
-    const findGjsComponentByDom = (domEl) => {
-      if (!domEl || !editor) return null;
-      const wrapper = editor.getWrapper();
-      let node = domEl;
-      while (node && node !== wrapper?.getEl?.()) {
-        if (node.__gjsv?.model) return node.__gjsv.model;
-        node = node.parentElement;
-      }
-      // Fallback: match by id or walk components
-      const walk = (cmp) => {
-        if (!cmp) return null;
-        if (cmp.getEl && cmp.getEl() === domEl) return cmp;
-        const ch = cmp.components?.();
-        if (ch) {
-          for (let i = 0; i < ch.length; i++) {
-            const hit = walk(ch.at(i));
-            if (hit) return hit;
-          }
-        }
-        return null;
-      };
-      return walk(wrapper);
-    };
-
-    const isDropContainerComp = (comp) => {
-      if (!comp) return false;
-      const cls = comp.getClasses ? comp.getClasses() : [];
-      const tag = (comp.get('tagName') || '').toLowerCase();
-      return (
-        cls.some((c) => ['tv-card', 'tv-box', 'tv-grid-2', 'tv-grid-3', 'tv-grid-4', 'tv-grid-sidebar', 'tv-cta-box', 'tv-wrap'].includes(c)) ||
-        (tag === 'div' && comp.components().length > 0 && !comp.components().every((c) => c.is('textnode')))
-      );
-    };
-
-    const unwrapForNestedContainer = (htmlContent, isSectionBlock) => {
-      if (isSectionBlock) return htmlContent;
-      try {
-        const doc = new DOMParser().parseFromString(`<div>${htmlContent}</div>`, 'text/html');
-        const first = doc.body.firstElementChild?.firstElementChild;
-        if (first && first.classList?.contains('tv-wrap') && first.children.length === 1) {
-          return first.innerHTML;
-        }
-      } catch {}
-      return htmlContent;
-    };
 
     editor.on('load', () => {
       const frameDoc = editor.Canvas.getDocument();
@@ -1672,18 +1791,44 @@ export function createVisualStudio({
         const added = parent.components().add(htmlContent, { at: idx + 1 });
         target = Array.isArray(added) ? added[0] : added;
       } else {
+        // Nothing selected: insert right after the section currently visible in the center of viewport (NOT blindly at page bottom!)
         const wrapper = ed.getWrapper();
         const children = wrapper.components();
-        const lastChild = children.length ? children.at(children.length - 1) : null;
-        const lastIsFooter =
-          isSectionBlock &&
-          lastChild &&
-          ((lastChild.get('tagName') || '').toLowerCase() === 'footer' ||
-            (lastChild.getClasses?.() || []).includes('tv-footer'));
-        const added = lastIsFooter
-          ? children.add(htmlContent, { at: Math.max(0, children.length - 1) })
-          : wrapper.append(htmlContent);
-        target = Array.isArray(added) ? added[0] : added;
+        let inserted = false;
+        try {
+          const frameDoc = ed.Canvas?.getDocument?.();
+          const fEl = ed.Canvas?.getFrameEl?.();
+          if (frameDoc && fEl) {
+            const hit = frameDoc.elementFromPoint(
+              Math.max(40, (fEl.offsetWidth || 600) / 2),
+              Math.max(80, Math.min((fEl.offsetHeight || 500) * 0.45, 360))
+            );
+            const hitComp = findGjsComponentByDom(hit);
+            const visSec = getTopLevelSectionComp(hitComp);
+            if (visSec && visSec.parent() === wrapper) {
+              const isFoot =
+                (visSec.get('tagName') || '').toLowerCase() === 'footer' ||
+                (visSec.getClasses?.() || []).includes('tv-footer');
+              const at = isFoot ? Math.max(0, visSec.index()) : visSec.index() + 1;
+              const added = children.add(htmlContent, { at });
+              target = Array.isArray(added) ? added[0] : added;
+              inserted = true;
+            }
+          }
+        } catch {}
+
+        if (!inserted) {
+          const lastChild = children.length ? children.at(children.length - 1) : null;
+          const lastIsFooter =
+            isSectionBlock &&
+            lastChild &&
+            ((lastChild.get('tagName') || '').toLowerCase() === 'footer' ||
+              (lastChild.getClasses?.() || []).includes('tv-footer'));
+          const added = lastIsFooter
+            ? children.add(htmlContent, { at: Math.max(0, children.length - 1) })
+            : wrapper.append(htmlContent);
+          target = Array.isArray(added) ? added[0] : added;
+        }
         if (blockTrackId) appendedBlocks.push(blockTrackId);
       }
     }
@@ -2060,7 +2205,7 @@ export function createVisualStudio({
       }
       host.innerHTML = `<div class="vicon-grid">${iconItems
         .map(
-          (ic) => `<button type="button" class="vicon-tile" draggable="true" data-vicon-id="${ic.id}" title="Tıkla veya sürükle: ${ic.label}">
+          (ic) => `<button type="button" class="vicon-tile" data-vicon-id="${ic.id}" title="Tıkla veya sürükleyip istediğin yere bırak: ${ic.label}">
             ${ic.svg}<span>${ic.label}</span>
           </button>`
         )
@@ -2079,7 +2224,7 @@ export function createVisualStudio({
     }
     host.innerHTML = items
       .map(
-        (b) => `<div class="vblock-card" draggable="true" data-vblock-id="${b.id}" title="Tıkla ekle veya tuvale sürükle">
+        (b) => `<div class="vblock-card" data-vblock-id="${b.id}" title="Tut ve tuvalde istediğin çizgiye sürükle, ya da + Ekle'ye tıkla">
           <div class="vblock-thumb">${b.thumb}</div>
           <div class="vblock-info">
             <strong>${b.label}</strong>
@@ -2424,7 +2569,153 @@ export function createVisualStudio({
     renderBlockPicker('', 'all');
 
     const blocksHost = document.getElementById('visual-blocks-list');
+    let lastPointerDragEndedAt = 0;
+
+    // Parent-Window Pointer-Based Silky Cross-Iframe Drag-and-Drop Engine (100% immune to iframe HTML5 DnD bugs!)
+    const ensureParentDragOverlays = () => {
+      const getOrMake = (id) => {
+        let el = document.getElementById(id);
+        if (!el) {
+          el = document.createElement('div');
+          el.id = id;
+          el.hidden = true;
+          document.body.appendChild(el);
+        }
+        return el;
+      };
+      return {
+        shield: getOrMake('tuval-drag-shield'),
+        ghost: getOrMake('tuval-drag-ghost'),
+        dropLine: getOrMake('tuval-drop-line'),
+        dropBox: getOrMake('tuval-drop-box'),
+      };
+    };
+
+    blocksHost?.addEventListener('pointerdown', (ev) => {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      const card = ev.target.closest('[data-vblock-id]');
+      const iconTile = !card ? ev.target.closest('[data-vicon-id]') : null;
+      if (!card && !iconTile) return;
+      // Clicking the explicit "+ Ekle" pill inserts immediately on click without waiting for drag
+      if (ev.target.closest('.vblock-add-pill')) return;
+
+      const kind = card ? 'block' : 'icon';
+      const id = card ? card.dataset.vblockId : iconTile.dataset.viconId;
+      const bObj = kind === 'block' ? VISUAL_BLOCKS.find((x) => x.id === id) : null;
+      const icObj = kind === 'icon' ? QUICK_ICONS.find((x) => x.id === id) : null;
+      const label = bObj?.label || icObj?.label || 'Öğe';
+      const thumbHtml = bObj?.thumb || icObj?.svg || '';
+      const isSection = bObj?.catKey === 'sections';
+
+      const startX = ev.clientX;
+      const startY = ev.clientY;
+      let started = false;
+      let curPlan = null;
+      const ov = ensureParentDragOverlays();
+
+      const cleanup = () => {
+        window.removeEventListener('pointermove', onMove, true);
+        window.removeEventListener('pointerup', onUp, true);
+        window.removeEventListener('pointercancel', onCancel, true);
+        window.removeEventListener('keydown', onKey, true);
+        ov.shield.hidden = true;
+        ov.ghost.hidden = true;
+        ov.dropLine.hidden = true;
+        ov.dropBox.hidden = true;
+        document.body.style.userSelect = '';
+      };
+
+      const renderDropOverlay = (plan) => {
+        const subEl = ov.ghost.querySelector('small');
+        if (!plan) {
+          ov.dropLine.hidden = true;
+          ov.dropBox.hidden = true;
+          if (subEl) subEl.textContent = 'Tuval üzerine sürükle…';
+          return;
+        }
+        if (plan.mode === 'inside' && plan.screenRect) {
+          ov.dropLine.hidden = true;
+          ov.dropBox.hidden = false;
+          ov.dropBox.style.left = `${plan.screenRect.left}px`;
+          ov.dropBox.style.top = `${plan.screenRect.top}px`;
+          ov.dropBox.style.width = `${plan.screenRect.width}px`;
+          ov.dropBox.style.height = `${plan.screenRect.height}px`;
+          if (subEl) subEl.textContent = '+ Kutunun içine bırak';
+        } else if ((plan.mode === 'before' || plan.mode === 'after') && plan.screenRect) {
+          ov.dropBox.hidden = true;
+          ov.dropLine.hidden = false;
+          const left = Math.max(plan.frameRect.left + 8, plan.screenRect.left);
+          const right = Math.min(plan.frameRect.right - 8, plan.screenRect.right);
+          const top = plan.mode === 'before' ? plan.screenRect.top : plan.screenRect.bottom;
+          const clampedTop = Math.max(plan.frameRect.top + 8, Math.min(plan.frameRect.bottom - 8, top));
+          ov.dropLine.style.left = `${left}px`;
+          ov.dropLine.style.width = `${Math.max(80, right - left)}px`;
+          ov.dropLine.style.top = `${clampedTop}px`;
+          ov.dropLine.setAttribute('data-label', plan.mode === 'before' ? '↑ Buraya Bırak' : '↓ Buraya Bırak');
+          if (subEl) subEl.textContent = plan.mode === 'before' ? '↑ Üstüne bırakılacak' : '↓ Altına bırakılacak';
+        } else {
+          ov.dropBox.hidden = true;
+          ov.dropLine.hidden = false;
+          ov.dropLine.style.left = `${plan.frameRect.left + 14}px`;
+          ov.dropLine.style.width = `${Math.max(120, plan.frameRect.width - 28)}px`;
+          ov.dropLine.style.top = `${plan.frameRect.bottom - 18}px`;
+          ov.dropLine.setAttribute('data-label', '+ Sayfaya Bırak');
+          if (subEl) subEl.textContent = 'Bırakınca sayfaya eklenecek';
+        }
+      };
+
+      const onMove = (me) => {
+        const dist = Math.hypot(me.clientX - startX, me.clientY - startY);
+        if (!started) {
+          if (dist < 6) return;
+          started = true;
+          ensureInit();
+          document.body.style.userSelect = 'none';
+          ov.ghost.innerHTML = `<div class="tv-dg-thumb">${thumbHtml}</div><div><strong>${label}</strong><small>Tuval üzerine sürükle…</small></div>`;
+          ov.shield.hidden = false;
+          ov.ghost.hidden = false;
+        }
+        me.preventDefault();
+        ov.ghost.style.left = `${Math.min(window.innerWidth - 250, me.clientX + 14)}px`;
+        ov.ghost.style.top = `${Math.min(window.innerHeight - 64, me.clientY + 14)}px`;
+        curPlan = computePointerDropPlan(me.clientX, me.clientY, { isSectionBlock: isSection });
+        renderDropOverlay(curPlan);
+      };
+
+      const onUp = (ue) => {
+        const wasDrag = started;
+        const finalPlan = wasDrag
+          ? computePointerDropPlan(ue.clientX, ue.clientY, { isSectionBlock: isSection }) || curPlan
+          : null;
+        cleanup();
+        if (wasDrag) {
+          lastPointerDragEndedAt = Date.now();
+          if (finalPlan) {
+            if (kind === 'block') insertBlockById(id, finalPlan);
+            else insertIconById(id, finalPlan);
+          }
+        }
+      };
+
+      const onCancel = () => {
+        cleanup();
+      };
+
+      const onKey = (ke) => {
+        if (ke.key === 'Escape') {
+          cleanup();
+          showToast('Sürükleme iptal edildi');
+        }
+      };
+
+      window.addEventListener('pointermove', onMove, true);
+      window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('pointercancel', onCancel, true);
+      window.addEventListener('keydown', onKey, true);
+    });
+
     blocksHost?.addEventListener('click', (e) => {
+      if (Date.now() - lastPointerDragEndedAt < 320) return;
       const card = e.target.closest('[data-vblock-id]');
       if (card) {
         insertBlockById(card.dataset.vblockId);
@@ -2432,19 +2723,6 @@ export function createVisualStudio({
       }
       const iconTile = e.target.closest('[data-vicon-id]');
       if (iconTile) insertIconById(iconTile.dataset.viconId);
-    });
-    blocksHost?.addEventListener('dragstart', (e) => {
-      const card = e.target.closest('[data-vblock-id]');
-      if (card && e.dataTransfer) {
-        e.dataTransfer.setData('text/x-tuval-block', card.dataset.vblockId);
-        e.dataTransfer.effectAllowed = 'copy';
-        return;
-      }
-      const iconTile = e.target.closest('[data-vicon-id]');
-      if (iconTile && e.dataTransfer) {
-        e.dataTransfer.setData('text/x-tuval-icon', iconTile.dataset.viconId);
-        e.dataTransfer.effectAllowed = 'copy';
-      }
     });
 
     // Autonomous Multi-Page Site Builder Form

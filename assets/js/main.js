@@ -614,7 +614,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     } else {
       if (fileLangEl) fileLangEl.textContent = 'TUVAL · Kodsuz Tasarım Tuvali';
-      if (cursorPosEl) cursorPosEl.textContent = 'Otonom Kurucu · 16 Şablon · Son 3 Yerel Proje';
+      if (cursorPosEl) cursorPosEl.textContent = 'Otonom Kurucu · 24 Şablon · Son 3 Yerel Proje';
       visualApi.ensureInit();
       // 2-Way Sync: if HTML files were deleted/added/edited in Code IDE, mirror immediately back to Visual pages!
       if (comingFromCode && codeDirtySinceVisual) {

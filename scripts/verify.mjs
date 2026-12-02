@@ -126,6 +126,14 @@ for (const js of ownJs) {
     }
   }
 
+  const sablonDir = path.join(ROOT, 'sablon');
+  const sablonPages = fs.existsSync(sablonDir)
+    ? fs.readdirSync(sablonDir).filter((f) => f.endsWith('.html')).sort().map((f) => `sablon/${f}`)
+    : [];
+  if (sablonPages.length < 24) {
+    errors.push(`Expected >= 24 /sablon/*.html SEO pages, found ${sablonPages.length}`);
+  }
+
   const indexableHtmls = [
     'index.html',
     'hakkinda.html',
@@ -137,10 +145,13 @@ for (const js of ownJs) {
     'isletme-sitesi-yap.html',
     'codepen-alternatifi.html',
     'iletisim.html',
+    ...sablonPages,
   ];
 
   for (const htmlRel of [...indexableHtmls, 'live.html', '404.html']) {
-    const html = fs.readFileSync(path.join(ROOT, htmlRel), 'utf8');
+    const absHtml = path.join(ROOT, htmlRel);
+    const htmlDir = path.dirname(absHtml);
+    const html = fs.readFileSync(absHtml, 'utf8');
     if (!html.startsWith('<!doctype html>')) errors.push(`${htmlRel} missing <!doctype html>`);
     if (/generativelanguage\.googleapis\.com|BENIM_GIZLI_API_ANAHTARIM|ai-overlay|_AI_SOHBET|cursor:\s*none/i.test(html)) {
       errors.push(`${htmlRel} contains forbidden legacy code`);
@@ -172,9 +183,21 @@ for (const js of ownJs) {
     for (const ref of refs) {
       if (/^(https?:|mailto:|tel:|#|data:)/i.test(ref)) continue;
       const clean = ref.split('#')[0].split('?')[0];
-      if (clean && !fs.existsSync(path.join(ROOT, clean))) {
+      if (clean && !fs.existsSync(path.resolve(htmlDir, clean))) {
         errors.push(`Broken local reference in ${htmlRel}: ${ref}`);
       }
+    }
+  }
+
+  // Validate sitemap.xml coverage & disk existence for every listed URL
+  const sitemapRaw = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  const sitemapLocs = [...sitemapRaw.matchAll(/<loc>https:\/\/web\.haking\.tr\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
+  if (sitemapLocs.length < 34) {
+    errors.push(`Expected >= 34 URLs in sitemap.xml, found ${sitemapLocs.length}`);
+  }
+  for (const loc of sitemapLocs) {
+    if (!fs.existsSync(path.join(ROOT, loc))) {
+      errors.push(`sitemap.xml URL missing on disk: ${loc}`);
     }
   }
 
@@ -186,4 +209,4 @@ for (const js of ownJs) {
     errors.forEach((e) => console.error('  X', e));
     process.exit(1);
   }
-  console.log(`VERIFIED TUVAL v9.0 | ${requiredFiles.length} verified files | ${indexableHtmls.length} SEO pages | 0 errors`);
+  console.log(`VERIFIED TUVAL v11.0 | ${requiredFiles.length + sablonPages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);

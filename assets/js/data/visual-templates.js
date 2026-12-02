@@ -1558,6 +1558,547 @@ export const VISUAL_TEMPLATES = [
   </div>
 </footer>`,
   },
+  {
+    id: 'restoran-qr-menu',
+    name: 'Restoran & Dijital QR Menü',
+    tag: 'Yeme-İçme / QR',
+    desc: 'Kategorili fiyatlı dijital QR menü, şefin imza tabakları, çalışma saatleri ve masa rezervasyonu.',
+    defaultRemix: 'warm-terracotta',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">LOKANTA PERA</a>
+    <nav class="tv-links">
+      <a href="#menu">QR Menü</a>
+      <a href="#imza">Şefin Seçkisi</a>
+      <a href="#rezervasyon" class="tv-btn">Masa Ayırt</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL · MEVSİMSEL AKDENİZ MUTFAĞI &amp; DİJİTAL QR MENÜ</span>
+      <h1 class="tv-h1">Taze yerel malzemeler, odun fırını ve modern Akdeniz sofraları.</h1>
+      <p class="tv-lead">Her sabah yerel üreticilerden seçilen ürünlerle hazırlanan günlük menümüzü masanızdan telefonla inceleyin veya hemen rezervasyon yapın.</p>
+      <div class="tv-actions">
+        <a href="#menu" class="tv-btn">Dijital Menüyü Aç →</a>
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn-ghost">WhatsApp Rezervasyon</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/culinary-dining.webp" alt="Akdeniz restoran masası ve şef tabakları">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="menu">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Dijital QR Menü &amp; Güncel Fiyatlar</h2>
+    <p class="tv-lead">Başlangıçlar, ana yemekler, tatlılar ve el yapımı içecekler.</p>
+    <div class="tv-grid-3">
+      <div class="tv-card">
+        <span class="tv-eyebrow">BAŞLANGIÇLAR</span>
+        <h3>Trüflü Humus &amp; Ekşi Maya</h3>
+        <div class="tv-price">₺260</div>
+        <p>Taş değirmen tahin, kavrulmuş nohut, sızma zeytinyağı ve sıcak ekşi maya.</p>
+      </div>
+      <div class="tv-card" style="border-color:var(--tv-accent);">
+        <span class="tv-eyebrow">ŞEFİN İMZASI</span>
+        <h3>Izgara Deniz Levreği</h3>
+        <div class="tv-price">₺590</div>
+        <p>Köz rezene, limon kabuğu sosu ve baharatlı bebek patates eşliğinde.</p>
+      </div>
+      <div class="tv-card">
+        <span class="tv-eyebrow">TATLI &amp; KAHVE</span>
+        <h3>Yanık San Sebastian</h3>
+        <div class="tv-price">₺290</div>
+        <p>Belçika bitter çikolata sosu ve günlük kavrulmuş filtre kahve ile.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="imza">
+  <div class="tv-wrap">
+    <div class="tv-cta-box" id="rezervasyon">
+      <h2 class="tv-h2">Akşam yemeği veya grup masası için rezervasyon</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Her gün 12:00 – 23:30 · Beyoğlu, İstanbul · Vale ve bahçe oturma alanı mevcuttur.</p>
+      <div class="tv-actions" style="justify-content:center;">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp ile Masa Ayırt →</a>
+        <a href="tel:+905550000000" class="tv-btn-ghost">0555 000 00 00</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Lokanta Pera · Dijital QR Menü</span>
+    <a href="mailto:rezervasyon@lokantapera.com">rezervasyon@lokantapera.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'berber-kuafor',
+    name: 'Berber, Kuaför & Güzellik Salonu',
+    tag: 'Bakım / Salon',
+    desc: 'Saç-sakal ve güzellik bakım fiyatları, stil galerisi, ekip ve tek tıkla WhatsApp randevu.',
+    defaultRemix: 'artisan-espresso',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">ATÖLYE MAKAS</a>
+    <nav class="tv-links">
+      <a href="#fiyatlar">Fiyat Listesi</a>
+      <a href="#ekip">Stilistler</a>
+      <a href="#randevu" class="tv-btn">Randevu Al</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL · KİŞİYE ÖZEL SAÇ TASARIM &amp; BAKIM STÜDYOSU</span>
+      <h1 class="tv-h1">Yüz hattınıza özel kesim, modern renklendirme ve sakin salon deneyimi.</h1>
+      <p class="tv-lead">Beklemeden, yalnızca randevuyla çalışan butik salonumuzda uluslararası bakım ürünleri ve deneyimli stilistlerle tanışın.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Randevu →</a>
+        <a href="#fiyatlar" class="tv-btn-ghost">Fiyat Listesi</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/boutique-product.webp" alt="Modern kuaför ve bakım stüdyosu ürünleri">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="fiyatlar">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Hizmet &amp; Fiyat Listesi</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Anatomik Saç Kesimi</h3><div class="tv-price">₺750</div><p>Kişiye özel danışmanlık, saç yıkama, masaj ve fön şekillendirme dâhil.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><h3>Kesim + Sakal / Bakım Paketi</h3><div class="tv-price">₺1.150</div><p>Sıcak havlu bakımı, buharlı cilt temizliği ve kişisel stil önerisi.</p></div>
+      <div class="tv-card"><h3>Renklendirme &amp; Keratin Bakım</h3><div class="tv-price">₺2.400</div><p>Amonyaksız organik pigmentler ve parlaklık veren keratin koruma.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="ekip">
+  <div class="tv-wrap tv-grid-2" style="align-items:center;">
+    <div style="text-align:center;">
+      <img class="tv-avatar-lg" src="assets/images/templates/cv-portrait.webp" alt="Baş stilist portresi">
+    </div>
+    <div class="tv-card" id="randevu">
+      <span class="tv-eyebrow">ART DİREKTÖR</span>
+      <h3>Kerem Soylu · 12+ Yıl Saç Tasarımı</h3>
+      <p style="margin-bottom:14px;">Salı–Pazar 10:00–20:30 saatleri arasında yalnızca randevu ile hizmet veriyoruz.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">Randevu Saati Seç →</a>
+        <a href="mailto:randevu@atolyemakas.com" class="tv-btn-ghost">E-posta</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Atölye Makas · Nişantaşı, İstanbul</span>
+    <a href="mailto:randevu@atolyemakas.com">randevu@atolyemakas.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'butik-otel',
+    name: 'Butik Otel, Villa & Pansiyon',
+    tag: 'Turizm / Konaklama',
+    desc: 'Oda seçenekleri, gecelik fiyat kartları, kahvaltı & olanaklar ve komisyonsuz doğrudan rezervasyon.',
+    defaultRemix: 'mediterranean-olive',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">ZEYTİN TAŞ EV</a>
+    <nav class="tv-links">
+      <a href="#odalar">Odalar</a>
+      <a href="#olanaklar">Olanaklar</a>
+      <a href="#rezervasyon" class="tv-btn">Oda Ayırt</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">URLA · DENİZE 4 DAKİKA · 14 ODALI BUTİK TAŞ OTEL</span>
+      <h1 class="tv-h1">Zeytin ağaçları arasında dingin sabahlar ve doğal taş mimari.</h1>
+      <p class="tv-lead">Aracı komisyonu olmadan doğrudan rezervasyon yapın; yöresel serpme kahvaltı, ısıtmalı avlu havuzu ve geç çıkış ayrıcalığı kazanın.</p>
+      <div class="tv-actions">
+        <a href="#rezervasyon" class="tv-btn">Müsaitlik &amp; Fiyat Sor →</a>
+        <a href="#odalar" class="tv-btn-ghost">Odaları İncele</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/architecture-interior.webp" alt="Modern taş mimari butik otel iç mekân">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="odalar">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Oda &amp; Süit Seçenekleri</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/architecture-interior.webp" alt="Avlu Deluxe Oda"><h3>Avlu Deluxe Oda</h3><div class="tv-price">₺4.800 / gece</div><p>28 m², özel taş teras, organik kahvaltı dâhil.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><img class="tv-card-img" src="assets/images/templates/cafe-artisan.webp" alt="Bahçe Jakuzili Süit"><h3>Bahçe Jakuzili Süit</h3><div class="tv-price">₺6.900 / gece</div><p>44 m², özel bahçe veranda, şömine ve kahve barı.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/culinary-dining.webp" alt="Aile Taş Villası"><h3>Özel Havuzlu Taş Villa</h3><div class="tv-price">₺11.500 / gece</div><p>85 m², 4 kişilik, tam donanımlı mutfak ve özel havuz.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="olanaklar">
+  <div class="tv-wrap">
+    <div class="tv-cta-box" id="rezervasyon">
+      <h2 class="tv-h2">Doğrudan Rezervasyonda %15 Avantaj</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Giriş-çıkış tarihlerinizi WhatsApp veya e-posta ile iletin, 10 dakikada net fiyat sunalım.</p>
+      <div class="tv-actions" style="justify-content:center;">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Müsaitlik Sor →</a>
+        <a href="mailto:rezervasyon@zeytintasev.com" class="tv-btn-ghost">rezervasyon@zeytintasev.com</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Zeytin Taş Ev · Urla, İzmir</span>
+    <a href="mailto:rezervasyon@zeytintasev.com">rezervasyon@zeytintasev.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'psikolog-terapi',
+    name: 'Psikolog & Online Terapi Ofisi',
+    tag: 'Sağlık / Terapi',
+    desc: 'Uzman psikolog profili, bireysel & çift terapisi alanları, online seans süreci ve gizlilik odaklı randevu.',
+    defaultRemix: 'nordic-forest',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">UZM. PSK. SELİN KAYA</a>
+    <nav class="tv-links">
+      <a href="#alanlar">Çalışma Alanları</a>
+      <a href="#sss">Süreç &amp; SSS</a>
+      <a href="#randevu" class="tv-btn">Seans Planla</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL &amp; ONLINE · KLİNİK PSİKOLOG · BDT &amp; ŞEMA TERAPİ</span>
+      <h1 class="tv-h1">Güvenli, yargısız ve bilimsel temelli psikolojik destek alanı.</h1>
+      <p class="tv-lead">Yetişkin bireysel terapi, kaygı yönetimi, tükenmişlik ve ilişki süreçlerinde yüz yüze ve çevrim içi düzenli görüşmeler sunuyorum.</p>
+      <div class="tv-actions">
+        <a href="#randevu" class="tv-btn">İlk Görüşme Planla →</a>
+        <a href="#alanlar" class="tv-btn-ghost">Uzmanlık Alanları</a>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <img class="tv-avatar-lg" src="assets/images/templates/cv-portrait.webp" alt="Klinik psikolog profil fotoğrafı">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="alanlar">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Çalışma Alanları</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Kaygı &amp; Stres Yönetimi</h3><p>Panik atak, sosyal kaygı, mükemmeliyetçilik ve uyku düzeni için yapılandırılmış BDT desteği.</p></div>
+      <div class="tv-card"><h3>İlişki &amp; Çift Terapisi</h3><p>Sağlıklı iletişim sınırları, bağlanma örüntüleri ve çatışma çözüm becerileri.</p></div>
+      <div class="tv-card"><h3>Online Video Seans</h3><p>Dünyanın her yerinden gizli, uçtan uca şifreli 50 dakikalık düzenli seanslar.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="sss">
+  <div class="tv-wrap tv-grid-2">
+    <div>
+      <h2 class="tv-h2">Sıkça Sorulanlar</h2>
+      <details class="tv-card" open style="margin-bottom:10px;"><summary style="font-weight:700;cursor:pointer;">Seanslar kaç dakika sürüyor?</summary><p style="margin-top:8px;">Bireysel ve online görüşmeler 50 dakika, çift görüşmeleri 60 dakika sürmektedir.</p></details>
+      <details class="tv-card"><summary style="font-weight:700;cursor:pointer;">Gizlilik nasıl korunuyor?</summary><p style="margin-top:8px;">Türk Psikologlar Derneği Etik Yönetmeliği uyarınca tüm paylaşımlar kesin gizlilik altındadır.</p></details>
+    </div>
+    <div class="tv-card" id="randevu">
+      <h3>Gizli Randevu Talebi</h3>
+      <p style="margin-bottom:14px;">Uygun gün ve saatler için kısa bilgi bırakabilir veya doğrudan e-posta gönderebilirsiniz.</p>
+      <a href="mailto:randevu@selinkayapsikoloji.com" class="tv-btn" style="width:100%;text-align:center;">randevu@selinkayapsikoloji.com →</a>
+      <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn-ghost" style="width:100%;text-align:center;margin-top:10px;">WhatsApp Sekreterlik</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Uzm. Psk. Selin Kaya · Kadıköy &amp; Online</span>
+    <a href="mailto:randevu@selinkayapsikoloji.com">randevu@selinkayapsikoloji.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'veteriner-klinik',
+    name: 'Veteriner Kliniği & Pet Bakım',
+    tag: 'Sağlık / Veteriner',
+    desc: '7/24 acil veteriner hattı, koruyucu aşı takvimi, laboratuvar hizmetleri ve konum bilgisi.',
+    defaultRemix: 'ocean-slate',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">PATİVET KLİNİK</a>
+    <nav class="tv-links">
+      <a href="#hizmetler">Hizmetler</a>
+      <a href="#acil">7/24 Acil</a>
+      <a href="tel:+905550000000" class="tv-btn">Acil Ara</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL · TAM DONANIMLI VETERİNER TIP MERKEZİ · 7/24</span>
+      <h1 class="tv-h1">Minik dostlarınız için sevgi dolu, şeffaf ve modern veteriner bakımı.</h1>
+      <p class="tv-lead">Koruyucu aşı takibi, dijital röntgen, biyokimya laboratuvarı ve steril ameliyathanemizle kedi ve köpekleriniz güvende.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Randevu →</a>
+        <a href="tel:+905550000000" class="tv-btn-ghost">7/24 Acil: 0555 000 00 00</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/clinic-wellness.webp" alt="Modern veteriner muayene kliniği">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="hizmetler">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Klinik Hizmetlerimiz</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Muayene &amp; Aşı Takibi</h3><p>Dijital aşı hatırlatma sistemi, iç-dış parazit ve mikroçip uygulamaları.</p></div>
+      <div class="tv-card"><h3>Laboratuvar &amp; Görüntüleme</h3><p>15 dakikada tam kan sayımı, biyokimya, dijital röntgen ve ultrason.</p></div>
+      <div class="tv-card"><h3>Diş, Cerrahi &amp; Yatılı Bakım</h3><p>Gaz anestezili güvenli operasyonlar ve ısı kontrollü yoğun bakım ünitesi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="acil">
+  <div class="tv-wrap">
+    <div class="tv-cta-box">
+      <h2 class="tv-h2">Acil bir durum mu var? Nöbetçi hekimimiz hazır.</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Konumunuzu paylaşın veya yola çıkmadan hemen arayın, muayene odamızı hazırlayalım.</p>
+      <a href="tel:+905550000000" class="tv-btn">Nöbetçi Hekimi Ara →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 PatiVet Veteriner Kliniği</span>
+    <a href="mailto:bilgi@pativet.com">bilgi@pativet.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'dugun-organizasyon',
+    name: 'Düğün, Davet & Organizasyon',
+    tag: 'Etkinlik / Davet',
+    desc: 'Kır düğünü, nişan ve kurumsal davet konseptleri, paket fiyatları ve tarih müsaitlik formu.',
+    defaultRemix: 'rose-clay',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">ATÖLYE DAVET</a>
+    <nav class="tv-links">
+      <a href="#konseptler">Konseptler</a>
+      <a href="#paketler">Paketler</a>
+      <a href="#iletisim" class="tv-btn">Tarih Sor</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL &amp; EGE · BUTİK DÜĞÜN, NİŞAN VE DAVET TASARIMI</span>
+      <h1 class="tv-h1">En özel gününüz için zamansız çiçek, ışık ve sofra kurguları.</h1>
+      <p class="tv-lead">Kır düğünlerinden samimi isteme sofralarına kadar tüm mekân tasarımını, ses-ışık koordinasyonunu ve gün içi akışı tek elden yönetiyoruz.</p>
+      <div class="tv-actions">
+        <a href="#iletisim" class="tv-btn">Tarih Müsaitliği Sor →</a>
+        <a href="#konseptler" class="tv-btn-ghost">Konseptleri Gör</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/culinary-dining.webp" alt="Butik davet ve düğün masa tasarımı">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="konseptler">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Öne Çıkan Davet Paketleri</h2>
+    <div class="tv-grid-3" id="paketler">
+      <div class="tv-card"><h3>Söz &amp; Nişan Konsepti</h3><div class="tv-price">₺24.000</div><p>Özel arka fon, taze çiçek aranjmanı, masa süsleme ve karşılama panosu.</p></div>
+      <div class="tv-card" style="border-color:var(--tv-accent);"><h3>Tam Kapsamlı Düğün</h3><div class="tv-price">₺78.000</div><p>Mekân dekorasyonu, gelin yolu, aydınlatma, DJ ve gün boyu planlama ekibi.</p></div>
+      <div class="tv-card"><h3>Kurumsal Lansman</h3><div class="tv-price">Özel</div><p>Marka lansmanları, gala yemekleri ve VIP davet prodüksiyonu.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="iletisim">
+  <div class="tv-wrap" style="max-width:640px;">
+    <div class="tv-card">
+      <h2 class="tv-h2">Tarihinizi Ayırtın</h2>
+      <p style="margin-bottom:14px;">Etkinlik tarihinizi ve tahmini davetli sayısını paylaşın, size özel katalog ve teklif iletelim.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Teklif Al →</a>
+        <a href="mailto:davet@atolyedavet.com" class="tv-btn-ghost">davet@atolyedavet.com</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Atölye Davet · İstanbul &amp; Bodrum</span>
+    <a href="mailto:davet@atolyedavet.com">davet@atolyedavet.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'lojistik-nakliyat',
+    name: 'Nakliyat, Lojistik & Taşıma',
+    tag: 'İşletme / Lojistik',
+    desc: 'Sigortalı evden eve & kurumsal nakliyat, 4 adım süreç, araç filosu ve hızlı fiyat teklifi.',
+    defaultRemix: 'bauhaus-ochre',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">KUZEY LOJİSTİK</a>
+    <nav class="tv-links">
+      <a href="#hizmetler">Hizmetler</a>
+      <a href="#surec">Süreç</a>
+      <a href="#teklif" class="tv-btn">Hızlı Fiyat Al</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">81 İL · SİGORTALI, ASANSÖRLÜ &amp; SÖZLEŞMELİ TAŞIMACILIK</span>
+      <h1 class="tv-h1">Eşyalarınız tam sigorta güvencesiyle söz verdiğimiz saatte yeni adresinde.</h1>
+      <p class="tv-lead">Ücretsiz ekspertiz, darbe emici çok katmanlı ambalaj, marangozlu kurulum ve GPS takipli kapalı kasa araç filosu.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp Fiyat Al →</a>
+        <a href="tel:+905550000000" class="tv-btn-ghost">0555 000 00 00</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/auto-detailing.webp" alt="Modern lojistik ve filo yönetimi">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="hizmetler">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Taşımacılık Çözümlerimiz</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><h3>Evden Eve &amp; Asansörlü</h3><p>Mobilya söküm-kurulum, beyaz eşya bağlantısı ve tam kasko eşya sigortası.</p></div>
+      <div class="tv-card"><h3>Ofis &amp; Kurumsal Taşıma</h3><p>Hafta sonu iş kaybı olmadan IT ekipmanı, arşiv ve mobilya transferi.</p></div>
+      <div class="tv-card"><h3>Şehirler Arası &amp; Depolama</h3><p>81 ile haftalık ekspres seferler ve 7/24 kameralı klimalı eşya depolama.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="surec">
+  <div class="tv-wrap">
+    <div class="tv-cta-box" id="teklif">
+      <h2 class="tv-h2">3 Dakikada Sabit Fiyat Teklifi</h2>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Taşınacak oda sayısını ve iki adresi yazın; gizli ek ücret olmadan net fiyatı hemen paylaşalım.</p>
+      <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">WhatsApp'tan Fiyat İste →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Kuzey Lojistik · K3 Yetki Belgeli</span>
+    <a href="mailto:teklif@kuzeylojistik.com">teklif@kuzeylojistik.com</a>
+  </div>
+</footer>`,
+  },
+  {
+    id: 'emlak-danismani',
+    name: 'Gayrimenkul & Emlak Portföyü',
+    tag: 'Emlak / Portföy',
+    desc: 'Satılık ve kiralık lüks konut portföy kartları, m² & oda etiketleri, danışman profili ve ekspertiz.',
+    defaultRemix: 'midnight-brass',
+    html: `<header class="tv-nav">
+  <div class="tv-wrap tv-nav-in">
+    <a class="tv-logo" href="#ust">BOĞAZ GAYRİMENKUL</a>
+    <nav class="tv-links">
+      <a href="#portfoy">Portföyler</a>
+      <a href="#danisman">Danışman</a>
+      <a href="#iletisim" class="tv-btn">Değerleme Al</a>
+    </nav>
+  </div>
+</header>
+
+<section class="tv-hero" id="ust">
+  <div class="tv-wrap tv-hero-split">
+    <div>
+      <span class="tv-eyebrow">İSTANBUL · YETKİLİ GAYRİMENKUL &amp; YATIRIM DANIŞMANLIĞI</span>
+      <h1 class="tv-h1">Doğru lokasyonda, yüksek değer artış potansiyelli seçkin portföyler.</h1>
+      <p class="tv-lead">Konut, ticari mülk ve arsa yatırımlarında bölge verilerine dayalı ücretsiz ekspertiz ve uçtan uca tapu süreç yönetimi.</p>
+      <div class="tv-actions">
+        <a href="#portfoy" class="tv-btn">Güncel İlanları Gör →</a>
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn-ghost">WhatsApp Danışma</a>
+      </div>
+    </div>
+    <div>
+      <img class="tv-photo" src="assets/images/templates/architecture-interior.webp" alt="Modern lüks konut iç mimari görünümü">
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="portfoy">
+  <div class="tv-wrap">
+    <h2 class="tv-h2">Öne Çıkan Portföyler</h2>
+    <div class="tv-grid-3">
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/architecture-interior.webp" alt="Suadiye 3+1 Rezidans"><h3>Suadiye · 3+1 Teraslı Daire</h3><div class="tv-price">₺19.500.000</div><p>165 m² net · Kapalı otopark · Akıllı ev sistemi · Deniz manzaralı.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/agency-studio.webp" alt="Levent Plaza Ofis"><h3>Levent · 240 m² Hazır Ofis</h3><div class="tv-price">₺145.000 / ay</div><p>Metro çıkışına 2 dk · Toplantı odalı · 4 araçlık otopark tahsisli.</p></div>
+      <div class="tv-card"><img class="tv-card-img" src="assets/images/templates/boutique-product.webp" alt="Urla Müstakil Villa"><h3>Urla · 4+1 Müstakil Villa</h3><div class="tv-price">₺28.000.000</div><p>500 m² arsa · Özel havuz · Yerden ısıtma · Sıfır teslim.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv-sec" id="danisman">
+  <div class="tv-wrap tv-grid-2" style="align-items:center;">
+    <div style="text-align:center;">
+      <img class="tv-avatar-lg" src="assets/images/templates/cv-portrait.webp" alt="Gayrimenkul danışmanı portre">
+    </div>
+    <div class="tv-card" id="iletisim">
+      <span class="tv-eyebrow">TAŞINMAZ TİCARETİ YETKİ BELGELİ</span>
+      <h3>Murat Demir · Kıdemli Yatırım Danışmanı</h3>
+      <p style="margin-bottom:14px;">Mülkünüzün güncel piyasa değerini ücretsiz öğrenin veya aradığınız kriterleri paylaşın.</p>
+      <div class="tv-actions">
+        <a href="https://wa.me/905550000000" target="_blank" rel="noopener" class="tv-btn">Ücretsiz Ekspertiz →</a>
+        <a href="mailto:portfoy@bogazgayrimenkul.com" class="tv-btn-ghost">E-posta</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="tv-footer">
+  <div class="tv-wrap tv-nav-in">
+    <span>© 2026 Boğaz Gayrimenkul Danışmanlık</span>
+    <a href="mailto:portfoy@bogazgayrimenkul.com">portfoy@bogazgayrimenkul.com</a>
+  </div>
+</footer>`,
+  },
 ];
 
 export const BLANK_PROJECT_TEMPLATE = {
@@ -1612,6 +2153,14 @@ export const TEMPLATE_PALETTE_PRESETS = {
   'dis-klinigi': ['ocean-slate', 'swiss-paper', 'nordic-forest', 'rose-clay'],
   'oto-detailing': ['midnight-brass', 'matte-graphite', 'studio-vermilion', 'monochrome-ink'],
   'mobil-uygulama': ['swiss-paper', 'matte-graphite', 'ocean-slate', 'nordic-forest'],
+  'restoran-qr-menu': ['warm-terracotta', 'artisan-espresso', 'mediterranean-olive', 'studio-vermilion'],
+  'berber-kuafor': ['artisan-espresso', 'monochrome-ink', 'matte-graphite', 'midnight-brass'],
+  'butik-otel': ['mediterranean-olive', 'warm-terracotta', 'ocean-slate', 'bauhaus-ochre'],
+  'psikolog-terapi': ['nordic-forest', 'ocean-slate', 'swiss-paper', 'rose-clay'],
+  'veteriner-klinik': ['ocean-slate', 'nordic-forest', 'swiss-paper', 'warm-terracotta'],
+  'dugun-organizasyon': ['rose-clay', 'warm-terracotta', 'monochrome-ink', 'mediterranean-olive'],
+  'lojistik-nakliyat': ['bauhaus-ochre', 'swiss-paper', 'matte-graphite', 'ocean-slate'],
+  'emlak-danismani': ['midnight-brass', 'monochrome-ink', 'matte-graphite', 'bauhaus-ochre'],
 };
 
 function sanitizePhoneDigits(raw = '') {
@@ -2119,6 +2668,183 @@ const SECTOR_SUBPAGE_PROFILES = {
     contactH1: 'Destek, basın veya ekip lisansı için ulaşın.',
     contactLead: 'Özellik önerileriniz, teknik sorularınız veya kurumsal ekip lisansları için doğrudan yazın.',
     contactCta: 'Ekibe Yaz →',
+  },
+  'restoran-qr-menu': {
+    photo: 'assets/images/templates/culinary-dining.webp',
+    altPhoto: 'assets/images/templates/cafe-artisan.webp',
+    aboutEyebrow: 'MUTFAĞIMIZ · MEVSİMSEL AKDENİZ LEZZETLERİ',
+    aboutH1: 'Yerel üreticilerden sofranıza ulaşan dürüst ve taze mutfak.',
+    aboutLead: 'Menümüzü mevsimin en taze ürünlerine göre yeniliyor, odun fırını ve ağır ateş teknikleriyle samimi bir akşam yemeği deneyimi sunuyoruz.',
+    stats: [['100%', 'Yerel & mevsimsel tedarik'], ['45+', 'Özel yemek & içecek seçeneği'], ['4.9 / 5', 'Misafir memnuniyeti']],
+    pillars: [
+      ['Günlük Taze Mutfak', 'Hiçbir dondurulmuş ürün kullanmadan her sabah sıfırdan hazırlık.'],
+      ['Hızlı QR Menü', 'Masadan telefona anında açılan güncel fiyatlı ve alerjen bilgili menü.'],
+      ['Özel Davet & Grup', 'Doğum günü ve şirket yemekleri için kişiye özel tadım menüleri.'],
+    ],
+    servicesH1: 'Mevsimlik menü kategorileri ve özel davet organizasyonları.',
+    services: [
+      ['Öğle & Akşam Menüsü', '₺320+', 'Odun fırını başlangıçlar, ızgara deniz ürünleri ve şef tabakları.'],
+      ['Şefin Tadım Menüsü', '₺1.150', '5 aşamalı özel eşleşmeli mevsimlik gastronomi deneyimi.'],
+      ['Grup & Kurumsal Yemek', 'Özel', '15–60 kişilik özel bahçe rezervasyonu ve sabit menü planlaması.'],
+    ],
+    contactH1: 'Masanızı saniyeler içinde ayırtın.',
+    contactLead: 'Akşam yemeği, özel kutlama veya grup rezervasyonu için hemen ulaşın.',
+    contactCta: 'Masa Rezervasyonu →',
+  },
+  'berber-kuafor': {
+    photo: 'assets/images/templates/boutique-product.webp',
+    altPhoto: 'assets/images/templates/cv-portrait.webp',
+    aboutEyebrow: 'STÜDYOMUZ · KİŞİSEL STİL VE BAKIM',
+    aboutH1: 'Beklemeden, sakin atmosferde kişiye özel saç ve bakım sanatı.',
+    aboutLead: 'Her misafirimize yeterli zamanı ayırabilmek için yalnızca randevulu çalışıyor, saç yapınıza uygun sürdürülebilir kesimler tasarlıyoruz.',
+    stats: [['12+ Yıl', 'Uluslararası salon deneyimi'], ['%100', 'Randevulu & beklemesiz hizmet'], ['4.9 / 5', 'Google müşteri puanı']],
+    pillars: [
+      ['Anatomik Kesim', 'Yüz şekli ve günlük bakım alışkanlığınıza uyumlu doğal formlar.'],
+      ['Organik Ürünler', 'Saç derisini yormayan sertifikalı, sülfatsız bakım serileri.'],
+      ['Hijyen Standardı', 'Her misafir sonrası tam sterilizasyon ve kişiye özel ekipman.'],
+    ],
+    servicesH1: 'Saç kesimi, renklendirme ve kişisel bakım paketleri.',
+    services: [
+      ['Anatomik Kesim & Fön', '₺750', 'Danışmanlık, masajlı yıkama ve yüz hattına özel kesim.'],
+      ['Tam Bakım Paketi', '₺1.150', 'Kesim + sakal/kaş tasarımı + buharlı cilt temizliği.'],
+      ['Renklendirme & Keratin', '₺2.400', 'Doğal ton geçişleri ve onarıcı bakım uygulaması.'],
+    ],
+    contactH1: 'Size uygun randevu saatini hemen seçin.',
+    contactLead: 'WhatsApp veya telefonla dakikalar içinde randevunuzu kesinleştirebilirsiniz.',
+    contactCta: 'Randevu Oluştur →',
+  },
+  'butik-otel': {
+    photo: 'assets/images/templates/architecture-interior.webp',
+    altPhoto: 'assets/images/templates/culinary-dining.webp',
+    aboutEyebrow: 'HİKÂYEMİZ · DOĞAL TAŞ MİMARİ & DİNGİNLİK',
+    aboutH1: 'Şehrin gürültüsünden uzak, samimi ve özenli butik konaklama.',
+    aboutLead: 'Doğal taş işçiliğini modern konforla birleştiren odalarımız, bahçemizden gelen serpme kahvaltımız ve sıcak misafirperverliğimizle sizi bekliyoruz.',
+    stats: [['14 Oda', 'Sakin ve kalabalıksız atmosfer'], ['4 Dakika', 'Plaja ve sahile yürüyüş mesafesi'], ['9.6 / 10', 'Misafir değerlendirme puanı']],
+    pillars: [
+      ['Yöresel Kahvaltı', 'Bahçe domatesi, ev yapımı reçeller ve taş fırın ekmeği her sabah dâhil.'],
+      ['Doğrudan Fiyat Avantajı', 'Aracı portal komisyonu olmadan en iyi fiyat garantisi.'],
+      ['Esnek Check-in', 'Müsaitliğe göre erken giriş ve geç çıkış ayrıcalığı.'],
+    ],
+    servicesH1: 'Oda, süit ve özel havuzlu villa seçenekleri.',
+    services: [
+      ['Avlu Deluxe Oda', '₺4.800 / gece', '28 m², özel teras, yüksek hızlı Wi-Fi ve kahvaltı dâhil.'],
+      ['Bahçe Jakuzili Süit', '₺6.900 / gece', '44 m², özel bahçe veranda, şömine ve espresso barı.'],
+      ['Özel Havuzlu Villa', '₺11.500 / gece', '4 kişilik tam bağımsız taş villa ve özel yüzme havuzu.'],
+    ],
+    contactH1: 'Tarihinizi yazın, en iyi fiyatı hemen paylaşalım.',
+    contactLead: 'Hafta sonu kaçamakları, balayı veya uzun konaklamalar için doğrudan ulaşın.',
+    contactCta: 'Müsaitlik Sor →',
+  },
+  'psikolog-terapi': {
+    photo: 'assets/images/templates/cv-portrait.webp',
+    isPortrait: true,
+    altPhoto: 'assets/images/templates/clinic-wellness.webp',
+    aboutEyebrow: 'HAKKIMDA · EĞİTİM & TERAPİ YAKLAŞIMIM',
+    aboutH1: 'Bilimsel yöntemler ve etik gizlilikle yanınızdayım.',
+    aboutLead: 'Klinik psikoloji yüksek lisans eğitiminin ardından Bilişsel Davranışçı Terapi ve Şema Terapi alanlarında süpervizyonlu yüz yüze ve online seanslar yürütüyorum.',
+    stats: [['9+ Yıl', 'Klinik uygulama tecrübesi'], ['2.800+', 'Tamamlanan terapi seansı'], ['%100', 'Etik gizlilik güvencesi']],
+    pillars: [
+      ['Kanıta Dayalı Terapi', 'Bilimsel etkinliği kanıtlanmış BDT ve Şema Terapi protokolleri.'],
+      ['Kesin Gizlilik', 'Tüm görüşme kayıtları ve kimlik bilgileri kesin gizlilik altındadır.'],
+      ['Esnek Online Erişim', 'Yurt içi ve yurt dışından düzenli görüntülü terapi desteği.'],
+    ],
+    servicesH1: 'Bireysel, çift ve çevrim içi terapi görüşmeleri.',
+    services: [
+      ['Bireysel Terapi (50 dk)', '₺2.200', 'Kaygı, depresyon, stres ve yaşam geçişleri için yüz yüze destek.'],
+      ['Online Video Terapi', '₺2.000', 'Şifreli görüntülü görüşme ile her yerden düzenli terapi.'],
+      ['Çift & İlişki Danışmanlığı', '₺2.800', '60 dakikalık iletişim, güven ve sınır çalışmaları.'],
+    ],
+    contactH1: 'İlk görüşme için güvenle iletişime geçin.',
+    contactLead: 'Süreç, seans günleri ve müsaitlik hakkında gizlilik içinde bilgi alabilirsiniz.',
+    contactCta: 'Görüşme Planla →',
+  },
+  'veteriner-klinik': {
+    photo: 'assets/images/templates/clinic-wellness.webp',
+    altPhoto: 'assets/images/templates/team-creative.webp',
+    aboutEyebrow: 'KLİNİĞİMİZ · 7/24 SEVGİ DOLU VETERİNER TIP',
+    aboutH1: 'Dostlarınızın sağlığı için modern tanı ve şefkatli hekimlik.',
+    aboutLead: 'Stres azaltıcı kedi ve köpek ayrı bekleme alanları, hızlı klinik laboratuvar ve nöbetçi hekim kadromuzla her an yanınızdayız.',
+    stats: [['7/24', 'Acil veteriner & yoğun bakım'], ['15 dk', 'Hızlı kan & biyokimya sonucu'], ['6.500+', 'Sağlığına kavuşan dost']],
+    pillars: [
+      ['Ayrı Muayene Odaları', 'Kedi ve köpekler için korkusuz, sakin muayene protokolü.'],
+      ['Hızlı Tanı Teknolojisi', 'Dijital röntgen, ultrason ve tam otomatik kan analiz cihazları.'],
+      ['Şeffaf Bilgilendirme', 'Her işlem öncesi net tedavi planı ve maliyet paylaşımı.'],
+    ],
+    servicesH1: 'Koruyucu hekimlik, tanı, cerrahi ve pet bakım hizmetleri.',
+    services: [
+      ['Genel Muayene & Aşı', '₺950+', 'Detaylı check-up, dijital aşı karnesi ve parazit koruması.'],
+      ['Laboratuvar & Röntgen', '₺1.400+', '15 dakikada hemogram, biyokimya ve dijital görüntüleme.'],
+      ['Cerrahi & Yatılı Bakım', 'Özel', 'Gaz anestezili güvenli operasyon ve 24 saat hekim gözetimi.'],
+    ],
+    contactH1: 'Randevu veya acil destek için hemen ulaşın.',
+    contactLead: 'Muayene randevusu alabilir veya acil durumlarda nöbetçi hattımızı arayabilirsiniz.',
+    contactCta: 'Kliniğe Ulaş →',
+  },
+  'dugun-organizasyon': {
+    photo: 'assets/images/templates/culinary-dining.webp',
+    altPhoto: 'assets/images/templates/boutique-product.webp',
+    aboutEyebrow: 'HİKÂYEMİZ · BUTİK DAVET & TASARIM ATÖLYESİ',
+    aboutH1: 'Her detayı incelikle düşünülmüş, zahmetsiz kutlamalar.',
+    aboutLead: 'Sizin yalnızca anın tadını çıkarmanız için çiçek tasarımından ışık kurgusuna, müzikten zaman planına kadar her adımı profesyonelce yönetiyoruz.',
+    stats: [['220+', 'Gerçekleşen düğün & davet'], ['15 Kişi', 'Alanında uzman prodüksiyon ekibi'], ['%100', 'Zamanında kusursuz kurulum']],
+    pillars: [
+      ['Kişiye Özel Konsept', 'Kopya dekorlar yerine çiftin hikâyesine özel renk ve çiçek dili.'],
+      ['Tek Noktadan Yönetim', 'Çiçek, ses-ışık, fotoğraf, ikram ve akış koordinasyonu tek ekipte.'],
+      ['Şeffaf Bütçe Planı', 'Sürpriz masraflar olmadan kalem kalem sözleşmeli teklif.'],
+    ],
+    servicesH1: 'Söz, nişan, kır düğünü ve kurumsal davet paketleri.',
+    services: [
+      ['Söz & Nişan Paketi', '₺24.000', 'Özel arka fon, taze çiçekler, masa tasarımı ve karşılama panosu.'],
+      ['Tam Kapsamlı Düğün', '₺78.000', 'Mekân dekoru, ışık tüneli, DJ ve tam gün davet koordinasyonu.'],
+      ['Kurumsal Gala & Lansman', 'Özel', 'Markanıza özel sahne, catering ve VIP misafir yönetimi.'],
+    ],
+    contactH1: 'Davet tarihiniz için müsaitlik ve katalog isteyin.',
+    contactLead: 'Tarih, şehir ve davetli sayınızı iletin; 24 saatte size özel sunum hazırlayalım.',
+    contactCta: 'Tarih Müsaitliği Sor →',
+  },
+  'lojistik-nakliyat': {
+    photo: 'assets/images/templates/auto-detailing.webp',
+    altPhoto: 'assets/images/templates/team-creative.webp',
+    aboutEyebrow: 'HAKKIMIZDA · SİGORTALI & SÖZLEŞMELİ TAŞIMA',
+    aboutH1: 'Zamanında teslimat, tam sigorta ve eğitimli kadro.',
+    aboutLead: 'K3 yetki belgeli kapalı çelik kasa araç filomuz ve sigortalı kadromuzla ev, ofis ve kurumsal lojistik süreçlerinizi sorunsuz tamamlıyoruz.',
+    stats: [['81 İl', 'Türkiye geneli ekspres sefer'], ['14.000+', 'Hasarsız tamamlanan taşıma'], ['%100', 'Sözleşmeli & kaskolu güvence']],
+    pillars: [
+      ['Çok Katmanlı Ambalaj', 'Mobilya ve kırılacak eşyalar için kraft, balonlu naylon ve özel askılı kutular.'],
+      ['Sabit Fiyat Sözleşmesi', 'Taşınma günü sürpriz ücret çıkarmayan yazılı ön anlaşma.'],
+      ['Kendi Marangoz Ekibimiz', 'Gardırop, yatak ve beyaz eşya söküm-montajı dâhil teslimat.'],
+    ],
+    servicesH1: 'Evden eve, ofis taşıma ve depolama çözümleri.',
+    services: [
+      ['Şehir İçi Evden Eve', '₺14.500+', 'Asansörlü, ambalajlı, marangozlu ve sigortalı anahtar teslim taşıma.'],
+      ['Ofis & Şirket Transferi', 'Özel', 'Hafta sonu mesai kaybı olmadan IT ve mobilya kurulumu.'],
+      ['Şehirler Arası & Depo', 'Özel', 'GPS takipli ekspres taşıma ve 7/24 kameralı eşya depolama.'],
+    ],
+    contactH1: 'Ücretsiz ekspertiz ve sabit fiyat teklifi alın.',
+    contactLead: 'Oda sayısı ve taşınma tarihini yazın, 3 dakikada net fiyat sunalım.',
+    contactCta: 'Hızlı Fiyat Al →',
+  },
+  'emlak-danismani': {
+    photo: 'assets/images/templates/architecture-interior.webp',
+    altPhoto: 'assets/images/templates/agency-studio.webp',
+    aboutEyebrow: 'HAKKIMIZDA · VERİ ODAKLI GAYRİMENKUL DANIŞMANLIĞI',
+    aboutH1: 'Doğru değerleme, şeffaf pazarlama ve hızlı tapu kapanışı.',
+    aboutLead: 'Taşınmaz Ticareti Yetki Belgeli ekibimizle lüks konut, ticari plazalar ve arsa yatırımlarında alıcı ve satıcıya güvenli danışmanlık sunuyoruz.',
+    stats: [['₺1.8B+', 'Tamamlanan işlem hacmi'], ['28 Gün', 'Ortalama satış kapanış süresi'], ['%98', 'Tekrar çalışma ve tavsiye oranı']],
+    pillars: [
+      ['Gerçek Bölge Verisi', 'Emsal satış analizleriyle ne eksik ne fazla, gerçek piyasa değerlemesi.'],
+      ['Profesyonel Pazarlama', 'Mimari fotoğraf, drone çekimi ve seçilmiş yatırımcı ağına sunum.'],
+      ['Hukuki & Tapu Takibi', 'Sözleşme, ekspertiz ve tapu devri boyunca birebir refakat.'],
+    ],
+    servicesH1: 'Satış, kiralama ve yatırım danışmanlığı hizmetlerimiz.',
+    services: [
+      ['Ücretsiz Mülk Ekspertizi', 'Ücretsiz', 'Bölge emsal raporu ve optimum satış/kira fiyat analizi.'],
+      ['Özel Portföy Pazarlama', 'Yetkili', 'Profesyonel çekim, dijital reklam ve nitelikli alıcı filtreleme.'],
+      ['Yatırım & Ticari Portföy', 'Özel', 'Yüksek kira getirili ofis, mağaza ve arsa portföy danışmanlığı.'],
+    ],
+    contactH1: 'Mülkünüzü değerlendirin veya aradığınız evi bulun.',
+    contactLead: 'Kriterlerinizi ya da satmak istediğiniz mülkü paylaşın, aynı gün dönüş yapalım.',
+    contactCta: 'Ücretsiz Değerleme Al →',
   },
 };
 

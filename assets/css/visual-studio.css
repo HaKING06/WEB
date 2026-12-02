@@ -1481,3 +1481,116 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   TUVAL v11.0 — Pointer-Based Cross-Iframe Drag-and-Drop Engine Overlays
+   ========================================================================== */
+.vblock-card,
+.vicon-tile {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.vblock-card:active,
+.vicon-tile:active {
+  cursor: grabbing;
+}
+#tuval-drag-shield[hidden],
+#tuval-drag-ghost[hidden],
+#tuval-drop-line[hidden],
+#tuval-drop-box[hidden] {
+  display: none !important;
+}
+#tuval-drag-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 99980;
+  cursor: grabbing;
+  background: transparent;
+}
+#tuval-drag-ghost {
+  position: fixed;
+  z-index: 99995;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(20, 20, 22, 0.94);
+  border: 1.5px solid #2f5bff;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(47, 91, 255, 0.22);
+  color: #f5f3ec;
+  max-width: 240px;
+  backdrop-filter: blur(8px);
+}
+#tuval-drag-ghost .tv-dg-thumb {
+  width: 44px;
+  height: 26px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+#tuval-drag-ghost .tv-dg-thumb svg {
+  width: 40px;
+  height: 22px;
+}
+#tuval-drag-ghost strong {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.2;
+}
+#tuval-drag-ghost small {
+  display: block;
+  font-size: 0.64rem;
+  color: #93b4ff;
+  margin-top: 2px;
+}
+#tuval-drop-line {
+  position: fixed;
+  z-index: 99992;
+  pointer-events: none;
+  height: 3px;
+  border-radius: 99px;
+  background: #2f5bff;
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.26);
+}
+#tuval-drop-line::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  transform: translateX(-50%);
+  background: #2f5bff;
+  color: #ffffff;
+  font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  padding: 5px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(47, 91, 255, 0.4);
+}
+#tuval-drop-box {
+  position: fixed;
+  z-index: 99991;
+  pointer-events: none;
+  border: 2.5px dashed #2f5bff;
+  background: rgba(47, 91, 255, 0.11);
+  border-radius: 10px;
+}
+#tuval-drop-box::after {
+  content: '+ Kutunun İçine Bırak';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #2f5bff;
+  color: #ffffff;
+  font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  padding: 5px 10px;
+  border-radius: 99px;
+  box-shadow: 0 6px 16px rgba(47, 91, 255, 0.35);
+}

@@ -1,63 +1,316 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://web.haking.tr/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/brand/og-web.png</image:loc>
+      <image:title>TUVAL — Kodsuz Web Sitesi Oluşturucu ve Online Kod Stüdyosu</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablonlar.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.96</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/brand/poster-web.webp</image:loc>
+      <image:title>30 Ücretsiz Hazır Web Sitesi ve Kod Şablonu</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://web.haking.tr/kodsuz-site-yap.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/ucretsiz-kod-editoru.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://web.haking.tr/sablonlar.html</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.92</priority>
-  </url>
-  <url>
     <loc>https://web.haking.tr/cv-sitesi-yap.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.92</priority>
+    <priority>0.93</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cv-portrait.webp</image:loc>
+      <image:title>Ücretsiz Fotoğraflı CV ve Portföy Web Sitesi</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://web.haking.tr/isletme-sitesi-yap.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.92</priority>
+    <priority>0.93</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/codepen-alternatifi.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/hakkinda.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/rehber.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/iletisim.html</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/ajans-portfoy.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/agency-studio.webp</image:loc>
+      <image:title>Ücretsiz Modern Ajans &amp; Yazılım Stüdyosu Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/kisisel-cv.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cv-portrait.webp</image:loc>
+      <image:title>Ücretsiz Kişisel CV &amp; Portföy (Fotoğraflı Pro) Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/kafe-restoran.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cafe-artisan.webp</image:loc>
+      <image:title>Ücretsiz Zanaat Kafe &amp; Restoran Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/saas-urun.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/workspace-laptop.webp</image:loc>
+      <image:title>Ücretsiz SaaS Ürün &amp; Uygulama Lansmanı Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/butik-magaza.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/boutique-product.webp</image:loc>
+      <image:title>Ücretsiz Butik Mağaza &amp; Ürün Vitrini Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/link-in-bio.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cv-portrait.webp</image:loc>
+      <image:title>Ücretsiz Link-in-Bio &amp; İçerik Üreticisi Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/klinik-danismanlik.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/clinic-wellness.webp</image:loc>
+      <image:title>Ücretsiz Klinik, Doktor &amp; Uzman Randevu Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/mimarlik-emlak.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/architecture-interior.webp</image:loc>
+      <image:title>Ücretsiz Mimarlık &amp; Emlak Portföyü Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/etkinlik-lansman.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/team-creative.webp</image:loc>
+      <image:title>Ücretsiz Etkinlik, Konferans &amp; Workshop Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/kurs-egitim.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/agency-studio.webp</image:loc>
+      <image:title>Ücretsiz Online Kurs &amp; Dijital Ürün Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/hukuk-finans.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/agency-studio.webp</image:loc>
+      <image:title>Ücretsiz Hukuk &amp; Mali Müşavirlik Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/spor-fitness.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cv-portrait.webp</image:loc>
+      <image:title>Ücretsiz Spor Salonu &amp; Kişisel Antrenör Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/fotograf-studyo.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/boutique-product.webp</image:loc>
+      <image:title>Ücretsiz Fotoğrafçı &amp; Video Prodüksiyon Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/dis-klinigi.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cv-portrait.webp</image:loc>
+      <image:title>Ücretsiz Diş Kliniği &amp; Estetik Merkezi Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/oto-detailing.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/auto-detailing.webp</image:loc>
+      <image:title>Ücretsiz Oto Detailing &amp; Seramik Stüdyosu Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/mobil-uygulama.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/workspace-laptop.webp</image:loc>
+      <image:title>Ücretsiz Mobil Uygulama &amp; AI Ürün Vitrini Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/restoran-qr-menu.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/culinary-dining.webp</image:loc>
+      <image:title>Ücretsiz Restoran &amp; Dijital QR Menü Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/berber-kuafor.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/boutique-product.webp</image:loc>
+      <image:title>Ücretsiz Berber, Kuaför &amp; Güzellik Salonu Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/butik-otel.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/architecture-interior.webp</image:loc>
+      <image:title>Ücretsiz Butik Otel, Villa &amp; Pansiyon Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/psikolog-terapi.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cv-portrait.webp</image:loc>
+      <image:title>Ücretsiz Psikolog &amp; Online Terapi Ofisi Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/veteriner-klinik.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/clinic-wellness.webp</image:loc>
+      <image:title>Ücretsiz Veteriner Kliniği &amp; Pet Bakım Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/dugun-organizasyon.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/culinary-dining.webp</image:loc>
+      <image:title>Ücretsiz Düğün, Davet &amp; Organizasyon Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/lojistik-nakliyat.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/auto-detailing.webp</image:loc>
+      <image:title>Ücretsiz Nakliyat, Lojistik &amp; Taşıma Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/sablon/emlak-danismani.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/architecture-interior.webp</image:loc>
+      <image:title>Ücretsiz Gayrimenkul &amp; Emlak Portföyü Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
   </url>
 </urlset>
