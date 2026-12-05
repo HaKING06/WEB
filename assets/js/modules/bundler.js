@@ -5,6 +5,7 @@
 // Real WCAG 2.1 Contrast Auditor, and Automatic Design Token Extractor!
 
 import { CURATED_PACKAGES } from '../data/packages.js';
+import { buildInteractiveRuntimeScript } from './site-runtime.js';
 
 function toBase64Utf8(str) {
   const bytes = new TextEncoder().encode(str);
@@ -547,6 +548,8 @@ export function buildPreviewDocument({
       : `<script>\ntry {\n${safe}\n} catch (e) { console.error(e); }\n<\/script>`;
   }
 
+  const runtimeTag = buildInteractiveRuntimeScript(htmlFile);
+
   return `<!doctype html>
 <html lang="tr">
 <head>
@@ -561,6 +564,7 @@ ${bridgeScript}
 </head>
 <body>
 ${htmlFile}
+${runtimeTag}
 ${scriptTags}
 </body>
 </html>`;

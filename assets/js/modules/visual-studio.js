@@ -649,14 +649,12 @@ export function createVisualStudio({
       if (openNewTab) comp.addAttributes({ target: '_blank', rel: 'noopener noreferrer' });
       else comp.removeAttributes(['target', 'rel']);
     } else {
-      // Allow direct click link assignment on ANY <button>, card, or image!
+      // Allow direct click link assignment on ANY <button>, card, or image (survives GrapesJS via data-href + site-runtime.js!)
       if (cleanHref) {
-        const safeUrl = cleanHref.replace(/'/g, "\\'");
-        const js = openNewTab ? `window.open('${safeUrl}','_blank','noopener')` : `window.location.href='${safeUrl}'`;
-        comp.addAttributes({ 'data-href': cleanHref, onclick: js });
+        comp.addAttributes({ 'data-href': cleanHref, 'data-target': openNewTab ? '_blank' : '' });
         comp.addStyle({ cursor: 'pointer' });
       } else {
-        comp.removeAttributes(['data-href', 'onclick']);
+        comp.removeAttributes(['data-href', 'data-target', 'onclick']);
       }
     }
     markDirty(false);
@@ -892,26 +890,56 @@ export function createVisualStudio({
         : comp.parent()?.getAttributes?.()?.['data-tv-progress'] !== undefined
           ? comp.parent()
           : null;
+    const findAncestorOrSelf = (startComp, predicate) => {
+      let cur = startComp;
+      while (cur && cur.get?.('type') !== 'wrapper') {
+        if (predicate(cur)) return cur;
+        cur = cur.parent?.();
+      }
+      return null;
+    };
+
+    const compareComp = findAncestorOrSelf(comp, (c) => (c.getClasses?.() || []).includes('tv-slider-cmp') || c.getAttributes?.()?.['data-tv-compare'] !== undefined);
+    const tabsComp = findAncestorOrSelf(comp, (c) => (c.getClasses?.() || []).includes('tv-tabs') || c.getAttributes?.()?.['data-tv-tabs'] !== undefined);
+    const billingComp =
+      findAncestorOrSelf(comp, (c) => (c.getClasses?.() || []).includes('tv-billing-switch') || c.getAttributes?.()?.['data-tv-billing'] !== undefined) ||
+      (tag === 'section' ? comp.find?.('.tv-billing-switch')?.[0] || null : null);
+    const countdownComp = findAncestorOrSelf(comp, (c) => (c.getClasses?.() || []).includes('tv-countdown') || c.getAttributes?.()?.['data-tv-countdown'] !== undefined);
+    const modalBoxComp =
+      findAncestorOrSelf(comp, (c) => (c.getClasses?.() || []).includes('tv-modal-wrap') || c.getAttributes?.()?.['data-tv-modal-box'] !== undefined || (c.get?.('tagName') || '').toLowerCase() === 'dialog') ||
+      (comp.getAttributes?.()?.['data-tv-modal-open'] !== undefined && comp.parent?.()?.find?.('dialog.tv-dialog')?.[0] ? comp.parent() : null);
+    const audioBoxComp = findAncestorOrSelf(comp, (c) => (c.getClasses?.() || []).includes('tv-audio-box') || c.getAttributes?.()?.['data-tv-audio'] !== undefined || (c.get?.('tagName') || '').toLowerCase() === 'audio');
+    const formComp = findAncestorOrSelf(comp, (c) => (c.get?.('tagName') || '').toLowerCase() === 'form');
+
+    const getCompareImgs = (cmpBox) => {
+      if (!cmpBox) return { beforeImg: null, afterImg: null };
+      const afterImg = cmpBox.find?.('.tv-cmp-base')?.[0] || cmpBox.find?.('img')?.[0] || null;
+      const beforeImg = cmpBox.find?.('.tv-cmp-top img')?.[0] || cmpBox.find?.('.tv-cmp-before')?.[0] || cmpBox.find?.('img')?.[1] || null;
+      return { beforeImg, afterImg };
+    };
+
     const isContainerLike =
       !isImg &&
       !videoBoxComp &&
       !mapBoxComp &&
+      !compareComp &&
       (['section', 'header', 'footer'].includes(tag) ||
         classes.some((c) => ['tv-grid-2', 'tv-grid-3', 'tv-grid-4', 'tv-grid-sidebar', 'tv-card', 'tv-box', 'tv-cta-box', 'tv-cover-hero', 'tv-wrap'].includes(c)));
     const gridComp = classes.some((c) => ['tv-grid-2', 'tv-grid-3', 'tv-grid-4'].includes(c))
       ? comp
       : comp.find?.('.tv-grid-2, .tv-grid-3, .tv-grid-4')?.[0] || null;
 
-    const canLink = ['a', 'button', 'img', 'div', 'span'].includes(tag) && !videoBoxComp && !mapBoxComp;
+    const canLink = ['a', 'button', 'img', 'div', 'span'].includes(tag) && !videoBoxComp && !mapBoxComp && !compareComp;
     const hasOnlyTextChildren =
       !isImg &&
       !videoBoxComp &&
       !mapBoxComp &&
-      !['section', 'header', 'footer', 'nav', 'form', 'hr', 'ul', 'table', 'iframe', 'svg'].includes(tag) &&
+      !compareComp &&
+      !['section', 'header', 'footer', 'nav', 'form', 'hr', 'ul', 'table', 'iframe', 'svg', 'input', 'audio', 'video'].includes(tag) &&
       comp.components().every((ch) => ch.is('textnode') || ch.get('type') === 'textnode');
     const currentText = hasOnlyTextChildren ? (el?.innerText || el?.textContent || '').trim() : '';
     const currentHref = attrs.href || attrs['data-href'] || '';
-    const currentTarget = attrs.target === '_blank' || String(attrs.onclick || '').includes('window.open');
+    const currentTarget = attrs.target === '_blank' || attrs['data-target'] === '_blank' || String(attrs.onclick || '').includes('window.open');
     const currentSrc = attrs.src || '';
 
     const fontSizePx = parsePx(style['font-size'] || cs?.fontSize, 16);
@@ -943,6 +971,22 @@ export function createVisualStudio({
     const curVideoVal = videoBoxComp ? videoBoxComp.getAttributes()?.['data-tv-video'] || '' : '';
     const curMapVal = mapBoxComp ? mapBoxComp.getAttributes()?.['data-tv-map'] || 'İstanbul, Türkiye' : '';
     const curProgVal = progressComp ? parseInt(progressComp.getAttributes()?.['data-tv-progress'] || '85', 10) || 85 : 85;
+    const getImgSrc = (img) => img?.get?.('src') || img?.getAttributes?.()?.src || img?.getEl?.()?.getAttribute?.('src') || '';
+    const { beforeImg: cmpBeforeImg, afterImg: cmpAfterImg } = getCompareImgs(compareComp);
+    const cmpBeforeSrc = getImgSrc(cmpBeforeImg);
+    const cmpAfterSrc = getImgSrc(cmpAfterImg);
+    const cmpPosVal = Math.min(95, Math.max(5, parseInt(compareComp?.getAttributes?.()?.['data-tv-pos'] || '50', 10) || 50));
+    const cmpHeightPx = Math.min(560, Math.max(220, Math.round(parsePx(compareComp?.getStyle?.()?.height || compareComp?.getEl?.()?.getBoundingClientRect?.().height, 400))));
+    const cmpLblL = compareComp?.find?.('.tv-cmp-badge-l')?.[0]?.getEl?.()?.textContent?.trim() || 'ÖNCESİ';
+    const cmpLblR = compareComp?.find?.('.tv-cmp-badge-r')?.[0]?.getEl?.()?.textContent?.trim() || 'SONRASI';
+    const tabBtnsList = tabsComp ? tabsComp.find?.('.tv-tab-bar .tv-tab-btn') || [] : [];
+    const curCdDeadline = countdownComp?.getAttributes?.()?.['data-tv-deadline'] || '';
+    const modalDlgComp = modalBoxComp ? ((modalBoxComp.get?.('tagName') || '').toLowerCase() === 'dialog' ? modalBoxComp : modalBoxComp.find?.('dialog.tv-dialog')?.[0]) : null;
+    const isModalOpenInCanvas = Boolean(modalDlgComp?.getAttributes?.()?.open !== undefined && modalDlgComp?.getAttributes?.()?.open !== false);
+    const audioElComp = audioBoxComp ? ((audioBoxComp.get?.('tagName') || '').toLowerCase() === 'audio' ? audioBoxComp : audioBoxComp.find?.('audio')?.[0]) : null;
+    const curAudioSrc = audioElComp?.getAttributes?.()?.src || audioElComp?.find?.('source')?.[0]?.getAttributes?.()?.src || '';
+    const curFormOk = formComp?.getAttributes?.()?.['data-tv-ok'] || '✓ Mesajınız başarıyla alındı!';
+    const curFormWa = formComp?.getAttributes?.()?.['data-tv-wa'] || '';
     const parentW = el?.parentElement?.getBoundingClientRect?.().width || 0;
     const elW = el?.getBoundingClientRect?.().width || 0;
     const elH = el?.getBoundingClientRect?.().height || 0;
@@ -959,8 +1003,8 @@ export function createVisualStudio({
       <div class="ei-card">
         <div class="ei-sel-head">
           <div>
-            <span class="ei-tag-pill">&lt;${tag}&gt;</span>
-            <strong>${label}</strong>
+            <span class="ei-tag-pill">&lt;${compareComp ? 'kıyasla' : tag}&gt;</span>
+            <strong>${compareComp ? 'Sürgülü Öncesi / Sonrası' : label}</strong>
           </div>
           <div class="ei-act-row">
             ${isContainerLike ? `<button type="button" class="mini-icon-btn ei-add-inside-btn" data-ei-act="insert-inside" title="Bu kutunun içine doğrudan öğe/görsel ekle (ekstra div sarmalamadan)">+</button>` : ''}
@@ -976,6 +1020,127 @@ export function createVisualStudio({
           <button type="button" class="tbtn tbtn-xs" data-ei-act="copy-style" style="height:26px;">Stili Kopyala</button>
           <button type="button" class="tbtn tbtn-xs" data-ei-act="paste-style" style="height:26px;" ${copiedStyleObj ? '' : 'disabled'}>Stili Yapıştır</button>
         </div>
+
+        ${
+          compareComp
+            ? `<div class="ei-field ei-field-highlight">
+                <div class="ei-row-between">
+                  <span>Sürgülü Öncesi / Sonrası (2 Görsel)</span>
+                  <button type="button" class="ei-mini-link" id="ei-cmp-swap-btn">⇄ Yer Değiştir</button>
+                </div>
+                <div class="ei-cmp-slot">
+                  <div class="ei-cmp-slot-head">
+                    <img src="${cmpBeforeSrc.replace(/"/g, '&quot;')}" alt="Öncesi önizleme">
+                    <div><strong>1. Sol Görsel (Öncesi)</strong><small>Sürgünün sol tarafı</small></div>
+                  </div>
+                  <div class="ei-mini-grid-2">
+                    <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-cmp-before-stock" style="height:27px;">Stüdyo (12)</button>
+                    <label class="tbtn tbtn-xs" style="cursor:pointer;height:27px;">PC Yükle<input id="ei-cmp-before-file" type="file" accept="image/*" hidden></label>
+                  </div>
+                  <input id="ei-cmp-before-src" type="text" value="${cmpBeforeSrc.startsWith('data:') ? '(Yerel fotoğraf yüklendi)' : cmpBeforeSrc.replace(/"/g, '&quot;')}" placeholder="Sol (Öncesi) görsel URL...">
+                </div>
+                <div class="ei-cmp-slot">
+                  <div class="ei-cmp-slot-head">
+                    <img src="${cmpAfterSrc.replace(/"/g, '&quot;')}" alt="Sonrası önizleme">
+                    <div><strong>2. Sağ Görsel (Sonrası)</strong><small>Sürgünün sağ tarafı</small></div>
+                  </div>
+                  <div class="ei-mini-grid-2">
+                    <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-cmp-after-stock" style="height:27px;">Stüdyo (12)</button>
+                    <label class="tbtn tbtn-xs" style="cursor:pointer;height:27px;">PC Yükle<input id="ei-cmp-after-file" type="file" accept="image/*" hidden></label>
+                  </div>
+                  <input id="ei-cmp-after-src" type="text" value="${cmpAfterSrc.startsWith('data:') ? '(Yerel fotoğraf yüklendi)' : cmpAfterSrc.replace(/"/g, '&quot;')}" placeholder="Sağ (Sonrası) görsel URL...">
+                </div>
+                <div class="ei-row-between" style="margin-top:2px;"><span>Canlı Sürgü Konumu</span><code id="ei-cmp-pos-val">%${cmpPosVal}</code></div>
+                <input id="ei-cmp-pos-range" type="range" min="5" max="95" step="1" value="${cmpPosVal}">
+                <div class="ei-row-between"><span>Kıyaslama Yüksekliği</span><code id="ei-cmp-h-val">${cmpHeightPx}px</code></div>
+                <input id="ei-cmp-h-range" type="range" min="220" max="560" step="10" value="${cmpHeightPx}">
+                <div class="ei-mini-grid-2">
+                  <input id="ei-cmp-lbl-l" type="text" value="${cmpLblL.replace(/"/g, '&quot;')}" placeholder="Sol etiket (ÖNCESİ)">
+                  <input id="ei-cmp-lbl-r" type="text" value="${cmpLblR.replace(/"/g, '&quot;')}" placeholder="Sağ etiket (SONRASI)">
+                </div>
+              </div>`
+            : ''
+        }
+
+        ${
+          tabsComp && tabBtnsList.length
+            ? `<div class="ei-field ei-field-highlight">
+                <div class="ei-row-between"><span>Sekme İçeriklerini Düzenle</span><button type="button" class="ei-mini-link" id="ei-tab-add-btn">+ Sekme Ekle</button></div>
+                <div class="ei-chip-grid">
+                  ${tabBtnsList
+                    .map((b, i) => {
+                      const active = (b.getClasses?.() || []).includes('is-active');
+                      const txt = (b.getEl?.()?.textContent || `Sekme ${i + 1}`).trim().slice(0, 18);
+                      return `<button type="button" class="ei-link-chip${active ? ' is-active-chip' : ''}" data-ei-switch-tab="${i}">${txt.replace(/</g, '&lt;')}</button>`;
+                    })
+                    .join('')}
+                </div>
+                <small style="font-size:0.66rem;color:var(--ink-muted);">Düzenlemek istediğin sekmeye tıkla — gizli içerik tuvalde anında görünür olur.</small>
+              </div>`
+            : ''
+        }
+
+        ${
+          billingComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Aylık / Yıllık Fiyat Önizleme</span>
+                <div class="ei-mini-grid-2">
+                  <button type="button" class="ei-seg" data-ei-bill-preview="mo">Aylık Fiyatlar</button>
+                  <button type="button" class="ei-seg" data-ei-bill-preview="yr">Yıllık (%20)</button>
+                </div>
+              </div>`
+            : ''
+        }
+
+        ${
+          countdownComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Canlı Geri Sayım Hedef Tarihi</span>
+                <input id="ei-cd-deadline" type="datetime-local" value="${curCdDeadline.slice(0, 16)}" style="width:100%;padding:6px 8px;border-radius:7px;border:1px solid var(--border-strong);background:var(--bg-editor);color:var(--ink);font-size:0.75rem;">
+                <div class="ei-mini-grid-4">
+                  <button type="button" class="ei-seg" data-ei-cd-days="3">+3 Gün</button>
+                  <button type="button" class="ei-seg" data-ei-cd-days="7">+7 Gün</button>
+                  <button type="button" class="ei-seg" data-ei-cd-days="14">+14 Gün</button>
+                  <button type="button" class="ei-seg" data-ei-cd-days="30">+30 Gün</button>
+                </div>
+              </div>`
+            : ''
+        }
+
+        ${
+          modalDlgComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Açılır Pencere (Modal) Düzenleyici</span>
+                <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-modal-toggle-btn" style="height:29px;width:100%;">
+                  ${isModalOpenInCanvas ? 'Pencereyi Kapat (Gizle)' : 'Pencereyi Tuvalde Aç &amp; Metnini Düzenle'}
+                </button>
+              </div>`
+            : ''
+        }
+
+        ${
+          audioElComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Ses / Podcast Dosyası (MP3 / WAV)</span>
+                <input id="ei-audio-src" type="text" value="${curAudioSrc.startsWith('data:') ? '(Yerel ses yüklendi)' : curAudioSrc.replace(/"/g, '&quot;')}" placeholder="https://.../ses.mp3">
+                <div class="ei-mini-grid-2">
+                  <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-audio-apply" style="height:28px;">Linki Uygula</button>
+                  <label class="tbtn tbtn-xs" style="cursor:pointer;height:28px;">PC Ses Yükle<input id="ei-audio-file" type="file" accept="audio/*" hidden></label>
+                </div>
+              </div>`
+            : ''
+        }
+
+        ${
+          formComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Form Gönderim Ayarları (0 Kod)</span>
+                <input id="ei-form-ok" type="text" value="${curFormOk.replace(/"/g, '&quot;')}" placeholder="Gönderim sonrası onay mesajı...">
+                <input id="ei-form-wa" type="text" value="${curFormWa.replace(/"/g, '&quot;')}" placeholder="Opsiyonel WhatsApp No (ör. 905550000000)">
+                <small style="font-size:0.65rem;color:var(--ink-muted);">Form gönderildiğinde sayfa yenilenmeden yeşil onay mesajı (ve istersen WhatsApp yönlendirmesi) çalışır.</small>
+              </div>`
+            : ''
+        }
 
         ${
           videoBoxComp
@@ -1035,7 +1200,7 @@ export function createVisualStudio({
         }
 
         ${
-          isImg
+          isImg && !compareComp
             ? `<div class="ei-field ei-field-highlight">
                 <div class="ei-row-between">
                   <span>Görsel / Fotoğraf</span>
@@ -1125,7 +1290,7 @@ export function createVisualStudio({
         </div>
 
         ${
-          !isImg
+          !isImg && !compareComp
             ? `<div class="ei-field">
                 <span>Google Yazı Tipi</span>
                 <select id="ei-font-select" class="zoom-select" style="width:100%;height:28px;">
@@ -1417,8 +1582,9 @@ export function createVisualStudio({
           return inner.innerHTML;
         }
       }
-      // Unwrap redundant <div class="tv-wrap">...</div> so pure elements insert cleanly with zero wrapper div behind them!
-      if (node && node.classList?.contains('tv-wrap') && node.children.length >= 1) {
+      // Unwrap ONLY plain redundant <div class="tv-wrap">...</div> (preserve semantic widget containers like .tv-modal-wrap / .tv-audio-box / data-tv-*)
+      const hasSemanticAttr = node && [...(node.attributes || [])].some((a) => a.name.startsWith('data-tv-'));
+      if (node && node.classList?.contains('tv-wrap') && node.classList.length === 1 && !hasSemanticAttr && node.children.length >= 1) {
         return node.innerHTML;
       }
     } catch {}
@@ -2614,14 +2780,27 @@ export function createVisualStudio({
       .join('');
   };
 
+  const setImageSrc = (imgComp, src, alt) => {
+    if (!imgComp || !src) return;
+    try { imgComp.set('src', src); } catch {}
+    const nextAttrs = { src };
+    if (typeof alt === 'string') nextAttrs.alt = alt;
+    imgComp.addAttributes(nextAttrs);
+    const dom = imgComp.getEl?.();
+    if (dom && dom.tagName === 'IMG') {
+      dom.src = src;
+      if (typeof alt === 'string') dom.alt = alt;
+    }
+  };
+
   const applySelectedMediaImage = (src, alt = 'Stüdyo fotoğrafı') => {
     const ed = ensureInit();
     if (!ed || !src) return;
     const { mode, targetComp } = mediaModalCtx || { mode: 'insert', targetComp: null };
     const comp = targetComp || ed.getSelected();
     if (mode === 'replace-img' && comp && (comp.is('image') || (comp.get('tagName') || '').toLowerCase() === 'img')) {
-      comp.addAttributes({ src, alt });
-      renderEasyInspector(comp);
+      setImageSrc(comp, src, alt);
+      renderEasyInspector(ed.getSelected() || comp);
       markDirty(false);
       showToast('Fotoğraf güncellendi ✓');
     } else if (mode === 'section-bg' && comp && comp.get('type') !== 'wrapper') {
@@ -3512,6 +3691,168 @@ export function createVisualStudio({
         return;
       }
 
+      // 0-Code Before/After Slider Controls (Swap, Studio Pick Before/After)
+      const findActiveCompare = () => {
+        let cur = comp;
+        while (cur && cur.get?.('type') !== 'wrapper') {
+          if ((cur.getClasses?.() || []).includes('tv-slider-cmp') || cur.getAttributes?.()?.['data-tv-compare'] !== undefined) return cur;
+          cur = cur.parent?.();
+        }
+        return null;
+      };
+      if (e.target.closest('#ei-cmp-before-stock') || e.target.closest('#ei-cmp-after-stock')) {
+        const cmpBox = findActiveCompare();
+        if (cmpBox) {
+          const isBefore = Boolean(e.target.closest('#ei-cmp-before-stock'));
+          const imgTarget = isBefore
+            ? cmpBox.find?.('.tv-cmp-top img')?.[0] || cmpBox.find?.('img')?.[1]
+            : cmpBox.find?.('.tv-cmp-base')?.[0] || cmpBox.find?.('img')?.[0];
+          if (imgTarget) openMediaModal({ mode: 'replace-img', targetComp: imgTarget });
+        }
+        return;
+      }
+      if (e.target.closest('#ei-cmp-swap-btn')) {
+        const cmpBox = findActiveCompare();
+        if (cmpBox) {
+          const beforeImg = cmpBox.find?.('.tv-cmp-top img')?.[0] || cmpBox.find?.('img')?.[1];
+          const afterImg = cmpBox.find?.('.tv-cmp-base')?.[0] || cmpBox.find?.('img')?.[0];
+          if (beforeImg && afterImg) {
+            const s1 = beforeImg.get?.('src') || beforeImg.getAttributes()?.src || '';
+            const s2 = afterImg.get?.('src') || afterImg.getAttributes()?.src || '';
+            setImageSrc(beforeImg, s2);
+            setImageSrc(afterImg, s1);
+            renderEasyInspector(comp);
+            markDirty(false);
+            showToast('Öncesi ve Sonrası görselleri yer değiştirildi ⇄');
+          }
+        }
+        return;
+      }
+
+      // 0-Code Tabs Switcher & Add Tab right inside Studio Canvas
+      const tabSwitchBtn = e.target.closest('[data-ei-switch-tab]');
+      if (tabSwitchBtn) {
+        const idx = Number(tabSwitchBtn.dataset.eiSwitchTab) || 0;
+        let tabsRoot = comp;
+        while (tabsRoot && tabsRoot.get?.('type') !== 'wrapper' && !(tabsRoot.getClasses?.() || []).includes('tv-tabs')) {
+          tabsRoot = tabsRoot.parent?.();
+        }
+        if (tabsRoot && (tabsRoot.getClasses?.() || []).includes('tv-tabs')) {
+          const btns = tabsRoot.find?.('.tv-tab-bar .tv-tab-btn') || [];
+          const panes = tabsRoot.find?.('.tv-tab-pane') || [];
+          btns.forEach((b, i) => (i === idx ? b.addClass('is-active') : b.removeClass('is-active')));
+          panes.forEach((p, i) => p.addStyle({ display: i === idx ? 'block' : 'none' }));
+          if (panes[idx]) ed.select(panes[idx]);
+          else renderEasyInspector(comp);
+          markDirty(false);
+        }
+        return;
+      }
+      if (e.target.closest('#ei-tab-add-btn')) {
+        let tabsRoot = comp;
+        while (tabsRoot && tabsRoot.get?.('type') !== 'wrapper' && !(tabsRoot.getClasses?.() || []).includes('tv-tabs')) {
+          tabsRoot = tabsRoot.parent?.();
+        }
+        if (tabsRoot && (tabsRoot.getClasses?.() || []).includes('tv-tabs')) {
+          const bar = tabsRoot.find?.('.tv-tab-bar')?.[0];
+          const count = (tabsRoot.find?.('.tv-tab-pane') || []).length;
+          if (bar) {
+            bar.components().add(`<button type="button" class="tv-tab-btn" data-tv-tab-idx="${count}">0${count + 1} · Yeni Sekme</button>`);
+            tabsRoot.components().add(`<div class="tv-card tv-tab-pane" style="display:none;"><h3>Yeni Sekme Başlığı</h3><p>Bu sekmenin içeriğini düzenlemek için tıklayın.</p></div>`);
+            renderEasyInspector(tabsRoot);
+            markDirty(false);
+            showToast('Yeni sekme eklendi ✓');
+          }
+        }
+        return;
+      }
+
+      // 0-Code Pricing Monthly/Yearly Live Preview in Studio
+      const billPrevBtn = e.target.closest('[data-ei-bill-preview]');
+      if (billPrevBtn) {
+        const mode = billPrevBtn.dataset.eiBillPreview === 'yr' ? 'yr' : 'mo';
+        let sec = comp;
+        while (sec && sec.get?.('type') !== 'wrapper' && (sec.get?.('tagName') || '').toLowerCase() !== 'section') {
+          sec = sec.parent?.();
+        }
+        if (sec) {
+          const swBtns = sec.find?.('.tv-billing-switch button') || [];
+          swBtns.forEach((b, i) => ((mode === 'mo' ? i === 0 : i === 1) ? b.addClass('is-active') : b.removeClass('is-active')));
+          (sec.find?.('[data-mo],[data-yr]') || []).forEach((p) => {
+            const val = p.getAttributes?.()?.[`data-${mode}`];
+            if (val) p.components(val);
+          });
+          markDirty(false);
+          showToast(mode === 'yr' ? 'Yıllık fiyat görünümü önizleniyor' : 'Aylık fiyat görünümü önizleniyor');
+        }
+        return;
+      }
+
+      // 0-Code Countdown Quick Days Presets (+3 / +7 / +14 / +30 days)
+      const cdDaysBtn = e.target.closest('[data-ei-cd-days]');
+      if (cdDaysBtn) {
+        const days = Number(cdDaysBtn.dataset.eiCdDays) || 7;
+        let cdRoot = comp;
+        while (cdRoot && cdRoot.get?.('type') !== 'wrapper' && !(cdRoot.getClasses?.() || []).includes('tv-countdown')) {
+          cdRoot = cdRoot.parent?.();
+        }
+        if (cdRoot && (cdRoot.getClasses?.() || []).includes('tv-countdown')) {
+          const dt = new Date(Date.now() + days * 86400 * 1000);
+          const isoLocal = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+          cdRoot.addAttributes({ 'data-tv-deadline': dt.toISOString() });
+          const strongs = cdRoot.find?.('.tv-cd-box strong') || [];
+          if (strongs[0]) strongs[0].components(String(days).padStart(2, '0'));
+          if (strongs[1]) strongs[1].components('00');
+          if (strongs[2]) strongs[2].components('00');
+          if (strongs[3]) strongs[3].components('00');
+          const inp = document.getElementById('ei-cd-deadline');
+          if (inp) inp.value = isoLocal;
+          markDirty(false);
+          showToast(`Geri sayım +${days} gün sonrasına ayarlandı ✓`);
+        }
+        return;
+      }
+
+      // 0-Code Modal Popup Open/Close for Editing in Studio
+      if (e.target.closest('#ei-modal-toggle-btn')) {
+        let mRoot = comp;
+        while (mRoot && mRoot.get?.('type') !== 'wrapper' && !(mRoot.getClasses?.() || []).includes('tv-modal-wrap') && mRoot.getAttributes?.()?.['data-tv-modal-box'] === undefined && (mRoot.get?.('tagName') || '').toLowerCase() !== 'dialog') {
+          mRoot = mRoot.parent?.();
+        }
+        if (!mRoot || mRoot.get?.('type') === 'wrapper') mRoot = comp.parent?.();
+        const dlg = (mRoot?.get?.('tagName') || '').toLowerCase() === 'dialog' ? mRoot : mRoot?.find?.('dialog.tv-dialog')?.[0];
+        if (dlg) {
+          const isOpen = dlg.getAttributes?.()?.open !== undefined && dlg.getAttributes?.()?.open !== false;
+          if (isOpen) {
+            dlg.removeAttributes(['open']);
+            dlg.removeStyle('position');
+            dlg.removeStyle('display');
+          } else {
+            dlg.addAttributes({ open: 'open' });
+            dlg.addStyle({ position: 'relative', display: 'block', 'margin-top': '14px' });
+          }
+          renderEasyInspector(comp);
+          markDirty(false);
+        }
+        return;
+      }
+
+      // 0-Code Audio Player URL Apply
+      if (e.target.closest('#ei-audio-apply')) {
+        const audioUrl = document.getElementById('ei-audio-src')?.value?.trim() || '';
+        let aRoot = comp;
+        while (aRoot && aRoot.get?.('type') !== 'wrapper' && !(aRoot.getClasses?.() || []).includes('tv-audio-box') && (aRoot.get?.('tagName') || '').toLowerCase() !== 'audio') {
+          aRoot = aRoot.parent?.();
+        }
+        const aud = (aRoot?.get?.('tagName') || '').toLowerCase() === 'audio' ? aRoot : aRoot?.find?.('audio')?.[0];
+        if (aud && audioUrl && !audioUrl.startsWith('(Yerel')) {
+          aud.addAttributes({ src: audioUrl });
+          markDirty(false);
+          showToast('Ses / Podcast bağlantısı güncellendi ✓');
+        }
+        return;
+      }
+
       // Live YouTube / Vimeo Embed Apply (0-Code!)
       if (e.target.closest('#ei-video-apply')) {
         const rawUrl = document.getElementById('ei-video-url')?.value?.trim() || '';
@@ -3738,7 +4079,7 @@ export function createVisualStudio({
         applyElementLink(comp, t.value, Boolean(chk?.checked));
       } else if (t.id === 'ei-img-src') {
         if (t.value && !t.value.startsWith('(Yerel')) {
-          comp.addAttributes({ src: t.value });
+          setImageSrc(comp, t.value);
           markDirty(false);
         }
       } else if (t.id === 'ei-img-alt') {
@@ -3758,6 +4099,79 @@ export function createVisualStudio({
         const lbl = document.getElementById('ei-img-h-val');
         if (lbl) lbl.textContent = `${px}px`;
         markDirty(false);
+      } else if (t.id === 'ei-cmp-before-src' || t.id === 'ei-cmp-after-src') {
+        if (t.value && !t.value.startsWith('(Yerel')) {
+          let cmpBox = comp;
+          while (cmpBox && cmpBox.get?.('type') !== 'wrapper' && !(cmpBox.getClasses?.() || []).includes('tv-slider-cmp')) {
+            cmpBox = cmpBox.parent?.();
+          }
+          if (cmpBox) {
+            const img = t.id === 'ei-cmp-before-src'
+              ? cmpBox.find?.('.tv-cmp-top img')?.[0] || cmpBox.find?.('img')?.[1]
+              : cmpBox.find?.('.tv-cmp-base')?.[0] || cmpBox.find?.('img')?.[0];
+            if (img) {
+              setImageSrc(img, t.value);
+              const thumb = t.closest('.ei-cmp-slot')?.querySelector('.ei-cmp-slot-head img');
+              if (thumb) thumb.src = t.value;
+              markDirty(false);
+            }
+          }
+        }
+      } else if (t.id === 'ei-cmp-pos-range') {
+        let cmpBox = comp;
+        while (cmpBox && cmpBox.get?.('type') !== 'wrapper' && !(cmpBox.getClasses?.() || []).includes('tv-slider-cmp')) {
+          cmpBox = cmpBox.parent?.();
+        }
+        if (cmpBox) {
+          const pct = Math.min(95, Math.max(5, Number(t.value) || 50));
+          cmpBox.addAttributes({ 'data-tv-pos': String(pct) });
+          const cmpEl = cmpBox.getEl?.();
+          if (cmpEl) cmpEl.style.setProperty('--pos', `${pct}%`);
+          ensureUniqueComponentId(cmpBox);
+          cmpBox.addStyle({ '--pos': `${pct}%` });
+          const rng = cmpBox.find?.('.tv-cmp-range')?.[0];
+          if (rng) rng.addAttributes({ value: String(pct) });
+          const lbl = document.getElementById('ei-cmp-pos-val');
+          if (lbl) lbl.textContent = `%${pct}`;
+          markDirty(false);
+        }
+      } else if (t.id === 'ei-cmp-h-range') {
+        let cmpBox = comp;
+        while (cmpBox && cmpBox.get?.('type') !== 'wrapper' && !(cmpBox.getClasses?.() || []).includes('tv-slider-cmp')) {
+          cmpBox = cmpBox.parent?.();
+        }
+        if (cmpBox) {
+          const h = Math.min(560, Math.max(220, Number(t.value) || 400));
+          ensureUniqueComponentId(cmpBox);
+          cmpBox.addStyle({ height: `${h}px` });
+          const lbl = document.getElementById('ei-cmp-h-val');
+          if (lbl) lbl.textContent = `${h}px`;
+          markDirty(false);
+        }
+      } else if (t.id === 'ei-cmp-lbl-l' || t.id === 'ei-cmp-lbl-r') {
+        let cmpBox = comp;
+        while (cmpBox && cmpBox.get?.('type') !== 'wrapper' && !(cmpBox.getClasses?.() || []).includes('tv-slider-cmp')) {
+          cmpBox = cmpBox.parent?.();
+        }
+        if (cmpBox) {
+          const sel = t.id === 'ei-cmp-lbl-l' ? '.tv-cmp-badge-l' : '.tv-cmp-badge-r';
+          const badge = cmpBox.find?.(sel)?.[0];
+          if (badge) {
+            badge.components(t.value || '');
+            markDirty(false);
+          }
+        }
+      } else if (t.id === 'ei-form-ok' || t.id === 'ei-form-wa') {
+        let fRoot = comp;
+        while (fRoot && fRoot.get?.('type') !== 'wrapper' && (fRoot.get?.('tagName') || '').toLowerCase() !== 'form') {
+          fRoot = fRoot.parent?.();
+        }
+        if (fRoot && (fRoot.get?.('tagName') || '').toLowerCase() === 'form') {
+          if (t.id === 'ei-form-ok') fRoot.addAttributes({ 'data-tv-ok': t.value });
+          else if (t.value.trim()) fRoot.addAttributes({ 'data-tv-wa': t.value.trim() });
+          else fRoot.removeAttributes(['data-tv-wa']);
+          markDirty(false);
+        }
       } else if (t.id === 'ei-prog-range') {
         const pct = Math.min(100, Math.max(5, Number(t.value) || 85));
         const box = comp.getAttributes?.()?.['data-tv-progress'] !== undefined ? comp : comp.parent();
@@ -3856,11 +4270,69 @@ export function createVisualStudio({
         if (t.value) comp.addClass(t.value);
         markDirty(false);
         showToast(t.value ? 'Giriş animasyonu uygulandı' : 'Animasyon kaldırıldı');
+      } else if (t.id === 'ei-cmp-before-file' || t.id === 'ei-cmp-after-file') {
+        const file = t.files?.[0];
+        if (!file) return;
+        let cmpBox = comp;
+        while (cmpBox && cmpBox.get?.('type') !== 'wrapper' && !(cmpBox.getClasses?.() || []).includes('tv-slider-cmp')) {
+          cmpBox = cmpBox.parent?.();
+        }
+        const isBefore = t.id === 'ei-cmp-before-file';
+        const imgTarget = cmpBox
+          ? isBefore
+            ? cmpBox.find?.('.tv-cmp-top img')?.[0] || cmpBox.find?.('img')?.[1]
+            : cmpBox.find?.('.tv-cmp-base')?.[0] || cmpBox.find?.('img')?.[0]
+          : null;
+        if (imgTarget) {
+          compressImageFile(file).then((dataUrl) => {
+            setImageSrc(imgTarget, dataUrl, file.name);
+            renderEasyInspector(comp);
+            markDirty(false);
+            showToast(`${isBefore ? 'Sol (Öncesi)' : 'Sağ (Sonrası)'} görseli yüklendi: ${file.name} ✓`);
+          });
+        }
+      } else if (t.id === 'ei-cd-deadline') {
+        let cdRoot = comp;
+        while (cdRoot && cdRoot.get?.('type') !== 'wrapper' && !(cdRoot.getClasses?.() || []).includes('tv-countdown')) {
+          cdRoot = cdRoot.parent?.();
+        }
+        if (cdRoot && t.value) {
+          const dt = new Date(t.value);
+          if (!Number.isNaN(dt.getTime())) {
+            cdRoot.addAttributes({ 'data-tv-deadline': dt.toISOString() });
+            const diff = Math.max(0, Math.floor((dt.getTime() - Date.now()) / 1000));
+            const strongs = cdRoot.find?.('.tv-cd-box strong') || [];
+            if (strongs[0]) strongs[0].components(String(Math.floor(diff / 86400)).padStart(2, '0'));
+            if (strongs[1]) strongs[1].components(String(Math.floor((diff % 86400) / 3600)).padStart(2, '0'));
+            if (strongs[2]) strongs[2].components(String(Math.floor((diff % 3600) / 60)).padStart(2, '0'));
+            if (strongs[3]) strongs[3].components(String(diff % 60).padStart(2, '0'));
+            markDirty(false);
+            showToast('Canlı geri sayım tarihi güncellendi ✓');
+          }
+        }
+      } else if (t.id === 'ei-audio-file') {
+        const file = t.files?.[0];
+        if (!file) return;
+        let aRoot = comp;
+        while (aRoot && aRoot.get?.('type') !== 'wrapper' && !(aRoot.getClasses?.() || []).includes('tv-audio-box') && (aRoot.get?.('tagName') || '').toLowerCase() !== 'audio') {
+          aRoot = aRoot.parent?.();
+        }
+        const aud = (aRoot?.get?.('tagName') || '').toLowerCase() === 'audio' ? aRoot : aRoot?.find?.('audio')?.[0];
+        if (aud) {
+          const fr = new FileReader();
+          fr.onload = () => {
+            aud.addAttributes({ src: String(fr.result || '') });
+            renderEasyInspector(comp);
+            markDirty(false);
+            showToast(`Ses dosyası yüklendi: ${file.name} ✓`);
+          };
+          fr.readAsDataURL(file);
+        }
       } else if (t.id === 'ei-img-file') {
         const file = t.files?.[0];
         if (!file) return;
         compressImageFile(file).then((dataUrl) => {
-          comp.addAttributes({ src: dataUrl, alt: file.name });
+          setImageSrc(comp, dataUrl, file.name);
           renderEasyInspector(comp);
           markDirty(false);
           showToast(`Görsel güncellendi (WebP küçültüldü): ${file.name} ✓`);

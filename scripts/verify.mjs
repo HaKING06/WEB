@@ -66,6 +66,7 @@ const requiredFiles = [
   'assets/js/modules/project-store.js',
   'assets/js/modules/qr-shortener.js',
   'assets/js/modules/brand-extractor.js',
+  'assets/js/modules/site-runtime.js',
   'worker.js',
   'wrangler.jsonc',
   '.assetsignore',
@@ -230,4 +231,4 @@ for (const js of ownJs) {
     errors.forEach((e) => console.error('  X', e));
     process.exit(1);
   }
-  console.log(`VERIFIED TUVAL v14.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);
+  console.log(`VERIFIED TUVAL v16.1 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);

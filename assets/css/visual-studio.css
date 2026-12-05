@@ -786,6 +786,45 @@
   background: var(--run-soft);
   color: var(--run);
 }
+.ei-cmp-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+.ei-cmp-slot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ei-cmp-slot-head img {
+  width: 44px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-editor);
+  flex-shrink: 0;
+}
+.ei-cmp-slot-head strong {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.ei-cmp-slot-head small {
+  display: block;
+  font-size: 0.63rem;
+  color: var(--ink-muted);
+}
+.ei-link-chip.is-active-chip {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
 
 .ei-field {
   display: flex;
