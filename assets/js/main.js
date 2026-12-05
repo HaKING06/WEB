@@ -1325,8 +1325,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const needsShortening = longUrl.length > 135 || (imagesStripped && viewMode === 'preview');
     if (needsShortening) {
-      if (shareUrlOut) shareUrlOut.value = 'Ultra-kısa yönlendirme linki & mini QR hazırlanıyor…';
-      if (shareMeta) shareMeta.textContent = 'Cloudflare Edge kısa yönlendirme bağlantısı üretiliyor…';
+      if (shareUrlOut) shareUrlOut.value = 'web.haking.tr/s/... kısa link & mini QR hazırlanıyor…';
+      if (shareMeta) shareMeta.textContent = 'web.haking.tr kendi kısa yönlendirme bağlantısı üretiliyor…';
       if (shareQrBox) {
         shareQrBox.innerHTML =
           '<div style="padding:26px 14px;font-size:0.75rem;color:var(--ink-2);text-align:center;">Kısa yönlendirme QR hazırlanıyor…</div>';
@@ -1349,8 +1349,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (shortRes.shortened) {
         shareQrDesc.innerHTML =
           (viewMode === 'preview'
-            ? 'Bu <strong>mini QR kodu</strong> okuttuğunda kısa yönlendirme bağlantısı (<code>/s/...</code>) telefonunu milisaniyede tam ekran canlı önizlemeye yönlendirir.'
-            : 'Bu kısa bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
+            ? 'Bu <strong>mini QR kodu</strong> okuttuğunda kendi <code>web.haking.tr/s/...</code> altyapımız telefonunu milisaniyede tam ekran canlı önizlemeye yönlendirir. Üçüncü taraf link kısaltıcı kullanılmaz.'
+            : 'Bu <code>web.haking.tr/s/...</code> kısa bağlantısını açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
           (shortRes.withPhotos
             ? '<br><br><strong style="color:var(--run);">✓ Yüklediğin fotoğraflar ve videolar bu kısa QR linkinde canlı olarak korunur!</strong>'
             : '');
@@ -1369,7 +1369,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (shareMeta) {
       if (res.ok) {
         shareMeta.textContent = shortRes.shortened
-          ? `✓ Kısa Yönlendirme Linki · ${finalUrl.length} karakter · ${res.modules}×${res.modules} ultra net QR`
+          ? `✓ web.haking.tr Kısa Link · ${finalUrl.length} karakter · ${res.modules}×${res.modules} ultra net QR`
           : `✓ ${viewMode === 'preview' ? 'Mobil Canlı Önizleme' : 'Stüdyo Linki'} · ${finalUrl.length} karakter · ${res.modules}×${res.modules} net QR`;
       } else {
         shareMeta.textContent = `${finalUrl.length} karakter (QR için çok büyük — üstten kopyalayın)`;

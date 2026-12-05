@@ -1,6 +1,6 @@
-// TUVAL v12.0 — Client Short-Link & Tiny-QR Orchestrator
-// Calls same-origin Cloudflare Pages Function (/api/s) to mint ultra-short ~34-char URLs
-// (https://web.haking.tr/s/d-XXXXXXXXX) for ANY project size, including YouTube videos & uploaded photos!
+// TUVAL v15.1 — 100% Native haking.tr Short-Link & Tiny-QR Orchestrator
+// Calls same-origin Cloudflare Worker SQLite Durable Object (/api/s) to mint ultra-short ~30-char URLs
+// (https://web.haking.tr/s/xxxxxx) for ANY project size — ZERO TinyURL or third-party redirects!
 
 const shortCache = new Map();
 
@@ -49,8 +49,8 @@ export async function shortenShareForQr({ url = '', fullHtml = '', mode = 'previ
           ok: true,
           shortUrl: data.shortUrl,
           shortened: true,
-          withPhotos: Boolean(fullHtml && mode === 'preview' && data.provider !== 'short-redirect'),
-          provider: data.provider || 'edge',
+          withPhotos: Boolean(fullHtml && mode === 'preview'),
+          provider: data.provider || 'haking-edge-sql',
         };
         shortCache.set(key, result);
         return result;

@@ -5,7 +5,21 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/s", "/s/*"],
+    "run_worker_first": ["/api/s", "/api/s/*", "/s/*"],
     "not_found_handling": "404-page"
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TUVAL_SHORTS",
+        "class_name": "TuvalShortener"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["TuvalShortener"]
+    }
+  ]
 }
