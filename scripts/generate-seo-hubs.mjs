@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SABLON_DIR = path.join(ROOT, 'sablon');
 const TODAY = '2026-12-05';
-const VER = '20261205-1';
+const VER = '20261205-2';
 const TOTAL_TPL = VISUAL_TEMPLATES.length + 6;
 
 fs.mkdirSync(SABLON_DIR, { recursive: true });
@@ -147,7 +147,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
     .join('\n              ');
 
   const sectionChips = (sections.length ? sections : ['Fotoğraflı Giriş (Hero)', 'Hizmet & Paket Kartları', 'İletişim & WhatsApp'])
-    .map((s) => `<div class="arch-card"><h3>${esc(s)}</h3><p>Tuvalde metne çift tıklayarak veya sol panelden 62 hazır blok sürükleyip bırakarak anında özelleştirilebilir.</p></div>`)
+    .map((s) => `<div class="arch-card"><h3>${esc(s)}</h3><p>Tuvalde metne çift tıklayarak veya sol panelden 66 hazır blok sürükleyip bırakarak anında özelleştirilebilir.</p></div>`)
     .join('\n          ');
 
   const relatedHtml = related
@@ -306,8 +306,8 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">Şablonda Neler Hazır Geliyor?</span>
-          <h2>Sektöre özel bölümler + 62 sürükle-bırak blok + 12 stüdyo fotoğrafı</h2>
-          <p>Bu şablonu açtığınızda hem temel bölümler hazır gelir hem de sol panelden canlı YouTube video, Google Harita, geri sayım, slider, sekmeli içerik, fiyat tablosu veya 64+ ikon sürükleyip istediğiniz noktaya bırakabilir; dilerseniz tek tıkla React, Tailwind veya Vue koduna aktarabilirsiniz.</p>
+          <h2>Sektöre özel bölümler + 66 sürükle-bırak blok + 12 stüdyo fotoğrafı</h2>
+          <p>Bu şablonu açtığınızda hem temel bölümler hazır gelir hem de sol panelden Apple Bento, sürgülü öncesi/sonrası, canlı YouTube video, Google Harita, geri sayım, slider veya 64+ ikon sürükleyebilir; logonuzdan otomatik marka paleti çıkarıp tek tıkla Apple Premium Cilası veya React/Tailwind/Vue aktarımı uygulayabilirsiniz.</p>
         </div>
         <div class="arch-grid">
           ${sectionChips}
@@ -380,6 +380,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
     </div>
   </footer>
   <script src="../assets/js/about-theme.js?v=${VER}" defer></script>
+  <script src="../assets/js/apple-motion.js?v=${VER}" defer></script>
 </body>
 </html>
 `;
@@ -495,7 +496,7 @@ ${VISUAL_TEMPLATES.map((t, idx) => `        { "@type": "ListItem", "position": $
         <div class="sec-head">
           <span class="eyebrow">Ücretsiz · Ticari Kullanıma Uygun · 12 Palet + Özel WCAG Renk</span>
           <h1 style="margin:10px 0 10px;font-size:clamp(1.8rem,3.4vw,2.5rem);line-height:1.15;">${TOTAL_TPL} Hazır Web Sitesi &amp; Kod Şablonu</h1>
-          <p>Her görsel şablon gerçek sürükle-bırak tuvali, 62 modüler blok, Figma-to-Code (React / Tailwind / Vue 3 aktarımı), sektöre özel akıllı alt sayfalar ve otomatik README'li SEO .ZIP export ile uyumludur.</p>
+          <p>Her görsel şablon gerçek sürükle-bırak tuvali, 66 modüler blok (Apple Bento &amp; Sürgülü Kıyaslama dahil), Fotoğraftan Marka Paleti, 1-Tık Apple Scroll-Reveal Cilası, Figma-to-Code (React / Tailwind / Vue 3) ve otomatik README'li SEO .ZIP export ile uyumludur.</p>
         </div>
 
         <div class="gallery-toolbar">
@@ -536,6 +537,7 @@ ${codeCardsHtml}
     </div>
   </footer>
   <script src="assets/js/about-theme.js?v=${VER}" defer></script>
+  <script src="assets/js/apple-motion.js?v=${VER}" defer></script>
   <script src="assets/js/gallery-filter.js?v=${VER}" defer></script>
 </body>
 </html>
@@ -621,7 +623,7 @@ const llmsTxt = `# TUVAL (web.haking.tr) — Sıfırdan Sürükle-Bırak Kodsuz 
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
 ## Ana Sayfalar (11 Ana Hub + ${VISUAL_TEMPLATES.length} Şablon + ${articleUrls.length} Makale = ${allUrls.length} İndekslenebilir Sayfa)
-- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 62 hazır web bloğu, Figma-to-Code (React/Tailwind/Vue 3), 64 ikon, 12 yerleşik stüdyo fotoğrafı, ${VISUAL_TEMPLATES.length} hazır şablon, Cloudflare Edge mini QR köprüsü, Otonom Çok Sayfalı Site Kurucu ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 66 hazır web bloğu (Apple Bento, Sticky Hikâye, Sürgülü Öncesi/Sonrası), Fotoğraftan/Logodan Otomatik WCAG Marka Paleti Çıkarıcı, 1-Tık Apple Premium Cila & Scroll-Reveal Motoru, Figma-to-Code (React/Tailwind/Vue 3), ${VISUAL_TEMPLATES.length} hazır şablon, Cloudflare Edge mini QR köprüsü ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
 - [TUVAL Makaleler & Güncelleme Notları](https://web.haking.tr/makaleler.html): Sürüm günlüğü (v13.0 → v9.0), sıfır kodla ücretsiz web sitesi yapma, Cloudflare Pages yayınlama, Figma vs Webflow vs TUVAL karşılaştırması ve tarayıcı içi VS Code rehberleri.
 - [${TOTAL_TPL} Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): ${VISUAL_TEMPLATES.length} fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
 - [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 0 kod bilgisiyle canlı YouTube/Google Harita gömme, Google Fonts, sağ tık menüsü ve SEO .ZIP çıktısı.

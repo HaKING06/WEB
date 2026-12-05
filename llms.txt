@@ -4,7 +4,7 @@
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
 ## Ana Sayfalar (11 Ana Hub + 30 Şablon + 8 Makale = 49 İndekslenebilir Sayfa)
-- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 62 hazır web bloğu, Figma-to-Code (React/Tailwind/Vue 3), 64 ikon, 12 yerleşik stüdyo fotoğrafı, 30 hazır şablon, Cloudflare Edge mini QR köprüsü, Otonom Çok Sayfalı Site Kurucu ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 66 hazır web bloğu (Apple Bento, Sticky Hikâye, Sürgülü Öncesi/Sonrası), Fotoğraftan/Logodan Otomatik WCAG Marka Paleti Çıkarıcı, 1-Tık Apple Premium Cila & Scroll-Reveal Motoru, Figma-to-Code (React/Tailwind/Vue 3), 30 hazır şablon, Cloudflare Edge mini QR köprüsü ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
 - [TUVAL Makaleler & Güncelleme Notları](https://web.haking.tr/makaleler.html): Sürüm günlüğü (v13.0 → v9.0), sıfır kodla ücretsiz web sitesi yapma, Cloudflare Pages yayınlama, Figma vs Webflow vs TUVAL karşılaştırması ve tarayıcı içi VS Code rehberleri.
 - [36 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 30 fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
 - [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 0 kod bilgisiyle canlı YouTube/Google Harita gömme, Google Fonts, sağ tık menüsü ve SEO .ZIP çıktısı.
@@ -23,7 +23,7 @@
 - [Ücretsiz QR Menü Web Sitesi Nasıl Yapılır? Restoran & Kafe Rehberi | TUVAL](https://web.haking.tr/makale/restoran-kafe-ucretsiz-qr-menu-sitesi-yapma.html)
 - [Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Rehberi) | TUVAL](https://web.haking.tr/makale/sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html)
 - [Tarayıcıda VS Code Alternatifi: Emmet & React Destekli Online Kod Editörü | TUVAL](https://web.haking.tr/makale/tarayicida-vscode-alternatifi-online-kod-editoru.html)
-- [TUVAL Güncelleme Notları (v13.0 → v9.0) — Yeni Özellikler & Sürüm Günlüğü](https://web.haking.tr/makale/tuval-guncelleme-notlari.html)
+- [TUVAL Güncelleme Notları (v14.0 → v10.0) — Yeni Özellikler & Sürüm Günlüğü](https://web.haking.tr/makale/tuval-guncelleme-notlari.html)
 - [Ücretsiz Web Sitesi Yayınlama Rehberi: Cloudflare Pages, Netlify & GitHub Pages](https://web.haking.tr/makale/ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html)
 
 ## 30 Doğrudan Kullanılabilir Kodsuz Web Sitesi Şablonu

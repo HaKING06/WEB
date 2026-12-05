@@ -1594,3 +1594,95 @@
   border-radius: 99px;
   box-shadow: 0 6px 16px rgba(47, 91, 255, 0.35);
 }
+
+/* TUVAL v14.0: Photo-to-Brand Palette Extractor & 1-Click Premium Polish Modal */
+.photo-pal-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent-soft) 65%, var(--bg-surface)), var(--bg-surface));
+  border: 1px solid rgba(59, 99, 255, 0.38);
+}
+.photo-pal-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 2px;
+}
+.photo-pal-chip {
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  position: relative;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.photo-pal-chip:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+.polish-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.polish-card {
+  padding: 14px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 200ms ease;
+}
+.polish-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 26px rgba(59, 99, 255, 0.18);
+}
+.polish-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.polish-card strong {
+  font-size: 0.88rem;
+}
+.polish-card small {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.48;
+}
+.polish-badge {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+}
+.polish-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.polish-dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  display: block;
+}
+@media (max-width: 640px) {
+  .polish-grid {
+    grid-template-columns: 1fr;
+  }
+}

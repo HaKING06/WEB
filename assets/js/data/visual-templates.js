@@ -357,16 +357,75 @@ img { max-width: 100%; }
 .tv-dialog { max-width: 480px; width: 92vw; padding: 24px; border-radius: ${v.radius}; border: 1px solid ${v.border}; background-color: ${v.surface}; color: ${v.ink}; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
 .tv-dialog::backdrop { background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(4px); }
 .tv-code-block { margin: 0; padding: 18px 20px; border-radius: ${v.radius}; background-color: #141413; color: #e8e6de; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.84rem; overflow-x: auto; line-height: 1.6; }
+.tv-nav-glass { position: sticky; top: 0; z-index: 40; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background-color: color-mix(in srgb, ${v.surface} 78%, transparent); }
+.tv-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.tv-bento-wide { grid-column: span 2; }
+.tv-bento-accent { background-image: linear-gradient(145deg, color-mix(in srgb, ${v.accent} 16%, ${v.surface}), ${v.surface}); border-color: ${v.accent}; }
+.tv-bento-kpi { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: ${v.accent}; margin-bottom: 10px; }
+.tv-sticky-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 32px; align-items: start; }
+.tv-sticky-pin { position: sticky; top: 82px; }
+.tv-slider-cmp { position: relative; width: 100%; max-width: 780px; height: 400px; margin: 0 auto; border-radius: ${v.radius}; overflow: hidden; border: 1px solid ${v.border}; user-select: none; }
+.tv-cmp-base, .tv-cmp-top img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-cmp-top { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); pointer-events: none; }
+.tv-cmp-line { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; background-color: #ffffff; box-shadow: 0 0 12px rgba(0,0,0,0.45); pointer-events: none; transform: translateX(-50%); }
+.tv-cmp-line span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 999px; background-color: ${v.accent}; color: ${v.accentInk}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+.tv-cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.tv-reveal { transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1), transform 640ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tv-reveal.tv-reveal-wait { opacity: 0; transform: translateY(24px) scale(0.985); }
 @media (max-width: 820px) {
   .tv-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tv-bento { grid-template-columns: 1fr; }
+  .tv-bento-wide { grid-column: span 1; }
+  .tv-sticky-grid { grid-template-columns: 1fr; }
+  .tv-sticky-pin { position: static; }
 }
 @media (max-width: 660px) {
   .tv-hero-split, .tv-grid-4, .tv-grid-3, .tv-grid-2, .tv-grid-sidebar, .tv-countdown { grid-template-columns: 1fr; }
+  .tv-slider-cmp { height: 270px; }
   .tv-h1 { font-size: 1.95rem; }
   .tv-hero, .tv-cover-hero { padding-top: 38px; padding-bottom: 34px; }
   .tv-sec { padding-top: 30px; padding-bottom: 30px; }
 }`;
 }
+
+export const PREMIUM_POLISH_PRESETS = [
+  {
+    id: 'apple-glass',
+    name: 'Apple Glass & Squircle',
+    badge: 'ÖNERİLEN · MODERN',
+    desc: '22px yumuşak kavisli kartlar, bulanık cam yapışkan üst menü, derin gölgeler ve kaydırdıkça canlanan scroll hareketi.',
+    palette: { name: 'Apple Glass & Kobalt', accent: '#2563eb', surfaceMode: 'light', radius: '22px', fontStyle: 'sans' },
+    glassNav: true,
+    scrollReveal: true,
+  },
+  {
+    id: 'linear-obsidian',
+    name: 'Linear Obsidian Dark',
+    badge: 'KOYU · TEKNOLOJİ',
+    desc: 'Derin mat grafit yüzey, keskin ışık yansımalı kart kenarları, parlak kobalt vurgu ve akıcı hareketler.',
+    palette: { name: 'Linear Obsidian', accent: '#4f73ff', surfaceMode: 'dark', radius: '18px', fontStyle: 'sans' },
+    glassNav: true,
+    scrollReveal: true,
+  },
+  {
+    id: 'warm-luxury',
+    name: 'Warm Organic Luxury',
+    badge: 'KREM · BUTİK & MİMARİ',
+    desc: 'Sıcak keten arka plan, kiremit-bronz aksan, yumuşak yuvarlak hatlar ve ferah tipografi.',
+    palette: { name: 'Warm Organic Luxury', accent: '#c84b24', surfaceMode: 'warm', radius: '20px', fontStyle: 'serif' },
+    glassNav: true,
+    scrollReveal: true,
+  },
+  {
+    id: 'swiss-editorial',
+    name: 'Swiss Editorial Sharp',
+    badge: 'DERGİ · KURUMSAL',
+    desc: 'Keskin 6px İsviçre ızgara hatları, yüksek kontrast ve zamansız editoryal tipografi.',
+    palette: { name: 'Swiss Editorial', accent: '#111111', surfaceMode: 'light', radius: '6px', fontStyle: 'serif' },
+    glassNav: false,
+    scrollReveal: true,
+  },
+];
 
 export const EXTRA_PAGE_STARTERS = [
   {

@@ -409,6 +409,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (navM) navM.hidden = true;
     const fwM = document.getElementById('framework-export-modal');
     if (fwM) fwM.hidden = true;
+    const polM = document.getElementById('polish-modal');
+    if (polM) polM.hidden = true;
   };
 
   const openPublishModal = (overrideCode = null) => {
@@ -1948,6 +1950,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     { label: 'Temayı Değiştir (Mat Grafit / İsviçre Kâğıt)', kbd: 'Theme', run: () => themeCtrl.toggle() },
     { label: 'Yardım, İş Birliği & Reklam (web@haking.tr)', kbd: 'İletişim', run: () => { window.location.href = 'iletisim.html'; } },
     { label: 'TUVAL Hakkında & Platform Karşılaştırması', kbd: 'Hakkında', run: () => { window.location.href = 'hakkinda.html'; } },
+    { label: '1-Tık Apple Premium Cila & Kaydırdıkça Canlanan Scroll Animasyonu', kbd: 'Cila', run: async () => { await setStudioMode('visual', { push: false }); document.getElementById('v-polish-btn')?.click(); } },
+    { label: 'Fotoğraftan / Logodan Otomatik WCAG Marka Paleti Çıkar', kbd: 'Palet', run: async () => { await setStudioMode('visual', { push: false }); visualApi.switchLeftTab('remix'); } },
     { label: 'Figma-to-Code: Tasarımı React (App.jsx) / Tailwind / Vue Koduna Aktar', kbd: 'React/TW', run: () => openFrameworkExportModal('react') },
     { label: 'Tüm Proje Dosyalarında Ara & Değiştir (VS Code Search)', kbd: 'Ctrl+Shift+F', run: async () => { await setStudioMode('code', { push: false }); openSidebar('search', true, true); } },
     { label: 'Makaleler, Ücretsiz Site Rehberleri & Güncelleme Notları', kbd: 'Blog', run: () => { window.location.href = 'makaleler.html'; } },

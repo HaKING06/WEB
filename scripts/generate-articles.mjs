@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const MAKALE_DIR = path.join(ROOT, 'makale');
 const TODAY = '2026-12-05';
-const VER = '20261205-1';
+const VER = '20261205-2';
 
 fs.mkdirSync(MAKALE_DIR, { recursive: true });
 
@@ -27,22 +27,33 @@ export const ARTICLES = [
     isoDate: '2026-12-05',
     readMin: '6 dk okuma',
     image: 'assets/images/brand/poster-web.webp',
-    title: 'TUVAL v13.0 Güncelleme Notları: Figma-to-Code, 62 Blok ve Emmet\'li VS Code Web IDE',
-    seoTitle: 'TUVAL Güncelleme Notları (v13.0 → v9.0) — Yeni Özellikler & Sürüm Günlüğü',
-    desc: 'TUVAL v13.0 ile gelen Figma-to-Code (React / Tailwind / Vue 3 aktarımı), 62 sürükle-bırak web bloğu, Emmet Tab destekli VS Code Monaco IDE, mini QR yönlendirme köprüsü ve tüm sürüm geçmişi.',
-    keywords: 'tuval güncelleme notları, tuval v13, figma react aktarma, online vscode emmet, ücretsiz kodsuz web sitesi yenilikler, web.haking.tr changelog',
+    title: 'TUVAL v14.0 Güncelleme Notları: Fotoğraftan Marka Paleti, Apple Premium Cila, 66 Blok & Figma-to-Code',
+    seoTitle: 'TUVAL Güncelleme Notları (v14.0 → v10.0) — Yeni Özellikler & Sürüm Günlüğü',
+    desc: 'TUVAL v14.0 ile gelen Fotoğraftan/Logodan Otomatik Marka Paleti Çıkarıcı, 1-Tık Apple Premium Cila & Scroll-Reveal Motoru, 66 web bloğu, Figma-to-Code (React/Tailwind/Vue 3) ve Emmet destekli VS Code Web IDE.',
+    keywords: 'tuval güncelleme notları, tuval v14, fotoğraftan renk paleti çıkarıcı, apple scroll animasyon site, figma react aktarma, online vscode emmet, web.haking.tr changelog',
     ctaHref: '../index.html',
-    ctaLabel: 'TUVAL v13.0 Stüdyoyu Dene →',
+    ctaLabel: 'TUVAL v14.0 Stüdyoyu Dene →',
     toc: [
-      { id: 'v13', label: 'v13.0 — Figma-to-Code, 62 Blok & VS Code Pro' },
+      { id: 'v14', label: 'v14.0 — Fotoğraftan Palet, Apple Cilası & 66 Blok' },
+      { id: 'v13', label: 'v13.0 — Figma-to-Code & Emmet VS Code Pro' },
       { id: 'v12', label: 'v12.0 — Mini QR Köprüsü & 30 Şablon' },
       { id: 'v11', label: 'v11.0 — Pointer Sürükle-Bırak & SEO Hub' },
-      { id: 'v10', label: 'v10.0 — 12 Stüdyo Fotoğrafı, Video & Harita' },
     ],
     bodyHtml: `
       <div class="art-callout">
-        <strong>TUVAL v13.0 yayında!</strong>
-        Artık sıfır kodla sürükle-bırak tasarladığınız arayüzleri tek tıkla <strong>React (App.jsx)</strong>, <strong>Tailwind CSS</strong> veya <strong>Vue 3 SFC</strong> koduna dönüştürüp doğrudan tarayıcı içindeki Emmet destekli VS Code IDE'de canlı çalıştırabilirsiniz.
+        <strong>TUVAL v14.0 yayında!</strong>
+        Artık logonuzdan veya mekân fotoğrafınızdan tek tıkla <strong>WCAG uyumlu marka paleti çıkarabilir</strong>, <strong>1-Tık Apple Premium Cila &amp; Scroll-Reveal Motoru</strong> ile kaydırdıkça canlanan modern web siteleri üretebilir, tasarımınızı doğrudan <strong>React / Tailwind / Vue 3</strong> koduna aktarabilirsiniz.
+      </div>
+
+      <h2 id="v14">v14.0 — Fotoğraftan Marka Paleti, Apple Premium Cila, 66 Blok &amp; İnteraktif Rehber</h2>
+      <div class="art-changelog-item">
+        <div class="art-cl-head"><span class="art-ver-pill">v14.0 · 5 Aralık 2026</span><strong>Apple-Seviyesi Modernlik &amp; Devrimsel Tasarım Motoru</strong></div>
+        <ul>
+          <li><strong>Fotoğraftan / Logodan Otomatik Marka Paleti Çıkarıcı:</strong> Sol paneldeki <em>Paletler</em> sekmesinden kendi logonuzu yükleyin ya da "Tuval Fotosundan" düğmesine basın; TUVAL piksel analiziyle 5 baskın marka rengini anında çıkarır ve tüm çok sayfalı sitenize WCAG kontrast uyumlu olarak uygular.</li>
+          <li><strong>1-Tık Apple Premium Cila &amp; İhraç Edilebilir Scroll-Reveal Motoru:</strong> Üst araç çubuğundaki <em>Premium Cila</em> penceresinden <strong>Apple Glass &amp; Squircle</strong>, <strong>Linear Obsidian</strong>, <strong>Warm Luxury</strong> veya <strong>Swiss Editorial</strong> tasarım dilini tek tıkla uygulayın; tüm bölümler indirilen <code>.ZIP</code> paketinde bile kaydırdıkça yumuşak animasyonla canlanır.</li>
+          <li><strong>62 → 66 Yeni Apple-Seviyesi İnteraktif Blok:</strong> <em>Apple Cam Üst Menü (Glass)</em>, <em>Apple Bento Vitrin (Asimetrik)</em>, <em>Kaydırdıkça Değişen Hikâye (Sticky)</em> ve gerçek kaydırılabilir <em>Sürgülü Öncesi / Sonrası</em> eklendi.</li>
+          <li><strong>Tamamen Yenilenen Apple-Seviyesi Editorial Sayfalar:</strong> <a href="../rehber.html">Yayın Rehberi</a> başta olmak üzere tüm bilgi sayfalarına kaydırdıkça değişen Sticky Hikâye sahnesi, tıklanabilir <code>.ZIP</code> dosya inceleyici, canlı yayın kontrol listesi ve cam efektli kavisli UI eklendi.</li>
+        </ul>
       </div>
 
       <h2 id="v13">v13.0 — Figma-to-Code Motoru, 62 Web Bloğu, VS Code Web Pro &amp; Makaleler</h2>
@@ -657,6 +668,7 @@ ${JSON.stringify(ldGraph, null, 2)}
     </div>
   </footer>
   <script src="../assets/js/about-theme.js?v=${VER}" defer></script>
+  <script src="../assets/js/apple-motion.js?v=${VER}" defer></script>
 </body>
 </html>
 `;
@@ -771,12 +783,12 @@ ${JSON.stringify(hubLd, null, 2)}
 
         <article class="art-feature-card">
           <div>
-            <span class="art-ver-pill">YENİ · TUVAL v13.0 YAYINDA</span>
+            <span class="art-ver-pill">YENİ · TUVAL v14.0 YAYINDA</span>
             <h2 style="margin:12px 0 10px;font-size:clamp(1.35rem,2.4vw,1.9rem);line-height:1.2;">${esc(featured.title)}</h2>
             <p style="margin:0 0 16px;color:var(--ink-2);line-height:1.6;">${esc(featured.desc)}</p>
             <div class="hero-ctas">
               <a class="abtn abtn-primary" href="makale/${featured.slug}.html">Güncelleme Notlarını Oku →</a>
-              <a class="abtn" href="index.html">v13.0 Stüdyoyu Aç</a>
+              <a class="abtn" href="index.html">v14.0 Stüdyoyu Aç</a>
             </div>
           </div>
           <div class="art-feature-media">
@@ -819,6 +831,7 @@ ${cardsHtml}
     </div>
   </footer>
   <script src="assets/js/about-theme.js?v=${VER}" defer></script>
+  <script src="assets/js/apple-motion.js?v=${VER}" defer></script>
   <script src="assets/js/gallery-filter.js?v=${VER}" defer></script>
 </body>
 </html>

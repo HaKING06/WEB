@@ -85,6 +85,9 @@ function buildHtmlShell({ pageTitle, desc, author, canonicalUrl, bodyHtml, headS
     '</head>',
     '<body>',
     safeBody,
+    safeBody.includes('tv-reveal')
+      ? `<script>(function(){if(!('IntersectionObserver' in window))return;var els=document.querySelectorAll('.tv-reveal');var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove('tv-reveal-wait');io.unobserve(e.target);}});},{threshold:0.08});els.forEach(function(el){if(el.getBoundingClientRect().top>window.innerHeight*0.92){el.classList.add('tv-reveal-wait');io.observe(el);}});})();</script>`
+      : '',
     hasAppJs ? '<script src="app.js" defer></script>' : '',
     '</body>',
     '</html>',

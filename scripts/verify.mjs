@@ -37,6 +37,7 @@ const requiredFiles = [
   'assets/css/about.css',
   'assets/js/theme-init.js',
   'assets/js/about-theme.js',
+  'assets/js/apple-motion.js',
   'assets/js/gallery-filter.js',
   'assets/js/main.js',
   'assets/js/data/starters.js',
@@ -64,6 +65,7 @@ const requiredFiles = [
   'assets/js/modules/site-audit.js',
   'assets/js/modules/project-store.js',
   'assets/js/modules/qr-shortener.js',
+  'assets/js/modules/brand-extractor.js',
   'functions/api/s.js',
   'functions/s/[id].js',
   'assets/vendor/grapes.min.js',
@@ -223,4 +225,4 @@ for (const js of ownJs) {
     errors.forEach((e) => console.error('  X', e));
     process.exit(1);
   }
-  console.log(`VERIFIED TUVAL v13.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);
+  console.log(`VERIFIED TUVAL v14.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);

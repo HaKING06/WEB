@@ -21,6 +21,7 @@ import {
   BLANK_PROJECT_TEMPLATE,
   EXTRA_PAGE_STARTERS,
   TEMPLATE_PALETTE_PRESETS,
+  PREMIUM_POLISH_PRESETS,
   buildBaseSiteCss,
   resolveSiteTheme,
   generateAutonomousMultiPageSite,
@@ -28,6 +29,7 @@ import {
 } from '../data/visual-templates.js';
 import { cleanVisualHtml, extractExtraVisualCss, buildFormattedVisualCode } from './code-cleaner.js';
 import { analyzeVisualDocument } from './site-audit.js';
+import { extractBrandPaletteFromImage } from './brand-extractor.js';
 
 const TAG_LABELS_TR = {
   h1: 'Ana Başlık (H1)',
@@ -2896,6 +2898,152 @@ export function createVisualStudio({
         radius: document.getElementById('cp-radius-select')?.value || '12px',
         fontStyle: document.getElementById('cp-font-select')?.value || 'sans',
       });
+    });
+
+    // ---- TUVAL v14.0: Photo / Logo to WCAG Brand Color Palette Extractor ----
+    const photoPalSwatches = document.getElementById('photo-pal-swatches');
+    let lastPhotoSurface = 'light';
+
+    const applyExtractedPhotoResult = (res, sourceLabel = 'Fotoğraftan') => {
+      lastPhotoSurface = res.suggestedSurface || 'light';
+      if (photoPalSwatches) {
+        photoPalSwatches.hidden = false;
+        photoPalSwatches.innerHTML = res.swatches
+          .map(
+            (hex) =>
+              `<button type="button" class="photo-pal-chip" data-photo-hex="${hex}" style="background:${hex};" title="Bu rengi tüm siteye uygula: ${hex}"></button>`
+          )
+          .join('');
+      }
+      if (cpAccentInput) cpAccentInput.value = res.primaryAccent;
+      if (cpAccentHex) cpAccentHex.textContent = res.primaryAccent.toUpperCase();
+      cpSurface = lastPhotoSurface;
+      cpSurfaceBtns.forEach((x) => x.classList.toggle('is-active', x.dataset.cpSurface === cpSurface));
+      applyCustomPalette({
+        name: `${sourceLabel} Marka Paleti`,
+        accent: res.primaryAccent,
+        surfaceMode: cpSurface,
+        radius: document.getElementById('cp-radius-select')?.value || '16px',
+        fontStyle: document.getElementById('cp-font-select')?.value || 'sans',
+      });
+      showToast(`Fotoğraftan ${res.swatches.length} marka rengi çıkarıldı ve WCAG paleti uygulandı ✓`);
+    };
+
+    photoPalSwatches?.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-photo-hex]');
+      if (!chip) return;
+      const hex = chip.dataset.photoHex;
+      if (cpAccentInput) cpAccentInput.value = hex;
+      if (cpAccentHex) cpAccentHex.textContent = hex.toUpperCase();
+      applyCustomPalette({
+        name: `Özel Palet (${hex.toUpperCase()})`,
+        accent: hex,
+        surfaceMode: cpSurface,
+        radius: document.getElementById('cp-radius-select')?.value || '16px',
+        fontStyle: document.getElementById('cp-font-select')?.value || 'sans',
+      });
+    });
+
+    document.getElementById('photo-pal-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const res = await extractBrandPaletteFromImage(file);
+        applyExtractedPhotoResult(res, 'Logodan');
+      } catch {
+        showToast('Görselden renk çıkarılamadı — PNG/JPG/WebP deneyin');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('photo-pal-from-canvas-btn')?.addEventListener('click', async () => {
+      const ed = ensureInit();
+      const doc = ed?.Canvas?.getDocument?.();
+      const firstImg = doc?.querySelector('img[src]');
+      const src = firstImg?.getAttribute('src') || 'assets/images/templates/agency-studio.webp';
+      try {
+        const res = await extractBrandPaletteFromImage(src);
+        applyExtractedPhotoResult(res, 'Tuval Görselinden');
+      } catch {
+        showToast('Tuval görselinden renk okunamadı (harici CORS görseli olabilir)');
+      }
+    });
+
+    // ---- TUVAL v14.0: 1-Click Apple Premium Design Polish & Exportable Scroll-Reveal Engine ----
+    const polishModal = document.getElementById('polish-modal');
+    const polishGrid = document.getElementById('polish-presets-grid');
+    const polishScrollChk = document.getElementById('polish-scroll-chk');
+
+    const applyScrollRevealToCanvas = () => {
+      const ed = ensureInit();
+      if (!ed) return 0;
+      const wrapper = ed.getWrapper();
+      let count = 0;
+      wrapper?.components?.().forEach((c, idx) => {
+        const tag = (c.get('tagName') || '').toLowerCase();
+        if (tag === 'section' || (idx > 0 && (c.getClasses?.() || []).includes('tv-sec'))) {
+          if (!(c.getClasses?.() || []).includes('tv-reveal')) c.addClass('tv-reveal');
+          count++;
+        }
+      });
+      return count;
+    };
+
+    const applyPremiumPolish = (presetId) => {
+      const preset = PREMIUM_POLISH_PRESETS.find((p) => p.id === presetId);
+      const ed = ensureInit();
+      if (!preset || !ed) return;
+      applyCustomPalette({ ...preset.palette });
+      const wrapper = ed.getWrapper();
+      wrapper?.components?.().forEach((c) => {
+        const tag = (c.get('tagName') || '').toLowerCase();
+        if (tag === 'header') {
+          if (preset.glassNav) c.addClass('tv-nav-glass');
+          else c.removeClass('tv-nav-glass');
+        }
+      });
+      const wantScroll = Boolean(polishScrollChk?.checked ?? preset.scrollReveal);
+      if (wantScroll) applyScrollRevealToCanvas();
+      markDirty(true);
+      if (polishModal) polishModal.hidden = true;
+      showToast(`"${preset.name}" Premium Cilası${wantScroll ? ' + Apple Scroll-Reveal' : ''} uygulandı ✓`);
+    };
+
+    const openPolishModal = () => {
+      if (!polishModal || !polishGrid) return;
+      polishGrid.innerHTML = PREMIUM_POLISH_PRESETS.map((p) => {
+        const bgDot = p.palette.surfaceMode === 'dark' ? '#141413' : p.palette.surfaceMode === 'warm' ? '#f8f4ec' : '#ffffff';
+        return `<button type="button" class="polish-card" data-polish-id="${p.id}">
+          <div class="polish-card-head">
+            <span class="polish-badge">${p.badge}</span>
+            <span class="polish-dots"><i style="background:${bgDot};"></i><i style="background:${p.palette.accent};"></i></span>
+          </div>
+          <strong>${p.name}</strong>
+          <small>${p.desc}</small>
+        </button>`;
+      }).join('');
+      polishModal.hidden = false;
+    };
+
+    document.getElementById('v-polish-btn')?.addEventListener('click', openPolishModal);
+    document.getElementById('polish-close-btn')?.addEventListener('click', () => {
+      if (polishModal) polishModal.hidden = true;
+    });
+    document.getElementById('polish-cancel-btn')?.addEventListener('click', () => {
+      if (polishModal) polishModal.hidden = true;
+    });
+    polishModal?.addEventListener('click', (e) => {
+      if (e.target === polishModal) polishModal.hidden = true;
+    });
+    polishGrid?.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-polish-id]');
+      if (card) applyPremiumPolish(card.dataset.polishId);
+    });
+    document.getElementById('polish-scroll-only-btn')?.addEventListener('click', () => {
+      const n = applyScrollRevealToCanvas();
+      markDirty(false);
+      if (polishModal) polishModal.hidden = true;
+      showToast(`${n} bölüme Apple Scroll-Reveal animasyonu eklendi (canlı .ZIP çıktısında çalışır) ✓`);
     });
 
     const remixHost = document.getElementById('visual-remix-list');

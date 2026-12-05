@@ -1,4 +1,4 @@
-// TUVAL v13.0 — 62 Complete Zero-Code Website Blocks + 12 Studio Stock Photos + 64 Searchable SVG Icons + Font & Gradient Presets
+// TUVAL v14.0 — 66 Complete Zero-Code Website Blocks (incl. Apple Bento, Sticky Story & Draggable Before/After Slider) + 12 Studio Stock Photos + 64 Searchable SVG Icons
 
 const wf = (inner) =>
   `<svg viewBox="0 0 88 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
@@ -366,6 +366,42 @@ export const VISUAL_BLOCKS = [
     catKey: 'sections',
     thumb: wf('<rect x="4" y="10" width="80" height="26" rx="4" fill="currentColor" opacity=".12"/><rect x="8" y="15" width="14" height="4" rx="1.5" fill="currentColor" opacity=".7"/><rect x="28" y="15" width="12" height="3" rx="1" fill="currentColor" opacity=".45"/><rect x="48" y="15" width="12" height="3" rx="1" fill="currentColor" opacity=".45"/><rect x="68" y="15" width="12" height="3" rx="1" fill="currentColor" opacity=".45"/>'),
     content: `<footer class="tv-footer"><div class="tv-wrap"><div class="tv-grid-4" style="padding-bottom:24px;"><div><strong class="tv-logo" style="display:block;margin-bottom:8px;">MARKANIZ</strong><p style="margin:0;font-size:0.85rem;">Modern tasarım ve güvenilir hizmet anlayışıyla yanınızdayız.</p></div><div><strong style="display:block;margin-bottom:8px;color:var(--tv-ink);">Sayfalar</strong><div style="display:flex;flex-direction:column;gap:6px;"><a href="index.html">Ana Sayfa</a><a href="hakkimizda.html">Hakkımızda</a><a href="hizmetler.html">Hizmetler</a></div></div><div><strong style="display:block;margin-bottom:8px;color:var(--tv-ink);">Destek</strong><div style="display:flex;flex-direction:column;gap:6px;"><a href="#sss">Sıkça Sorulanlar</a><a href="#fiyatlar">Fiyatlandırma</a><a href="#iletisim">İletişim Formu</a></div></div><div><strong style="display:block;margin-bottom:8px;color:var(--tv-ink);">İletişim</strong><div style="display:flex;flex-direction:column;gap:6px;"><a href="mailto:merhaba@sitem.com">merhaba@sitem.com</a><a href="tel:+905550000000">0555 000 00 00</a><span>İstanbul, Türkiye</span></div></div></div><div class="tv-nav-in" style="border-top:1px solid var(--tv-border);padding-top:16px;"><span>© 2026 Markanız. Tüm hakları saklıdır.</span><a href="#ust">Yukarı Çık ↑</a></div></div></footer>`,
+  },
+  {
+    id: 'sec-nav-glass',
+    label: 'Apple Cam Üst Menü',
+    shortDesc: 'Bulanık cam efektli yapışkan navbar',
+    category: 'Hazır Bölümler',
+    catKey: 'sections',
+    thumb: wf('<rect x="6" y="14" width="76" height="16" rx="8" fill="var(--accent)" opacity=".18" stroke="var(--accent)"/><rect x="13" y="19" width="16" height="6" rx="2" fill="currentColor" opacity=".8"/><rect x="44" y="20" width="9" height="4" rx="1.5" fill="currentColor" opacity=".4"/><rect x="65" y="18" width="12" height="8" rx="4" fill="var(--accent)"/>'),
+    content: `<header class="tv-nav tv-nav-glass"><div class="tv-wrap tv-nav-in"><a class="tv-logo" href="index.html">STUDIO PRO</a><nav class="tv-links"><a href="#bento">Özellikler</a><a href="#hikaye">Hikâye</a><a href="#iletisim" class="tv-btn" style="border-radius:999px;">Hemen Başla</a></nav></div></header>`,
+  },
+  {
+    id: 'sec-bento-apple',
+    label: 'Apple Bento Vitrin',
+    shortDesc: 'Asimetrik Keynote tarzı modern ızgara',
+    category: 'Hazır Bölümler',
+    catKey: 'sections',
+    thumb: wf('<rect x="6" y="6" width="46" height="16" rx="4" fill="var(--accent)" opacity=".28" stroke="var(--accent)"/><rect x="56" y="6" width="26" height="16" rx="4" fill="currentColor" opacity=".16"/><rect x="6" y="25" width="26" height="14" rx="4" fill="currentColor" opacity=".16"/><rect x="36" y="25" width="46" height="14" rx="4" fill="var(--accent)" opacity=".18"/>'),
+    content: `<section class="tv-sec" id="bento"><div class="tv-wrap"><span class="tv-eyebrow">APPLE KEYNOTE BENTO</span><h2 class="tv-h2">Her detay tek bakışta net ve ölçülü.</h2><div class="tv-bento"><article class="tv-card tv-bento-wide tv-hover-lift"><span class="tv-eyebrow">AMİRAL ÖZELLİK</span><h3>Ultra Hızlı Mimari &amp; Kusursuz Tasarım</h3><p style="margin-bottom:14px;">Sıfır gereksiz yükle milisaniyede açılan, mobil ve masaüstünde pürüzsüz çalışan modern deneyim.</p><img class="tv-card-img" src="assets/images/templates/architecture-interior.webp" alt="Bento kapak görseli" style="height:210px;margin-bottom:0;"></article><article class="tv-card tv-bento-accent tv-hover-lift"><div class="tv-bento-kpi">99.9%</div><h3>Yüksek Performans</h3><p>Google Lighthouse uyumlu temiz çıktı ve global CDN hızı.</p></article><article class="tv-card tv-hover-lift"><div class="tv-bento-kpi">3×</div><h3>Daha Yüksek Dönüşüm</h3><p>Net tipografi, dengeli boşluk ve doğrudan WhatsApp çağrısı.</p></article><article class="tv-card tv-bento-wide tv-hover-lift" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;"><div><span class="tv-eyebrow">HAZIR ÇÖZÜM</span><h3>Saniyeler içinde kendi markana uyarla</h3><p>Tek tıkla renk paleti, fotoğraf ve metinleri değiştir.</p></div><a href="#iletisim" class="tv-btn" style="border-radius:999px;">Projeyi Başlat →</a></article></div></div></section>`,
+  },
+  {
+    id: 'sec-sticky-story',
+    label: 'Kaydırdıkça Hikâye (Sticky)',
+    shortDesc: 'Sabit görsel + kayan anlatım adımları',
+    category: 'Hazır Bölümler',
+    catKey: 'sections',
+    thumb: wf('<rect x="6" y="8" width="34" height="28" rx="5" fill="var(--accent)" opacity=".24" stroke="var(--accent)"/><rect x="46" y="8" width="36" height="8" rx="3" fill="currentColor" opacity=".2"/><rect x="46" y="19" width="36" height="8" rx="3" fill="currentColor" opacity=".14"/><rect x="46" y="30" width="36" height="6" rx="3" fill="currentColor" opacity=".1"/>'),
+    content: `<section class="tv-sec" id="hikaye"><div class="tv-wrap"><div class="tv-sticky-grid"><div class="tv-sticky-pin"><span class="tv-eyebrow">ADIM ADIM DENEYİM</span><h2 class="tv-h2">Kaydırdıkça netleşen ürün hikâyesi.</h2><p class="tv-lead">Sol taraf ekranda sabit kalırken sağdaki kartlar ziyaretçiyi adım adım ikna eder.</p><img class="tv-photo" src="assets/images/templates/agency-studio.webp" alt="Sabit hikâye görseli"></div><div style="display:flex;flex-direction:column;gap:16px;"><div class="tv-card tv-hover-lift"><span class="tv-eyebrow">01 · KEŞİF</span><h3>Hedefi Netleştirin</h3><p>Ziyaretçinizin ilk 5 saniyede ne aradığını anlayıp en güçlü değer önerinizi öne çıkarın.</p></div><div class="tv-card tv-hover-lift"><span class="tv-eyebrow">02 · TASARIM</span><h3>Cam &amp; Kavisli Modern Arayüz</h3><p>Yumuşak köşeler, derin gölgeler ve kusursuz kontrast oranlarıyla güven duygusu oluşturun.</p></div><div class="tv-card tv-hover-lift"><span class="tv-eyebrow">03 · ÖLÇEKLEME</span><h3>Anında Yayına Alın</h3><p>Tüm cihazlarda kusursuz çalışan saf HTML/CSS çıktısıyla ücretsiz canlıya geçin.</p></div></div></div></div></section>`,
+  },
+  {
+    id: 'sec-compare-slider',
+    label: 'Sürgülü Öncesi / Sonrası',
+    shortDesc: 'Gerçek kaydırılabilir fotoğraf kıyaslama',
+    category: 'Hazır Bölümler',
+    catKey: 'sections',
+    thumb: wf('<rect x="10" y="8" width="68" height="28" rx="5" fill="currentColor" opacity=".14"/><rect x="10" y="8" width="34" height="28" rx="5" fill="var(--accent)" opacity=".28"/><line x1="44" y1="6" x2="44" y2="38" stroke="var(--accent)" stroke-width="2"/><circle cx="44" cy="22" r="4.5" fill="var(--accent)"/>'),
+    content: `<section class="tv-sec"><div class="tv-wrap"><div style="text-align:center;margin-bottom:18px;"><span class="tv-eyebrow">İNTERAKTİF KIYASLAMA</span><h2 class="tv-h2">Ortadaki sürgüyü sağa-sola kaydırın</h2></div><div class="tv-slider-cmp" style="--pos:50%;"><img class="tv-cmp-base" src="assets/images/templates/agency-studio.webp" alt="Sonrası görsel"><div class="tv-cmp-top"><img src="assets/images/templates/workspace-laptop.webp" alt="Öncesi görsel"></div><div class="tv-cmp-line"><span>⇄</span></div><input type="range" class="tv-cmp-range" min="5" max="95" value="50" aria-label="Öncesi ve sonrası kıyaslama sürgüsü" oninput="this.parentElement.style.setProperty('--pos',this.value+'%')"></div></div></section>`,
   },
 
   // ===================== DÜZEN & IZGARA (LAYOUT) =====================
