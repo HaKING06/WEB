@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AES-256-GCM Şifreli URL Paylaşımı &amp; Bulutsuz Güvenli Web Sitesi Tasarımı | TUVAL</title>
+  <meta name="description" content="Projelerinizi buluta yüklemeden nasıl %100 güvenle tasarlar ve AES-256-GCM parolalı şifreli URL (#enc) ile paylaşırsınız? Sıfır takip çerezi, Local-First mimari ve kendi web.haking.tr/s mini QR sistemimiz.">
+  <meta name="keywords" content="aes-256-gcm şifreli url, buluta göndermeden web sitesi yapma, güvenli web tasarım aracı, parolalı site önizleme linki, local first web studio, web.haking.tr mini qr, ücretsiz reklamsız site kurucu">
+  <meta name="author" content="Halit Güneş">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#141413">
+  <link rel="canonical" href="https://web.haking.tr/makale/sifreli-url-paylasim-ve-guvenli-web-tasarim.html">
+  <link rel="icon" href="../favicon.ico?v=20261205-4" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png?v=20261205-4">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TUVAL — web.haking.tr">
+  <meta property="og:url" content="https://web.haking.tr/makale/sifreli-url-paylasim-ve-guvenli-web-tasarim.html">
+  <meta property="og:title" content="AES-256-GCM Şifreli URL Paylaşımı &amp; Bulutsuz Güvenli Web Sitesi Tasarımı | TUVAL">
+  <meta property="og:description" content="Projelerinizi buluta yüklemeden nasıl %100 güvenle tasarlar ve AES-256-GCM parolalı şifreli URL (#enc) ile paylaşırsınız? Sıfır takip çerezi, Local-First mimari ve kendi web.haking.tr/s mini QR sistemimiz.">
+  <meta property="og:image" content="https://web.haking.tr/assets/images/templates/workspace-laptop.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AES-256-GCM Şifreli URL Paylaşımı &amp; Bulutsuz Güvenli Web Sitesi Tasarımı | TUVAL">
+  <meta name="twitter:description" content="Projelerinizi buluta yüklemeden nasıl %100 güvenle tasarlar ve AES-256-GCM parolalı şifreli URL (#enc) ile paylaşırsınız? Sıfır takip çerezi, Local-First mimari ve kendi web.haking.tr/s mini QR sistemimiz.">
+  <meta name="twitter:image" content="https://web.haking.tr/assets/images/templates/workspace-laptop.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&subset=latin,latin-ext" rel="stylesheet">
+  <script src="../assets/js/theme-init.js?v=20261205-4"></script>
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261205-4">
+  <link rel="stylesheet" href="../assets/css/about.css?v=20261205-4">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Buluta Göndermeden %100 Güvenli Web Tasarımı, AES-256-GCM Şifreli URL (#enc) & Kendi web.haking.tr/s QR Altyapımız",
+      "description": "Projelerinizi buluta yüklemeden nasıl %100 güvenle tasarlar ve AES-256-GCM parolalı şifreli URL (#enc) ile paylaşırsınız? Sıfır takip çerezi, Local-First mimari ve kendi web.haking.tr/s mini QR sistemimiz.",
+      "image": "https://web.haking.tr/assets/images/templates/workspace-laptop.webp",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "tr-TR",
+      "mainEntityOfPage": "https://web.haking.tr/makale/sifreli-url-paylasim-ve-guvenli-web-tasarim.html",
+      "author": {
+        "@type": "Person",
+        "name": "Halit Güneş",
+        "url": "https://haking.tr/hakkimda.html"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "TUVAL by HaKING",
+        "url": "https://web.haking.tr/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://web.haking.tr/assets/images/brand/logo-192.png"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "TUVAL Stüdyo",
+          "item": "https://web.haking.tr/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Makaleler & Güncellemeler",
+          "item": "https://web.haking.tr/makaleler.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Buluta Göndermeden %100 Güvenli Web Tasarımı, AES-256-GCM Şifreli URL (#enc) & Kendi web.haking.tr/s QR Altyapımız",
+          "item": "https://web.haking.tr/makale/sifreli-url-paylasim-ve-guvenli-web-tasarim.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Parolalı (#enc) paylaşım linkinde parolam sunucuya kaydediliyor mu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. Şifreleme ve çözme tamamen tarayıcınızın yerleşik Web Crypto API (PBKDF2 + AES-256-GCM) motorunda yapılır. Parola hiçbir zaman sunucuya gönderilmez."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "web.haking.tr/s/... kısa QR bağlantıları ne kadar süre aktif kalır?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Kendi Cloudflare Edge SQLite altyapımızda üretilen kısa önizleme bağlantıları 30 gün boyunca aktif kalır, ardından veritabanı temizliği için otomatik olarak silinir."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="about-nav">
+    <div class="about-nav-inner">
+      <a class="about-brand" href="../index.html">
+        <img src="../assets/images/brand/logo-64.png?v=20261205-4" alt="TUVAL logosu" width="34" height="34">
+        <div>TUVAL <small>Makaleler &amp; Rehber</small></div>
+      </a>
+      <nav class="about-nav-links" aria-label="Ana menü">
+        <a class="abtn hide-mob" href="../makaleler.html">Tüm Makaleler</a>
+        <a class="abtn hide-mob" href="../sablonlar.html">36 Şablon</a>
+        <a class="abtn hide-mob" href="../kodsuz-site-yap.html">Kodsuz Site</a>
+        <a class="abtn hide-mob" href="../ucretsiz-kod-editoru.html">Kod IDE</a>
+        <a class="abtn hide-mob" href="../hakkinda.html">Hakkında</a>
+        <button type="button" class="abtn" id="about-theme-btn">Tema</button>
+        <a class="abtn abtn-primary" href="../index.html?mode=visual">Stüdyoyu Aç →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="about-hero" style="padding-bottom:32px;">
+      <div class="wrap">
+        <nav class="tpl-detail-bc" aria-label="Sayfa konumu">
+          <a href="../index.html">TUVAL Stüdyo</a><span>›</span>
+          <a href="../makaleler.html">Makaleler &amp; Güncellemeler</a><span>›</span>
+          <strong>Güvenlik &amp; Şifreli URL</strong>
+        </nav>
+        <span class="eyebrow">GÜVENLİK &amp; ŞİFRELİ URL · TUVAL REHBERİ</span>
+        <h1 style="max-width:24ch;">Buluta Göndermeden %100 Güvenli Web Tasarımı, AES-256-GCM Şifreli URL (#enc) &amp; Kendi web.haking.tr/s QR Altyapımız</h1>
+        <div class="art-meta-row">
+          <span>Yazar: <strong>Halit Güneş (HaKING)</strong></span>
+          <span>·</span>
+          <time datetime="2026-12-05">5 Aralık 2026</time>
+          <span>·</span>
+          <span>6 dk okuma</span>
+        </div>
+        <div class="hero-ctas">
+          <a class="abtn abtn-primary" href="../index.html?mode=visual">Şifreli &amp; Güvenli Stüdyoyu Aç →</a>
+          <a class="abtn" href="../sablonlar.html">36 Ücretsiz Şablonu Gör</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:34px;">
+      <div class="wrap art-shell">
+        <article class="art-prose">
+          <div class="art-feature-media" style="max-height:380px;">
+            <img src="../assets/images/templates/workspace-laptop.webp" alt="Buluta Göndermeden %100 Güvenli Web Tasarımı, AES-256-GCM Şifreli URL (#enc) &amp; Kendi web.haking.tr/s QR Altyapımız" width="1200" height="750">
+          </div>
+          
+      <div class="art-callout">
+        <strong>Verin senin cihazında kalır — buluta mecbur değilsin!</strong>
+        Klasik web sitesi oluşturucuların aksine <strong>TUVAL</strong>, senden kredi kartı veya hesap istemez, tasarımlarını kapalı bulut veritabanlarına hapsetmez ve siteni paylaşmak istediğinde doğrudan tarayıcının içinde <strong>AES-256-GCM</strong> ile şifreler.
+      </div>
+
+      <h2 id="sifir-bulut">1. Buluta Bağımlı Olmadan (Local-First) Tasarım Neden Önemli?</h2>
+      <p>Çoğu online site oluşturucuda (Wix, Squarespace, Webflow vb.) hazırladığınız her metin, fotoğraf ve kaynak kodu şirketin kendi sunucularında saklanır. Hesabınız kısıtlandığında veya aylık ödemeyi durdurduğunuzda kendi sitenize erişiminiz kesilir.</p>
+      <p><strong>TUVAL (web.haking.tr)</strong> tamamen <strong>Local-First (Yerel Öncelikli)</strong> bir mimariyle tasarlanmıştır:</p>
+      <ul>
+        <li><strong>Sıfır Hesap · Sıfır İzleme Çerezi:</strong> Üye olmadan stüdyoyu açarsınız; reklam, profilleme veya üçüncü taraf takip çerezi kullanılmaz.</li>
+        <li><strong>F5 Korumalı Son 3 Yerel Proje:</strong> Yaptığınız tüm sayfalar, özel paletler ve kodlar yalnızca kendi tarayıcınızın yerel belleğinde saklanır.</li>
+        <li><strong>Doğrudan PC Klasörüne Senkron:</strong> Kod IDE tarafında <em>PC Klasörü</em> özelliğiyle doğrudan bilgisayarınızdaki gerçek klasör üzerinde çalışabilirsiniz.</li>
+        <li><strong>Saf .ZIP Çıktısı ile %100 Mülkiyet:</strong> Sitenizi tek tıkla standart <code>HTML5 + CSS3 + JS</code> (veya React/Tailwind/Vue) olarak indirir, dilediğiniz yerde sonsuza dek barındırırsınız.</li>
+      </ul>
+
+      <h2 id="aes-256-gcm">2. AES-256-GCM Parolalı Şifreli URL (<code>#enc</code>) Nasıl Çalışır?</h2>
+      <p>Bir müşteriye henüz yayına alınmamış taslağı göstermek veya ekip arkadaşınızla gizli bir prototip paylaşmak istediğinizde, dosyayı üçüncü taraf bulut disklerine yüklemenize gerek yoktur. TUVAL'in üst çubuğundaki <strong>Paylaş &amp; QR → Parolalı (#enc)</strong> sekmesi kriptografik olarak şöyle çalışır:</p>
+      <ol>
+        <li><strong>Tarayıcı İçi Sıkıştırma:</strong> Projenizin tüm sayfaları ve stilleri cihazınızdan çıkmadan sıkıştırılır.</li>
+        <li><strong>PBKDF2 (150.000 Tur) + Rastgele Salt &amp; IV:</strong> Belirlediğiniz paroladan tarayıcının yerleşik <code>Web Crypto API</code> motoruyla 256-bit benzersiz anahtar türetilir.</li>
+        <li><strong>AES-256-GCM Uçtan Uca Şifreleme:</strong> İçerik kurcalamaya karşı doğrulamalı (Authenticated Encryption) şekilde şifrelenip yalnızca URL'nin <code>#enc=...</code> hash bölümüne yazılır.</li>
+        <li><strong>Sıfır Sunucu Bilgisi:</strong> URL'deki <code>#</code> (hash) kısmı HTTP protokolü gereği hiçbir sunucuya gönderilmez; parola da ağa çıkmaz. Bağlantıyı açan kişi doğru parolayı kendi tarayıcısına girmeden içeriği hiç kimse okuyamaz.</li>
+      </ol>
+
+      <h2 id="kendi-qr">3. Üçüncü Taraf Link Kısaltıcı Yok: Kendi <code>web.haking.tr/s/...</code> Mini QR Altyapımız</h2>
+      <p>Video veya fotoğraf içeren zengin projelerde standart URL uzadığı için telefon kamerasının okuyabileceği mini QR üretmek gerekir. Başka sitelerin reklamlı kısaltıcılarını (TinyURL, Bitly vb.) kullanmak yerine <strong>%100 kendi <code>web.haking.tr/s/xxxxxx</code></strong> Edge SQLite yönlendirme altyapımızı kurduk:</p>
+      <ul>
+        <li><strong>30 Karakterlik Ultra Net Mini QR:</strong> Her proje <code>https://web.haking.tr/s/a7k2m9</code> gibi yalnızca 30 karakterlik kendi markalı linkimize dönüşerek telefon kamerasında saniyesinde okunur.</li>
+        <li><strong>Fotoğraf ve Video Desteği (240 KB):</strong> Kendi bilgisayarınızdan yüklediğiniz sıkıştırılmış WebP fotoğraflar ve YouTube videoları mobil QR önizlemesinde eksiksiz görüntülenir.</li>
+        <li><strong>Global Edge Cache ile Milisaniyede Açılış:</strong> Bağlantı tıklandığında Cloudflare Edge önbelleğinden milisaniyede açılır; 30 gün sonunda otomatik olarak temizlenir.</li>
+      </ul>
+
+      <h2 id="sonsuza-dek-ucretsiz">4. Neden Sonsuza Dek %100 Ücretsiz, Hesapsız ve Filigransız?</h2>
+      <p>TUVAL'in tüm tasarım motoru, kod derleyicisi, Prettier biçimlendiricisi, şifreleme motoru ve ZIP paketleyicisi doğrudan kullanıcının tarayıcısında çalışır. Bu sayede ağır sunucu maliyetleri oluşmaz ve her öğrenci, girişimci, esnaf ve geliştirici <strong>üyelik, gizli ücret veya köşe filigranı olmadan</strong> en üst düzey web sitesini özgürce kurabilir.</p>
+    
+
+          <div style="margin-top:16px;">
+            <h2>Sıkça Sorulan Sorular</h2>
+            <div class="faq-list" style="margin-top:12px;">
+              <details class="faq-item" open>
+            <summary>Parolalı (#enc) paylaşım linkinde parolam sunucuya kaydediliyor mu?</summary>
+            <p>Hayır. Şifreleme ve çözme tamamen tarayıcınızın yerleşik Web Crypto API (PBKDF2 + AES-256-GCM) motorunda yapılır. Parola hiçbir zaman sunucuya gönderilmez.</p>
+          </details>
+          <details class="faq-item">
+            <summary>web.haking.tr/s/... kısa QR bağlantıları ne kadar süre aktif kalır?</summary>
+            <p>Kendi Cloudflare Edge SQLite altyapımızda üretilen kısa önizleme bağlantıları 30 gün boyunca aktif kalır, ardından veritabanı temizliği için otomatik olarak silinir.</p>
+          </details>
+            </div>
+          </div>
+        </article>
+
+        <aside class="art-aside">
+          <div class="art-toc-card">
+            <h3>İçindekiler</h3>
+            <nav class="art-toc-list">
+              <a href="#sifir-bulut">1. Buluta Bağımlı Olmadan (Local-First) Tasarım Neden Önemli?</a>
+              <a href="#aes-256-gcm">2. AES-256-GCM Parolalı Şifreli URL (#enc) Nasıl Çalışır?</a>
+              <a href="#kendi-qr">3. Üçüncü Taraf Kısaltıcı Yok: Kendi web.haking.tr/s Altyapımız</a>
+              <a href="#sonsuza-dek-ucretsiz">4. Neden Sonsuza Dek %100 Ücretsiz, Hesapsız ve Filigransız?</a>
+            </nav>
+          </div>
+          <div class="art-toc-card" style="background:linear-gradient(145deg, color-mix(in srgb, var(--cyan-soft) 68%, var(--bg-panel)), var(--bg-panel));border-color:rgba(59,99,255,0.4);">
+            <h3>Hemen Ücretsiz Dene</h3>
+            <p style="margin:0;font-size:0.83rem;color:var(--ink-2);line-height:1.5;">74 hazır blok, 36 şablon, Figma-to-Code (React/Tailwind/Vue) ve Emmet'li VS Code Web IDE tek sekmede.</p>
+            <a class="abtn abtn-primary" href="../index.html?mode=visual" style="width:100%;justify-content:center;">Şifreli &amp; Güvenli Stüdyoyu Aç →</a>
+            <a class="abtn" href="../makaleler.html" style="width:100%;justify-content:center;">← Tüm Makaleler</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Okumaya Devam Et</span>
+          <h2>Diğer TUVAL Rehberleri ve Güncellemeler</h2>
+        </div>
+        <div class="diff-grid">
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/brand/poster-web.webp" alt="TUVAL v16.0 Güncelleme Notları: Serbest X/Y Bırakma, 74 Blok, Kendi web.haking.tr/s QR Altyapımız &amp; Obsidian Stüdyo" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">GÜNCELLEME NOTLARI · 6 dk okuma</span>
+              <h3>TUVAL v16.0 Güncelleme Notları: Serbest X/Y Bırakma, 74 Blok, Kendi web.haking.tr/s QR Altyapımız &amp; Obsidian Stüdyo</h3>
+              <p>TUVAL v16.0 ile gelen 6'lı Hızlı Öğe Şeridi, Serbest (X/Y) Bırakma Modu, 74 web bloğu, %100 kendi web.haking.tr/s SQLite Mini QR altyapımız, tekil görsel boyutlandırma, Obsidian/Alabaster arayüzü ve sıfır bulut AES-256-GCM şifreli paylaşım.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="tuval-guncelleme-notlari.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/templates/editorial-grid.webp" alt="Sıfırdan Kendi Web Siteni Özgürce Tasarla: Serbest X/Y Bırakma, 6'lı Hızlı Şerit &amp; Tekil Görsel Boyutlandırma" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">SIFIR KOD REHBERİ · 6 dk okuma</span>
+              <h3>Sıfırdan Kendi Web Siteni Özgürce Tasarla: Serbest X/Y Bırakma, 6'lı Hızlı Şerit &amp; Tekil Görsel Boyutlandırma</h3>
+              <p>Hazır kalıplara sıkışmadan sıfırdan kendi web sitenizi nasıl tasarlarsınız? TUVAL v16.0 ile gelen 6'lı Hızlı Öğe Şeridi, Serbest (X/Y) bırakma modu, tekil görsel boyutlandırma ve Framer satır içi + Buraya Ekle rehberi.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="serbest-surukle-birak-sifirdan-web-sitesi-tasarimi.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/templates/agency-studio.webp" alt="Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Adım Adım Rehber)" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">SIFIR KOD REHBERİ · 7 dk okuma</span>
+              <h3>Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Adım Adım Rehber)</h3>
+              <p>HTML veya CSS bilmeden 10 dakikada profesyonel, mobil uyumlu ve çok sayfalı ücretsiz web sitesi kurmanın en kolay yolu: şablon seçimi, sürükle-bırak düzenleme, QR test ve ücretsiz yayınlama.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer">
+    <div class="wrap about-footer-inner">
+      <span>© 2026 TUVAL by HaKING · <a href="mailto:web@haking.tr">web@haking.tr</a></span>
+      <div class="about-footer-links">
+        <a href="../index.html">Stüdyo</a>
+        <a href="../makaleler.html">Makaleler</a>
+        <a href="../sablonlar.html">36 Şablon</a>
+        <a href="../rehber.html">Yayın Rehberi</a>
+        <a href="../hakkinda.html">Hakkında</a>
+        <a href="../iletisim.html">İletişim</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/js/about-theme.js?v=20261205-4" defer></script>
+  <script src="../assets/js/apple-motion.js?v=20261205-4" defer></script>
+</body>
+</html>

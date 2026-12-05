@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TUVAL — Ücretsiz Kodsuz Web Sitesi Oluşturucu &amp; Online Kod Editörü | web.haking.tr</title>
-  <meta name="description" content="Hiç HTML bilmeden serbest sürükle-bırak 62 bloklu çok sayfalı web sitesi, Figma gibi React/Tailwind/Vue kod aktarımı, 30 hazır şablon, mini QR önizleme ve Emmet'li VS Code Monaco Web IDE — %100 ücretsiz.">
+  <meta name="description" content="Hiç HTML bilmeden serbest X/Y sürükle-bırak 74 bloklu çok sayfalı web sitesi, AES-256-GCM şifreli URL paylaşımı, kendi web.haking.tr/s mini QR altyapısı, Figma-to-Code (React/Tailwind/Vue), 30 hazır şablon ve Emmet'li VS Code Monaco Web IDE — %100 ücretsiz, sıfır bulut.">
   <meta name="keywords" content="webde ücretsiz kod yazma sitesi, kod bilmeden ücretsiz web sitesi yapma, figma kod aktarma alternatifi, tarayıcıda vscode alternatifi, ücretsiz cv sitesi yapma, sürükle bırak web sitesi oluşturucu, online html css js editör, ücretsiz webflow alternatifi, TUVAL, web.haking.tr">
   <meta name="author" content="Halit Güneş">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TUVAL — web.haking.tr">
   <meta property="og:title" content="TUVAL — Kodsuz Çok Sayfalı Web Tasarım Tuvali &amp; Online Kod Stüdyosu">
-  <meta property="og:description" content="30 fotoğraflı şablon + 66 blok + Fotoğraftan Marka Paleti + Apple Premium Cila + Figma-to-Code (React/Tailwind/Vue) + Emmet VS Code Web IDE.">
+  <meta property="og:description" content="30 fotoğraflı şablon + 74 blok + Serbest X/Y Bırakma + AES-256-GCM Şifreli URL + Kendi web.haking.tr/s Mini QR + Figma-to-Code + Emmet VS Code Web IDE.">
   <meta property="og:url" content="https://web.haking.tr/">
   <meta property="og:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
   <meta property="og:image:width" content="1200">
@@ -188,7 +188,7 @@
       </div>
 
       <div class="visual-body" id="visual-body">
-        <aside class="visual-left" aria-label="66 Bölüm, Otonom Kurucu, 30 Şablon ve Fotoğraftan Renk Paletleri">
+        <aside class="visual-left" aria-label="74 Bölüm, Otonom Kurucu, 30 Şablon ve Fotoğraftan Renk Paletleri">
           <div class="visual-pane-tabs" role="tablist">
             <button type="button" class="vpane-tab is-active" data-vleft-tab="blocks">Bölümler</button>
             <button type="button" class="vpane-tab" data-vleft-tab="wizard">Otonom</button>
@@ -197,15 +197,33 @@
           </div>
           <div class="visual-pane-scroll">
             <div data-vleft-view="blocks">
+              <div class="vleft-quick-head">
+                <span>Hızlı Sürükle veya Tıkla</span>
+                <button type="button" class="vleft-blank-link" id="v-blank-canvas-btn" title="Mevcut sayfayı temizleyip sıfırdan kendi siteni kur">Boş Sayfa</button>
+              </div>
+              <div class="vquick-strip" id="vblock-quick-strip" aria-label="En sık kullanılan 6 temel öğe">
+                <button type="button" class="vquick-tile" data-vblock-id="el-heading" title="Başlık: Sürükle veya tıkla"><span class="vq-ico">Aa</span><span>Başlık</span></button>
+                <button type="button" class="vquick-tile" data-vblock-id="el-text" title="Paragraf: Sürükle veya tıkla"><span class="vq-ico">¶</span><span>Metin</span></button>
+                <button type="button" class="vquick-tile" data-vblock-id="el-btn-primary" title="Ana Buton: Sürükle veya tıkla"><span class="vq-ico">▭</span><span>Buton</span></button>
+                <button type="button" class="vquick-tile" data-vblock-id="el-image" title="Görsel / Fotoğraf: Sürükle veya tıkla"><span class="vq-ico">◧</span><span>Görsel</span></button>
+                <button type="button" class="vquick-tile" data-vblock-id="lay-2col" title="2 Sütun Izgara: Sürükle veya tıkla"><span class="vq-ico">◫</span><span>2 Sütun</span></button>
+                <button type="button" class="vquick-tile" data-vblock-id="el-shape-box" title="Serbest Cam / Renkli Kutu: Sürükle veya tıkla"><span class="vq-ico">▢</span><span>Kutu</span></button>
+              </div>
+
+              <div class="vdrop-mode-bar" id="vdrop-mode-switch" role="group" aria-label="Sürükleyip bırakma modu">
+                <button type="button" class="vdrop-mode-btn is-active" data-vdrop-mode="flow" title="Öğeleri bölümlerin arasına veya kartların içine düzenli hizalayarak yerleştirir">Akışa Hizala</button>
+                <button type="button" class="vdrop-mode-btn" data-vdrop-mode="free" title="Figma/Canva gibi: Sürüklediğin öğeyi fareyi bıraktığın tam (X, Y) konumuna serbestçe koyar!">⌖ Serbest (X/Y)</button>
+              </div>
+
               <label for="vblock-search" class="sr-only">Bölüm, öğe veya ikon ara</label>
-              <input id="vblock-search" class="panel-search" type="search" placeholder="Bölüm, video, harita veya ikon ara...">
+              <input id="vblock-search" class="panel-search" type="search" placeholder="74 blok, video, harita veya 64 ikon ara...">
               <div class="vblock-cats" role="tablist">
-                <button type="button" class="vblock-cat-btn is-active" data-vblock-cat="all">Tümü</button>
+                <button type="button" class="vblock-cat-btn is-active" data-vblock-cat="all">Tümü (74)</button>
                 <button type="button" class="vblock-cat-btn" data-vblock-cat="sections">Bölüm</button>
                 <button type="button" class="vblock-cat-btn" data-vblock-cat="layout">Düzen</button>
                 <button type="button" class="vblock-cat-btn" data-vblock-cat="elements">Öğe</button>
                 <button type="button" class="vblock-cat-btn" data-vblock-cat="media">Medya</button>
-                <button type="button" class="vblock-cat-btn" data-vblock-cat="icons">İkon</button>
+                <button type="button" class="vblock-cat-btn" data-vblock-cat="icons">İkon (64)</button>
               </div>
               <div id="visual-blocks-list" class="vblock-list"></div>
               <div id="gjs-blocks-hidden" hidden></div>

@@ -3,7 +3,7 @@
 > TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, sıfır takip çerezli, filigransız ve ücretsiz çift modlu web üretim platformudur.
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
-## Ana Sayfalar (11 Ana Hub + 30 Şablon + 8 Makale = 49 İndekslenebilir Sayfa)
+## Ana Sayfalar (11 Ana Hub + 30 Şablon + 10 Makale = 51 İndekslenebilir Sayfa)
 - [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 66 hazır web bloğu (Apple Bento, Sticky Hikâye, Sürgülü Öncesi/Sonrası), Fotoğraftan/Logodan Otomatik WCAG Marka Paleti Çıkarıcı, 1-Tık Apple Premium Cila & Scroll-Reveal Motoru, Figma-to-Code (React/Tailwind/Vue 3), 30 hazır şablon, Cloudflare Edge mini QR köprüsü ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
 - [TUVAL Makaleler & Güncelleme Notları](https://web.haking.tr/makaleler.html): Sürüm günlüğü (v13.0 → v9.0), sıfır kodla ücretsiz web sitesi yapma, Cloudflare Pages yayınlama, Figma vs Webflow vs TUVAL karşılaştırması ve tarayıcı içi VS Code rehberleri.
 - [36 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 30 fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
@@ -16,14 +16,16 @@
 - [5 Dakikada Public Yayınlama Rehberi](https://web.haking.tr/rehber.html): Otomatik README.md + BASLANGIC-REHBERI.html ile Cloudflare Pages, Netlify Drop ve GitHub Pages'te ücretsiz HTTPS yayınlama.
 - [İletişim — Yardım, İş Birliği & Reklam](https://web.haking.tr/iletisim.html): web@haking.tr.
 
-## Makaleler, Rehberler ve Sürüm Güncellemeleri (8 Makale)
+## Makaleler, Rehberler ve Sürüm Güncellemeleri (10 Makale)
 - [Figma vs Webflow vs Wix vs TUVAL Karşılaştırması (2026) — Ücretsiz Alternatif](https://web.haking.tr/makale/figma-webflow-wix-tuval-karsilastirma.html)
 - [Ücretsiz Fotoğraflı CV ve Portföy Web Sitesi Nasıl Yapılır? | TUVAL](https://web.haking.tr/makale/fotografli-cv-ve-portfoy-sitesi-hazirlama.html)
 - [Google SEO 100 Puan Web Sitesi Nasıl Hazırlanır? (2026 Teknik SEO Rehberi)](https://web.haking.tr/makale/google-seo-100-puan-web-sitesi-nasil-hazirlanir.html)
 - [Ücretsiz QR Menü Web Sitesi Nasıl Yapılır? Restoran & Kafe Rehberi | TUVAL](https://web.haking.tr/makale/restoran-kafe-ucretsiz-qr-menu-sitesi-yapma.html)
+- [Sıfırdan Serbest Sürükle-Bırak Web Sitesi Tasarımı (74 Blok & X/Y Modu) | TUVAL](https://web.haking.tr/makale/serbest-surukle-birak-sifirdan-web-sitesi-tasarimi.html)
 - [Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Rehberi) | TUVAL](https://web.haking.tr/makale/sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html)
+- [AES-256-GCM Şifreli URL Paylaşımı & Bulutsuz Güvenli Web Sitesi Tasarımı | TUVAL](https://web.haking.tr/makale/sifreli-url-paylasim-ve-guvenli-web-tasarim.html)
 - [Tarayıcıda VS Code Alternatifi: Emmet & React Destekli Online Kod Editörü | TUVAL](https://web.haking.tr/makale/tarayicida-vscode-alternatifi-online-kod-editoru.html)
-- [TUVAL Güncelleme Notları (v14.0 → v10.0) — Yeni Özellikler & Sürüm Günlüğü](https://web.haking.tr/makale/tuval-guncelleme-notlari.html)
+- [TUVAL Güncelleme Notları (v16.0 → v10.0) — Yeni Özellikler & Sürüm Günlüğü](https://web.haking.tr/makale/tuval-guncelleme-notlari.html)
 - [Ücretsiz Web Sitesi Yayınlama Rehberi: Cloudflare Pages, Netlify & GitHub Pages](https://web.haking.tr/makale/ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html)
 
 ## 30 Doğrudan Kullanılabilir Kodsuz Web Sitesi Şablonu

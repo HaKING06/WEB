@@ -270,6 +270,7 @@ export function createVisualStudio({
   let mediaModalCtx = { mode: 'insert', targetComp: null };
   let mediaCatFilter = 'Tümü';
   let activeDropPlan = null;
+  let dropMode = 'flow'; // 'flow' (hizalı akış) | 'free' (serbest X/Y konumlandırma)
   let pendingInsertPlan = null;
   let qiCatFilter = 'all';
   let inlineHoveredSec = null;
@@ -1487,6 +1488,24 @@ export function createVisualStudio({
     let comp = findGjsComponentByDom(hitEl);
     const wrapper = ed.getWrapper();
 
+    // Free X/Y Placement Mode (Figma / Canva Drop-Anywhere!) for non-section elements
+    if (dropMode === 'free' && !isSectionBlock) {
+      const hostSec = (comp && getTopLevelSectionComp(comp)) || wrapper;
+      const hostEl = hostSec?.getEl?.();
+      const hRect = hostEl?.getBoundingClientRect?.();
+      const relX = hRect ? Math.max(8, Math.round(ix - hRect.left)) : Math.max(8, Math.round(ix));
+      const relY = hRect ? Math.max(8, Math.round(iy - hRect.top)) : Math.max(8, Math.round(iy));
+      return {
+        mode: 'free',
+        target: hostSec || wrapper,
+        relX,
+        relY,
+        screenX: clientX,
+        screenY: clientY,
+        frameRect: fRect,
+      };
+    }
+
     // If pointer hit empty canvas margin, pick nearest top-level section vertically
     if (!comp || comp.get('type') === 'wrapper') {
       const topKids = wrapper?.components?.() || [];
@@ -1554,13 +1573,32 @@ export function createVisualStudio({
       bar.id = 'tuval-inline-adder';
       bar.className = 'tv-inline-adder';
       bar.hidden = true;
-      bar.innerHTML = `<button type="button" class="tv-inline-adder-btn" id="tuval-inline-adder-btn" title="Bu bölümün hemen altına yeni bölüm, görsel veya öğe ekle">+ Buraya Ekle</button>`;
+      bar.innerHTML = `<div class="tv-inline-pill-group">
+        <button type="button" class="tv-inline-adder-btn" id="tuval-inline-adder-btn" title="Bu bölümün hemen altına yeni bölüm, görsel veya öğe ekle">+ Buraya Ekle</button>
+        <div class="tv-inline-sec-tools" role="group" aria-label="Bölüm hızlı işlemleri">
+          <button type="button" class="tv-inline-sec-act" data-inline-sec-act="up" title="Bölümü Yukarı Taşı">↑</button>
+          <button type="button" class="tv-inline-sec-act" data-inline-sec-act="down" title="Bölümü Aşağı Taşı">↓</button>
+          <button type="button" class="tv-inline-sec-act" data-inline-sec-act="dup" title="Bölümü Çoğalt">⧉</button>
+          <button type="button" class="tv-inline-sec-act is-del" data-inline-sec-act="del" title="Bölümü Sil">✕</button>
+        </div>
+      </div>`;
       stage.appendChild(bar);
       bar.querySelector('#tuval-inline-adder-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
         const sec = inlineHoveredSec;
         if (sec) openQuickInsertModal({ mode: 'after', target: sec });
         else openQuickInsertModal();
+      });
+      bar.addEventListener('click', (e) => {
+        const actBtn = e.target.closest('[data-inline-sec-act]');
+        if (!actBtn) return;
+        e.stopPropagation();
+        const sec = inlineHoveredSec;
+        if (sec) {
+          applyComponentAction(sec, actBtn.dataset.inlineSecAct);
+          if (actBtn.dataset.inlineSecAct === 'del') hideInlineSectionAdder();
+          else setTimeout(() => updateInlineSectionAdder(sec), 80);
+        }
       });
     }
     return bar;
@@ -1711,8 +1749,10 @@ export function createVisualStudio({
         const frameDoc = editor.Canvas.getDocument();
         const hud = frameDoc?.getElementById('tv-dim-hud');
         const snapV = frameDoc?.getElementById('tv-snap-v');
+        const snapH = frameDoc?.getElementById('tv-snap-h');
         if (hud) hud.style.display = 'none';
         if (snapV) snapV.style.display = 'none';
+        if (snapH) snapH.style.display = 'none';
       } catch {}
     };
 
@@ -1732,20 +1772,32 @@ export function createVisualStudio({
           dimHudTimer = setTimeout(hideCanvasOverlayHud, 900);
         }
         const snapV = frameDoc.getElementById('tv-snap-v');
-        if (snapV) {
-          if (showSnap && el.parentElement) {
-            const pRect = el.parentElement.getBoundingClientRect();
-            const elMid = rect.left + rect.width / 2;
-            const pMid = pRect.left + pRect.width / 2;
-            if (Math.abs(elMid - pMid) <= 7) {
-              snapV.style.left = `${Math.round(pMid)}px`;
+        const snapH = frameDoc.getElementById('tv-snap-h');
+        if (showSnap && el.parentElement) {
+          const pRect = el.parentElement.getBoundingClientRect();
+          if (snapV) {
+            const elMidX = rect.left + rect.width / 2;
+            const pMidX = pRect.left + pRect.width / 2;
+            if (Math.abs(elMidX - pMidX) <= 7) {
+              snapV.style.left = `${Math.round(pMidX)}px`;
               snapV.style.display = 'block';
             } else {
               snapV.style.display = 'none';
             }
-          } else {
-            snapV.style.display = 'none';
           }
+          if (snapH) {
+            const elMidY = rect.top + rect.height / 2;
+            const pMidY = pRect.top + pRect.height / 2;
+            if (Math.abs(elMidY - pMidY) <= 7) {
+              snapH.style.top = `${Math.round(pMidY)}px`;
+              snapH.style.display = 'block';
+            } else {
+              snapH.style.display = 'none';
+            }
+          }
+        } else {
+          if (snapV) snapV.style.display = 'none';
+          if (snapH) snapH.style.display = 'none';
         }
       } catch {}
     };
@@ -1792,6 +1844,7 @@ export function createVisualStudio({
           #tv-drop-box { position: fixed; border: 2px dashed #4c74ff; background: rgba(76,116,255,0.09); z-index: 99998; pointer-events: none; display: none; border-radius: 12px; }
           #tv-drop-box::after { content: '+ Kutunun İçine Bırak'; position: absolute; top: 8px; right: 8px; background: #4c74ff; color: #ffffff; font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 10px; border-radius: 99px; box-shadow: 0 4px 12px rgba(76,116,255,0.35); }
           #tv-snap-v { position: fixed; top: 0; bottom: 0; width: 1.5px; background: #ff2e63; z-index: 99997; pointer-events: none; display: none; }
+          #tv-snap-h { position: fixed; left: 0; right: 0; height: 1.5px; background: #ff2e63; z-index: 99997; pointer-events: none; display: none; }
           #tv-dim-hud { position: fixed; transform: translateX(-50%); background: rgba(14, 15, 20, 0.94); color: #f8fafc; border: 1px solid rgba(76, 116, 255, 0.45); font: 700 11px/1 'JetBrains Mono', monospace; padding: 5px 9px; border-radius: 7px; z-index: 99999; pointer-events: none; display: none; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.38); }
         `;
         frameDoc.head.appendChild(st);
@@ -1828,6 +1881,7 @@ export function createVisualStudio({
       const dropLine = ensureOverlayEl('tv-drop-line');
       const dropBox = ensureOverlayEl('tv-drop-box');
       ensureOverlayEl('tv-snap-v');
+      ensureOverlayEl('tv-snap-h');
       ensureOverlayEl('tv-dim-hud');
 
       const clearDropGuides = () => {
@@ -2019,7 +2073,36 @@ export function createVisualStudio({
 
     if (dropPlan && dropPlan.target && dropPlan.mode !== 'append') {
       const tComp = dropPlan.target;
-      if (dropPlan.mode === 'inside') {
+      if (dropPlan.mode === 'free') {
+        // Figma / Canva Drop-Anywhere Free X/Y Placement!
+        const host = tComp;
+        if (host.get?.('type') !== 'wrapper') {
+          ensureUniqueComponentId(host);
+          const curPos = host.getStyle?.()?.position;
+          if (!curPos || curPos === 'static') host.addStyle({ position: 'relative' });
+        }
+        const cleanHtml = unwrapForNestedContainer(htmlContent, false);
+        const added = host.components().add(cleanHtml);
+        target = Array.isArray(added) ? added[0] : added;
+        if (target) {
+          ensureUniqueComponentId(target);
+          const hostW = host.getEl?.()?.getBoundingClientRect?.().width || 720;
+          const xPx = Math.min(Math.max(8, Math.round(dropPlan.relX || 40)), Math.max(8, Math.round(hostW - 220)));
+          const yPx = Math.max(8, Math.round(dropPlan.relY || 40));
+          target.addStyle({
+            position: 'absolute',
+            left: `${xPx}px`,
+            top: `${yPx}px`,
+            'z-index': '12',
+            'max-width': '90%',
+          });
+          if (!freeDragOn) {
+            freeDragOn = true;
+            document.getElementById('v-freedrag-btn')?.classList.add('is-active');
+            ed.setDragMode('translate');
+          }
+        }
+      } else if (dropPlan.mode === 'inside') {
         // If user clicked "+ İçine Ekle" on a <section>, insert directly into its inner .tv-wrap so no extra wrapper div is created!
         let dest = tComp;
         if ((tComp.get('tagName') || '').toLowerCase() === 'section') {
@@ -2874,9 +2957,35 @@ export function createVisualStudio({
     renderBlockPicker('', 'all');
 
     const blocksHost = document.getElementById('visual-blocks-list');
+    const quickStripHost = document.getElementById('vblock-quick-strip');
     let lastPointerDragEndedAt = 0;
 
-    // Parent-Window Pointer-Based Silky Cross-Iframe Drag-and-Drop Engine (100% immune to iframe HTML5 DnD bugs!)
+    // 2-Mode Drop Switcher ("Akışa Hizala" vs "⌖ Serbest (X/Y)")
+    const dropModeBtns = [...document.querySelectorAll('[data-vdrop-mode]')];
+    dropModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dropMode = btn.dataset.vdropMode === 'free' ? 'free' : 'flow';
+        dropModeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        showToast(
+          dropMode === 'free'
+            ? '⌖ Serbest (X/Y) Bırakma AÇIK — soldan sürüklediğin her öğe fareyi bıraktığın tam koordinata yerleşir!'
+            : 'Akışa Hizala aktif — öğeler bölümlerin arasına veya kartların içine düzenli yerleşir'
+        );
+      });
+    });
+
+    // 1-Click "Boş Sayfa" from Left Panel for designing 100% from scratch
+    document.getElementById('v-blank-canvas-btn')?.addEventListener('click', () => {
+      const ed = ensureInit();
+      if (!ed) return;
+      const cleanBlankHtml = `<header class="tv-nav"><div class="tv-wrap tv-nav-in"><a href="index.html" class="tv-logo">${currentSiteName || 'MARKANIZ'}</a><nav class="tv-links"><a href="#ust">Ana Sayfa</a><a href="#iletisim" class="tv-btn">İletişim →</a></nav></div></header><section id="ust" class="tv-sec" style="min-height:460px;position:relative;"><div class="tv-wrap" style="text-align:center;padding-top:44px;"><span class="tv-eyebrow">SIFIRDAN BOŞ TUVAL</span><h1 class="tv-h1" style="margin-top:10px;">Kendi tasarımını soldan sürükleyip kurmaya başla.</h1><p class="tv-lead" style="margin:0 auto 22px;">Akışa Hizala ile düzenli bölümler diz ya da Serbest (X/Y) açarak öğeleri istediğin noktaya bırak.</p></div></section>`;
+      ed.setComponents(cleanBlankHtml);
+      markDirty(false);
+      renderEasyInspector(null);
+      showToast('Temiz boş tuval hazır — soldan sürükle-bırakla sıfırdan tasarla ✓');
+    });
+
+    // Parent-Window Pointer-Based Silky Cross-Iframe Drag-and-Drop Engine (Flow + Free X/Y Mode!)
     const ensureParentDragOverlays = () => {
       const getOrMake = (id) => {
         let el = document.getElementById(id);
@@ -2893,142 +3002,172 @@ export function createVisualStudio({
         ghost: getOrMake('tuval-drag-ghost'),
         dropLine: getOrMake('tuval-drop-line'),
         dropBox: getOrMake('tuval-drop-box'),
+        freePin: getOrMake('tuval-free-pin'),
       };
     };
 
-    blocksHost?.addEventListener('pointerdown', (ev) => {
-      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-      const card = ev.target.closest('[data-vblock-id]');
-      const iconTile = !card ? ev.target.closest('[data-vicon-id]') : null;
-      if (!card && !iconTile) return;
-      // Clicking the explicit "+ Ekle" pill inserts immediately on click without waiting for drag
-      if (ev.target.closest('.vblock-add-pill')) return;
+    const getFriendlyTargetName = (comp) => {
+      if (!comp || comp.get?.('type') === 'wrapper') return 'Sayfa';
+      const tag = (comp.get?.('tagName') || 'div').toLowerCase();
+      const cls = comp.getClasses?.() || [];
+      if (cls.includes('tv-card')) return 'Kart';
+      if (cls.includes('tv-hero') || cls.includes('tv-cover-hero')) return 'Hero Bölümü';
+      if (cls.includes('tv-grid-2') || cls.includes('tv-grid-3') || cls.includes('tv-grid-4')) return 'Izgara';
+      if (cls.includes('tv-box')) return 'Özel Kutu';
+      return (TAG_LABELS_TR[tag] || tag).split(' (')[0];
+    };
 
-      const kind = card ? 'block' : 'icon';
-      const id = card ? card.dataset.vblockId : iconTile.dataset.viconId;
-      const bObj = kind === 'block' ? VISUAL_BLOCKS.find((x) => x.id === id) : null;
-      const icObj = kind === 'icon' ? QUICK_ICONS.find((x) => x.id === id) : null;
-      const label = bObj?.label || icObj?.label || 'Öğe';
-      const thumbHtml = bObj?.thumb || icObj?.svg || '';
-      const isSection = bObj?.catKey === 'sections';
+    const attachBlockDragSource = (sourceEl) => {
+      sourceEl?.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        const card = ev.target.closest('[data-vblock-id]');
+        const iconTile = !card ? ev.target.closest('[data-vicon-id]') : null;
+        if (!card && !iconTile) return;
+        if (ev.target.closest('.vblock-add-pill')) return;
 
-      const startX = ev.clientX;
-      const startY = ev.clientY;
-      let started = false;
-      let curPlan = null;
-      const ov = ensureParentDragOverlays();
+        const kind = card ? 'block' : 'icon';
+        const id = card ? card.dataset.vblockId : iconTile.dataset.viconId;
+        const bObj = kind === 'block' ? VISUAL_BLOCKS.find((x) => x.id === id) : null;
+        const icObj = kind === 'icon' ? QUICK_ICONS.find((x) => x.id === id) : null;
+        const label = bObj?.label || icObj?.label || 'Öğe';
+        const thumbHtml = bObj?.thumb || icObj?.svg || '';
+        const isSection = bObj?.catKey === 'sections';
 
-      const cleanup = () => {
-        window.removeEventListener('pointermove', onMove, true);
-        window.removeEventListener('pointerup', onUp, true);
-        window.removeEventListener('pointercancel', onCancel, true);
-        window.removeEventListener('keydown', onKey, true);
-        ov.shield.hidden = true;
-        ov.ghost.hidden = true;
-        ov.dropLine.hidden = true;
-        ov.dropBox.hidden = true;
-        document.body.style.userSelect = '';
-      };
+        const startX = ev.clientX;
+        const startY = ev.clientY;
+        let started = false;
+        let curPlan = null;
+        const ov = ensureParentDragOverlays();
 
-      const renderDropOverlay = (plan) => {
-        const subEl = ov.ghost.querySelector('small');
-        if (!plan) {
+        const cleanup = () => {
+          window.removeEventListener('pointermove', onMove, true);
+          window.removeEventListener('pointerup', onUp, true);
+          window.removeEventListener('pointercancel', onCancel, true);
+          window.removeEventListener('keydown', onKey, true);
+          ov.shield.hidden = true;
+          ov.ghost.hidden = true;
           ov.dropLine.hidden = true;
           ov.dropBox.hidden = true;
-          if (subEl) subEl.textContent = 'Tuval üzerine sürükle…';
+          ov.freePin.hidden = true;
+          document.body.style.userSelect = '';
+        };
+
+        const renderDropOverlay = (plan) => {
+          const subEl = ov.ghost.querySelector('small');
+          if (!plan) {
+            ov.dropLine.hidden = true;
+            ov.dropBox.hidden = true;
+            ov.freePin.hidden = true;
+            if (subEl) subEl.textContent = 'Tuval üzerine sürükle…';
+            return;
+          }
+          if (plan.mode === 'free') {
+            ov.dropLine.hidden = true;
+            ov.dropBox.hidden = true;
+            ov.freePin.hidden = false;
+            ov.freePin.style.left = `${plan.screenX}px`;
+            ov.freePin.style.top = `${plan.screenY}px`;
+            ov.freePin.setAttribute('data-coords', `⌖ X:${plan.relX} · Y:${plan.relY}`);
+            if (subEl) subEl.textContent = `⌖ Serbest konum (${plan.relX}px, ${plan.relY}px)`;
+            return;
+          }
+          ov.freePin.hidden = true;
+          const tName = getFriendlyTargetName(plan.target);
+          if (plan.mode === 'inside' && plan.screenRect) {
+            ov.dropLine.hidden = true;
+            ov.dropBox.hidden = false;
+            ov.dropBox.style.left = `${plan.screenRect.left}px`;
+            ov.dropBox.style.top = `${plan.screenRect.top}px`;
+            ov.dropBox.style.width = `${plan.screenRect.width}px`;
+            ov.dropBox.style.height = `${plan.screenRect.height}px`;
+            if (subEl) subEl.textContent = `+ "${tName}" içine bırak`;
+          } else if ((plan.mode === 'before' || plan.mode === 'after') && plan.screenRect) {
+            ov.dropBox.hidden = true;
+            ov.dropLine.hidden = false;
+            const left = Math.max(plan.frameRect.left + 8, plan.screenRect.left);
+            const right = Math.min(plan.frameRect.right - 8, plan.screenRect.right);
+            const top = plan.mode === 'before' ? plan.screenRect.top : plan.screenRect.bottom;
+            const clampedTop = Math.max(plan.frameRect.top + 8, Math.min(plan.frameRect.bottom - 8, top));
+            ov.dropLine.style.left = `${left}px`;
+            ov.dropLine.style.width = `${Math.max(80, right - left)}px`;
+            ov.dropLine.style.top = `${clampedTop}px`;
+            ov.dropLine.setAttribute('data-label', plan.mode === 'before' ? `↑ "${tName}" Üstüne Bırak` : `↓ "${tName}" Altına Bırak`);
+            if (subEl) subEl.textContent = plan.mode === 'before' ? `↑ "${tName}" üstüne` : `↓ "${tName}" altına`;
+          } else {
+            ov.dropBox.hidden = true;
+            ov.dropLine.hidden = false;
+            ov.dropLine.style.left = `${plan.frameRect.left + 14}px`;
+            ov.dropLine.style.width = `${Math.max(120, plan.frameRect.width - 28)}px`;
+            ov.dropLine.style.top = `${plan.frameRect.bottom - 18}px`;
+            ov.dropLine.setAttribute('data-label', '+ Sayfaya Bırak');
+            if (subEl) subEl.textContent = 'Bırakınca sayfaya eklenecek';
+          }
+        };
+
+        const onMove = (me) => {
+          const dist = Math.hypot(me.clientX - startX, me.clientY - startY);
+          if (!started) {
+            if (dist < 6) return;
+            started = true;
+            ensureInit();
+            document.body.style.userSelect = 'none';
+            ov.ghost.innerHTML = `<div class="tv-dg-thumb">${thumbHtml}</div><div><strong>${label}</strong><small>Tuval üzerine sürükle…</small></div>`;
+            ov.shield.hidden = false;
+            ov.ghost.hidden = false;
+          }
+          me.preventDefault();
+          ov.ghost.style.left = `${Math.min(window.innerWidth - 250, me.clientX + 14)}px`;
+          ov.ghost.style.top = `${Math.min(window.innerHeight - 64, me.clientY + 14)}px`;
+          curPlan = computePointerDropPlan(me.clientX, me.clientY, { isSectionBlock: isSection });
+          renderDropOverlay(curPlan);
+        };
+
+        const onUp = (ue) => {
+          const wasDrag = started;
+          const finalPlan = wasDrag
+            ? computePointerDropPlan(ue.clientX, ue.clientY, { isSectionBlock: isSection }) || curPlan
+            : null;
+          cleanup();
+          if (wasDrag) {
+            lastPointerDragEndedAt = Date.now();
+            if (finalPlan) {
+              if (kind === 'block') insertBlockById(id, finalPlan);
+              else insertIconById(id, finalPlan);
+            }
+          }
+        };
+
+        const onCancel = () => {
+          cleanup();
+        };
+
+        const onKey = (ke) => {
+          if (ke.key === 'Escape') {
+            cleanup();
+            showToast('Sürükleme iptal edildi');
+          }
+        };
+
+        window.addEventListener('pointermove', onMove, true);
+        window.addEventListener('pointerup', onUp, true);
+        window.addEventListener('pointercancel', onCancel, true);
+        window.addEventListener('keydown', onKey, true);
+      });
+
+      sourceEl?.addEventListener('click', (e) => {
+        if (Date.now() - lastPointerDragEndedAt < 320) return;
+        const card = e.target.closest('[data-vblock-id]');
+        if (card) {
+          insertBlockById(card.dataset.vblockId);
           return;
         }
-        if (plan.mode === 'inside' && plan.screenRect) {
-          ov.dropLine.hidden = true;
-          ov.dropBox.hidden = false;
-          ov.dropBox.style.left = `${plan.screenRect.left}px`;
-          ov.dropBox.style.top = `${plan.screenRect.top}px`;
-          ov.dropBox.style.width = `${plan.screenRect.width}px`;
-          ov.dropBox.style.height = `${plan.screenRect.height}px`;
-          if (subEl) subEl.textContent = '+ Kutunun içine bırak';
-        } else if ((plan.mode === 'before' || plan.mode === 'after') && plan.screenRect) {
-          ov.dropBox.hidden = true;
-          ov.dropLine.hidden = false;
-          const left = Math.max(plan.frameRect.left + 8, plan.screenRect.left);
-          const right = Math.min(plan.frameRect.right - 8, plan.screenRect.right);
-          const top = plan.mode === 'before' ? plan.screenRect.top : plan.screenRect.bottom;
-          const clampedTop = Math.max(plan.frameRect.top + 8, Math.min(plan.frameRect.bottom - 8, top));
-          ov.dropLine.style.left = `${left}px`;
-          ov.dropLine.style.width = `${Math.max(80, right - left)}px`;
-          ov.dropLine.style.top = `${clampedTop}px`;
-          ov.dropLine.setAttribute('data-label', plan.mode === 'before' ? '↑ Buraya Bırak' : '↓ Buraya Bırak');
-          if (subEl) subEl.textContent = plan.mode === 'before' ? '↑ Üstüne bırakılacak' : '↓ Altına bırakılacak';
-        } else {
-          ov.dropBox.hidden = true;
-          ov.dropLine.hidden = false;
-          ov.dropLine.style.left = `${plan.frameRect.left + 14}px`;
-          ov.dropLine.style.width = `${Math.max(120, plan.frameRect.width - 28)}px`;
-          ov.dropLine.style.top = `${plan.frameRect.bottom - 18}px`;
-          ov.dropLine.setAttribute('data-label', '+ Sayfaya Bırak');
-          if (subEl) subEl.textContent = 'Bırakınca sayfaya eklenecek';
-        }
-      };
+        const iconTile = e.target.closest('[data-vicon-id]');
+        if (iconTile) insertIconById(iconTile.dataset.viconId);
+      });
+    };
 
-      const onMove = (me) => {
-        const dist = Math.hypot(me.clientX - startX, me.clientY - startY);
-        if (!started) {
-          if (dist < 6) return;
-          started = true;
-          ensureInit();
-          document.body.style.userSelect = 'none';
-          ov.ghost.innerHTML = `<div class="tv-dg-thumb">${thumbHtml}</div><div><strong>${label}</strong><small>Tuval üzerine sürükle…</small></div>`;
-          ov.shield.hidden = false;
-          ov.ghost.hidden = false;
-        }
-        me.preventDefault();
-        ov.ghost.style.left = `${Math.min(window.innerWidth - 250, me.clientX + 14)}px`;
-        ov.ghost.style.top = `${Math.min(window.innerHeight - 64, me.clientY + 14)}px`;
-        curPlan = computePointerDropPlan(me.clientX, me.clientY, { isSectionBlock: isSection });
-        renderDropOverlay(curPlan);
-      };
-
-      const onUp = (ue) => {
-        const wasDrag = started;
-        const finalPlan = wasDrag
-          ? computePointerDropPlan(ue.clientX, ue.clientY, { isSectionBlock: isSection }) || curPlan
-          : null;
-        cleanup();
-        if (wasDrag) {
-          lastPointerDragEndedAt = Date.now();
-          if (finalPlan) {
-            if (kind === 'block') insertBlockById(id, finalPlan);
-            else insertIconById(id, finalPlan);
-          }
-        }
-      };
-
-      const onCancel = () => {
-        cleanup();
-      };
-
-      const onKey = (ke) => {
-        if (ke.key === 'Escape') {
-          cleanup();
-          showToast('Sürükleme iptal edildi');
-        }
-      };
-
-      window.addEventListener('pointermove', onMove, true);
-      window.addEventListener('pointerup', onUp, true);
-      window.addEventListener('pointercancel', onCancel, true);
-      window.addEventListener('keydown', onKey, true);
-    });
-
-    blocksHost?.addEventListener('click', (e) => {
-      if (Date.now() - lastPointerDragEndedAt < 320) return;
-      const card = e.target.closest('[data-vblock-id]');
-      if (card) {
-        insertBlockById(card.dataset.vblockId);
-        return;
-      }
-      const iconTile = e.target.closest('[data-vicon-id]');
-      if (iconTile) insertIconById(iconTile.dataset.viconId);
-    });
+    attachBlockDragSource(blocksHost);
+    attachBlockDragSource(quickStripHost);
 
     // Autonomous Multi-Page Site Builder Form
     const qwTpl = document.getElementById('qw-tpl');

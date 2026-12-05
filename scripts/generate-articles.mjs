@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const MAKALE_DIR = path.join(ROOT, 'makale');
 const TODAY = '2026-12-05';
-const VER = '20261205-2';
+const VER = '20261205-4';
 
 fs.mkdirSync(MAKALE_DIR, { recursive: true });
 
@@ -27,22 +27,50 @@ export const ARTICLES = [
     isoDate: '2026-12-05',
     readMin: '6 dk okuma',
     image: 'assets/images/brand/poster-web.webp',
-    title: 'TUVAL v14.0 Güncelleme Notları: Fotoğraftan Marka Paleti, Apple Premium Cila, 66 Blok & Figma-to-Code',
-    seoTitle: 'TUVAL Güncelleme Notları (v14.0 → v10.0) — Yeni Özellikler & Sürüm Günlüğü',
-    desc: 'TUVAL v14.0 ile gelen Fotoğraftan/Logodan Otomatik Marka Paleti Çıkarıcı, 1-Tık Apple Premium Cila & Scroll-Reveal Motoru, 66 web bloğu, Figma-to-Code (React/Tailwind/Vue 3) ve Emmet destekli VS Code Web IDE.',
-    keywords: 'tuval güncelleme notları, tuval v14, fotoğraftan renk paleti çıkarıcı, apple scroll animasyon site, figma react aktarma, online vscode emmet, web.haking.tr changelog',
+    title: 'TUVAL v16.0 Güncelleme Notları: Serbest X/Y Bırakma, 74 Blok, Kendi web.haking.tr/s QR Altyapımız & Obsidian Stüdyo',
+    seoTitle: 'TUVAL Güncelleme Notları (v16.0 → v10.0) — Yeni Özellikler & Sürüm Günlüğü',
+    desc: 'TUVAL v16.0 ile gelen 6\'lı Hızlı Öğe Şeridi, Serbest (X/Y) Bırakma Modu, 74 web bloğu, %100 kendi web.haking.tr/s SQLite Mini QR altyapımız, tekil görsel boyutlandırma, Obsidian/Alabaster arayüzü ve sıfır bulut AES-256-GCM şifreli paylaşım.',
+    keywords: 'tuval güncelleme notları, tuval v16, serbest xy sürükle bırak web sitesi, şifreli url paylaşım, kendi kısa link qr altyapısı, tekil görsel boyutlandırma, web.haking.tr changelog',
     ctaHref: '../index.html',
-    ctaLabel: 'TUVAL v14.0 Stüdyoyu Dene →',
+    ctaLabel: 'TUVAL v16.0 Stüdyoyu Dene →',
     toc: [
+      { id: 'v16', label: 'v16.0 — 74 Blok, 6\'lı Hızlı Şerit & Serbest X/Y Bırakma' },
+      { id: 'v15', label: 'v15.1 & v15.0 — Kendi web.haking.tr/s QR, Tekil Görsel & Obsidian UI' },
       { id: 'v14', label: 'v14.0 — Fotoğraftan Palet, Apple Cilası & 66 Blok' },
       { id: 'v13', label: 'v13.0 — Figma-to-Code & Emmet VS Code Pro' },
-      { id: 'v12', label: 'v12.0 — Mini QR Köprüsü & 30 Şablon' },
-      { id: 'v11', label: 'v11.0 — Pointer Sürükle-Bırak & SEO Hub' },
+      { id: 'v12', label: 'v12.0 → v10.0 — 30 Şablon & Cross-Iframe Motor' },
     ],
     bodyHtml: `
       <div class="art-callout">
-        <strong>TUVAL v14.0 yayında!</strong>
-        Artık logonuzdan veya mekân fotoğrafınızdan tek tıkla <strong>WCAG uyumlu marka paleti çıkarabilir</strong>, <strong>1-Tık Apple Premium Cila &amp; Scroll-Reveal Motoru</strong> ile kaydırdıkça canlanan modern web siteleri üretebilir, tasarımınızı doğrudan <strong>React / Tailwind / Vue 3</strong> koduna aktarabilirsiniz.
+        <strong>TUVAL v16.0 yayında!</strong>
+        Artık <strong>TinyURL veya üçüncü taraf kısaltıcılar olmadan %100 kendi <code>web.haking.tr/s/...</code> Edge SQLite QR altyapımızı</strong> kullanıyoruz; sol panelde <strong>6'lı Hızlı Öğe Şeridi</strong>, <strong>⌖ Serbest (X/Y) Bırakma Modu</strong>, <strong>74 hazır blok</strong>, <strong>tekil görsel boyutlandırma</strong> ve <strong>Raycast/Framer kalitesinde yeni Obsidian &amp; Alabaster arayüz</strong> aktif!
+      </div>
+
+      <h2 id="v16">v16.0 — 74 Blok, 6'lı Hızlı Öğe Şeridi, Serbest (X/Y) Bırakma &amp; Bölüm Hızlı Araçları</h2>
+      <div class="art-changelog-item">
+        <div class="art-cl-head"><span class="art-ver-pill">v16.0 · 5 Aralık 2026</span><strong>Sıfırdan Özgürce Site Kurma Motoru</strong></div>
+        <ul>
+          <li><strong>Sol Panelde 6'lı Hızlı Öğe Şeridi &amp; 1-Tık Boş Sayfa:</strong> En sık kullanılan 6 temel yapı taşı (<em>Başlık, Metin, Buton, Görsel, 2 Sütun, Serbest Cam Kutu</em>) sol panelin en üstüne sabitlendi — ister tek tıkla ekleyin ister tuvalde tam istediğiniz noktaya sürükleyin.</li>
+          <li><strong>Akışa Hizala ↔ ⌖ Serbest (X/Y) Bırakma Modu:</strong> Sol paneldeki tek düğmeyle düzenli akıştan <strong>Figma/Canva tarzı Serbest (X/Y)</strong> moda geçin; fareyi tuvalde bıraktığınız tam <code>(X, Y)</code> piksel koordinatına öğe anında yerleşsin, çift eksenli manyetik hizalama kılavuzlarıyla kusursuz otursun.</li>
+          <li><strong>66 → 74 Yeni Modern Web Bloğu:</strong> <em>Sinematik Cam Hero</em>, <em>Tarihçe &amp; Yol Haritası (Timeline)</em>, <em>Ödül &amp; Sertifika Kartları</em>, <em>Paket Özellik Karşılaştırma Tablosu</em>, <em>Görselli Bülten &amp; İndirim Kartı</em>, <em>Serbest Cam / Renkli Kutu</em>, <em>Profil Avatar Rozeti</em> ve <em>Yapışkan Alt Teklif Barı</em> eklendi.</li>
+          <li><strong>Framer Satır İçi Bölüm Araçları:</strong> Bölümler arası <code>+ Buraya Ekle</code> çubuğunun yanına tek tıkla <code>↑ Yukarı</code>, <code>↓ Aşağı</code>, <code>⧉ Çoğalt</code> ve <code>✕ Sil</code> kısayolları eklendi.</li>
+        </ul>
+      </div>
+
+      <h2 id="v15">v15.1 &amp; v15.0 — %100 Kendi web.haking.tr/s Mini QR Altyapımız, Tekil Görsel İzolasyonu &amp; Flagship UI</h2>
+      <div class="art-changelog-item">
+        <div class="art-cl-head"><span class="art-ver-pill">v15.1 · 5 Aralık 2026</span><strong>Kendi Cloudflare Edge SQLite Kısa Link &amp; Mini QR Altyapısı</strong></div>
+        <ul>
+          <li><strong>Sıfır Üçüncü Taraf · %100 <code>web.haking.tr/s/xxxxxx</code>:</strong> TinyURL ve tüm harici yönlendiriciler tamamen kaldırıldı. Cloudflare Workers ücretsiz planındaki yerleşik <strong>SQLite Durable Object (<code>TuvalShortener</code>)</strong> + Global Edge Cache ile 30 karakterlik kendi markalı kısa linklerimizi milisaniyede üretiyoruz (SHA-256 tekilleştirme + 240 KB fotoğraf/video canlı önizleme destekli).</li>
+        </ul>
+      </div>
+      <div class="art-changelog-item">
+        <div class="art-cl-head"><span class="art-ver-pill">v15.0 · 5 Aralık 2026</span><strong>Tekil Görsel Boyutlandırma, Ekstra Div Temizliği &amp; Yeni Arayüz</strong></div>
+        <ul>
+          <li><strong>Tekil Görsel Boyutlandırma İzolasyonu:</strong> Aynı <code>&lt;div&gt;</code> veya galeri ızgarasındaki görsellerden birini boyutlandırdığınızda artık yalnızca o görsel değişir; sağdaki Kolay Düzenle'de görsele özel Genişlik (%), Yükseklik (px) ve Kapla/Sığdır sürgüleri eklendi.</li>
+          <li><strong>Ekstra <code>&lt;div&gt;</code> Sarmalamadan Akıllı Ekleme:</strong> Kartların ve sütunların içine eklenen görsel, buton ve metinler artık gereksiz dış <code>&lt;div class="tv-wrap"&gt;</code> olmadan saf hâliyle eklenir.</li>
+          <li><strong>Obsidian Koyu &amp; Alabaster Açık Stüdyo Arayüzü:</strong> Eski mavi tuval seçim çubuğu Figma/Framer kalitesinde buzlu cam mini araç çubuğu ve beyaz dairesel köşe tutamaçlarıyla değiştirildi; Raycast cam modallar ve sıfır taşmalı Cursor seviyesi Kod IDE getirildi.</li>
+        </ul>
       </div>
 
       <h2 id="v14">v14.0 — Fotoğraftan Marka Paleti, Apple Premium Cila, 66 Blok &amp; İnteraktif Rehber</h2>
@@ -96,8 +124,117 @@ export const ARTICLES = [
       </div>
     `,
     faqs: [
-      { q: 'TUVAL güncellemeleri ücretli mi olacak?', a: 'Hayır. TUVAL çekirdek görsel tasarım tuvali, 36 hazır şablon, Figma-to-Code aktarımı ve VS Code Web IDE tamamen ücretsiz ve üyeliksiz olarak sunulmaya devam eder.' },
+      { q: 'TUVAL güncellemeleri ücretli mi olacak?', a: 'Hayır. TUVAL görsel tasarım tuvali, 74 blok, 36 hazır şablon, AES-256-GCM şifreli paylaşım, kendi web.haking.tr/s mini QR altyapısı, Figma-to-Code aktarımı ve VS Code Web IDE sonsuza dek %100 ücretsiz ve üyeliksiz sunulur.' },
       { q: 'Yeni özellik veya şablon önerisini nereye iletebilirim?', a: 'Öneri, hata bildirimi, iş birliği veya reklam taleplerinizi doğrudan web@haking.tr adresine e-posta gönderebilirsiniz.' },
+    ],
+  },
+  {
+    slug: 'sifreli-url-paylasim-ve-guvenli-web-tasarim',
+    cat: 'rehber',
+    catLabel: 'Güvenlik & Şifreli URL',
+    date: '5 Aralık 2026',
+    isoDate: '2026-12-05',
+    readMin: '6 dk okuma',
+    image: 'assets/images/templates/workspace-laptop.webp',
+    title: 'Buluta Göndermeden %100 Güvenli Web Tasarımı, AES-256-GCM Şifreli URL (#enc) & Kendi web.haking.tr/s QR Altyapımız',
+    seoTitle: 'AES-256-GCM Şifreli URL Paylaşımı & Bulutsuz Güvenli Web Sitesi Tasarımı | TUVAL',
+    desc: 'Projelerinizi buluta yüklemeden nasıl %100 güvenle tasarlar ve AES-256-GCM parolalı şifreli URL (#enc) ile paylaşırsınız? Sıfır takip çerezi, Local-First mimari ve kendi web.haking.tr/s mini QR sistemimiz.',
+    keywords: 'aes-256-gcm şifreli url, buluta göndermeden web sitesi yapma, güvenli web tasarım aracı, parolalı site önizleme linki, local first web studio, web.haking.tr mini qr, ücretsiz reklamsız site kurucu',
+    ctaHref: '../index.html?mode=visual',
+    ctaLabel: 'Şifreli & Güvenli Stüdyoyu Aç →',
+    toc: [
+      { id: 'sifir-bulut', label: '1. Buluta Bağımlı Olmadan (Local-First) Tasarım Neden Önemli?' },
+      { id: 'aes-256-gcm', label: '2. AES-256-GCM Parolalı Şifreli URL (#enc) Nasıl Çalışır?' },
+      { id: 'kendi-qr', label: '3. Üçüncü Taraf Kısaltıcı Yok: Kendi web.haking.tr/s Altyapımız' },
+      { id: 'sonsuza-dek-ucretsiz', label: '4. Neden Sonsuza Dek %100 Ücretsiz, Hesapsız ve Filigransız?' },
+    ],
+    bodyHtml: `
+      <div class="art-callout">
+        <strong>Verin senin cihazında kalır — buluta mecbur değilsin!</strong>
+        Klasik web sitesi oluşturucuların aksine <strong>TUVAL</strong>, senden kredi kartı veya hesap istemez, tasarımlarını kapalı bulut veritabanlarına hapsetmez ve siteni paylaşmak istediğinde doğrudan tarayıcının içinde <strong>AES-256-GCM</strong> ile şifreler.
+      </div>
+
+      <h2 id="sifir-bulut">1. Buluta Bağımlı Olmadan (Local-First) Tasarım Neden Önemli?</h2>
+      <p>Çoğu online site oluşturucuda (Wix, Squarespace, Webflow vb.) hazırladığınız her metin, fotoğraf ve kaynak kodu şirketin kendi sunucularında saklanır. Hesabınız kısıtlandığında veya aylık ödemeyi durdurduğunuzda kendi sitenize erişiminiz kesilir.</p>
+      <p><strong>TUVAL (web.haking.tr)</strong> tamamen <strong>Local-First (Yerel Öncelikli)</strong> bir mimariyle tasarlanmıştır:</p>
+      <ul>
+        <li><strong>Sıfır Hesap · Sıfır İzleme Çerezi:</strong> Üye olmadan stüdyoyu açarsınız; reklam, profilleme veya üçüncü taraf takip çerezi kullanılmaz.</li>
+        <li><strong>F5 Korumalı Son 3 Yerel Proje:</strong> Yaptığınız tüm sayfalar, özel paletler ve kodlar yalnızca kendi tarayıcınızın yerel belleğinde saklanır.</li>
+        <li><strong>Doğrudan PC Klasörüne Senkron:</strong> Kod IDE tarafında <em>PC Klasörü</em> özelliğiyle doğrudan bilgisayarınızdaki gerçek klasör üzerinde çalışabilirsiniz.</li>
+        <li><strong>Saf .ZIP Çıktısı ile %100 Mülkiyet:</strong> Sitenizi tek tıkla standart <code>HTML5 + CSS3 + JS</code> (veya React/Tailwind/Vue) olarak indirir, dilediğiniz yerde sonsuza dek barındırırsınız.</li>
+      </ul>
+
+      <h2 id="aes-256-gcm">2. AES-256-GCM Parolalı Şifreli URL (<code>#enc</code>) Nasıl Çalışır?</h2>
+      <p>Bir müşteriye henüz yayına alınmamış taslağı göstermek veya ekip arkadaşınızla gizli bir prototip paylaşmak istediğinizde, dosyayı üçüncü taraf bulut disklerine yüklemenize gerek yoktur. TUVAL'in üst çubuğundaki <strong>Paylaş &amp; QR → Parolalı (#enc)</strong> sekmesi kriptografik olarak şöyle çalışır:</p>
+      <ol>
+        <li><strong>Tarayıcı İçi Sıkıştırma:</strong> Projenizin tüm sayfaları ve stilleri cihazınızdan çıkmadan sıkıştırılır.</li>
+        <li><strong>PBKDF2 (150.000 Tur) + Rastgele Salt &amp; IV:</strong> Belirlediğiniz paroladan tarayıcının yerleşik <code>Web Crypto API</code> motoruyla 256-bit benzersiz anahtar türetilir.</li>
+        <li><strong>AES-256-GCM Uçtan Uca Şifreleme:</strong> İçerik kurcalamaya karşı doğrulamalı (Authenticated Encryption) şekilde şifrelenip yalnızca URL'nin <code>#enc=...</code> hash bölümüne yazılır.</li>
+        <li><strong>Sıfır Sunucu Bilgisi:</strong> URL'deki <code>#</code> (hash) kısmı HTTP protokolü gereği hiçbir sunucuya gönderilmez; parola da ağa çıkmaz. Bağlantıyı açan kişi doğru parolayı kendi tarayıcısına girmeden içeriği hiç kimse okuyamaz.</li>
+      </ol>
+
+      <h2 id="kendi-qr">3. Üçüncü Taraf Link Kısaltıcı Yok: Kendi <code>web.haking.tr/s/...</code> Mini QR Altyapımız</h2>
+      <p>Video veya fotoğraf içeren zengin projelerde standart URL uzadığı için telefon kamerasının okuyabileceği mini QR üretmek gerekir. Başka sitelerin reklamlı kısaltıcılarını (TinyURL, Bitly vb.) kullanmak yerine <strong>%100 kendi <code>web.haking.tr/s/xxxxxx</code></strong> Edge SQLite yönlendirme altyapımızı kurduk:</p>
+      <ul>
+        <li><strong>30 Karakterlik Ultra Net Mini QR:</strong> Her proje <code>https://web.haking.tr/s/a7k2m9</code> gibi yalnızca 30 karakterlik kendi markalı linkimize dönüşerek telefon kamerasında saniyesinde okunur.</li>
+        <li><strong>Fotoğraf ve Video Desteği (240 KB):</strong> Kendi bilgisayarınızdan yüklediğiniz sıkıştırılmış WebP fotoğraflar ve YouTube videoları mobil QR önizlemesinde eksiksiz görüntülenir.</li>
+        <li><strong>Global Edge Cache ile Milisaniyede Açılış:</strong> Bağlantı tıklandığında Cloudflare Edge önbelleğinden milisaniyede açılır; 30 gün sonunda otomatik olarak temizlenir.</li>
+      </ul>
+
+      <h2 id="sonsuza-dek-ucretsiz">4. Neden Sonsuza Dek %100 Ücretsiz, Hesapsız ve Filigransız?</h2>
+      <p>TUVAL'in tüm tasarım motoru, kod derleyicisi, Prettier biçimlendiricisi, şifreleme motoru ve ZIP paketleyicisi doğrudan kullanıcının tarayıcısında çalışır. Bu sayede ağır sunucu maliyetleri oluşmaz ve her öğrenci, girişimci, esnaf ve geliştirici <strong>üyelik, gizli ücret veya köşe filigranı olmadan</strong> en üst düzey web sitesini özgürce kurabilir.</p>
+    `,
+    faqs: [
+      { q: 'Parolalı (#enc) paylaşım linkinde parolam sunucuya kaydediliyor mu?', a: 'Hayır. Şifreleme ve çözme tamamen tarayıcınızın yerleşik Web Crypto API (PBKDF2 + AES-256-GCM) motorunda yapılır. Parola hiçbir zaman sunucuya gönderilmez.' },
+      { q: 'web.haking.tr/s/... kısa QR bağlantıları ne kadar süre aktif kalır?', a: 'Kendi Cloudflare Edge SQLite altyapımızda üretilen kısa önizleme bağlantıları 30 gün boyunca aktif kalır, ardından veritabanı temizliği için otomatik olarak silinir.' },
+    ],
+  },
+  {
+    slug: 'serbest-surukle-birak-sifirdan-web-sitesi-tasarimi',
+    cat: 'rehber',
+    catLabel: 'Sıfır Kod Rehberi',
+    date: '5 Aralık 2026',
+    isoDate: '2026-12-05',
+    readMin: '6 dk okuma',
+    image: 'assets/images/templates/editorial-grid.webp',
+    title: 'Sıfırdan Kendi Web Siteni Özgürce Tasarla: Serbest X/Y Bırakma, 6\'lı Hızlı Şerit & Tekil Görsel Boyutlandırma',
+    seoTitle: 'Sıfırdan Serbest Sürükle-Bırak Web Sitesi Tasarımı (74 Blok & X/Y Modu) | TUVAL',
+    desc: 'Hazır kalıplara sıkışmadan sıfırdan kendi web sitenizi nasıl tasarlarsınız? TUVAL v16.0 ile gelen 6\'lı Hızlı Öğe Şeridi, Serbest (X/Y) bırakma modu, tekil görsel boyutlandırma ve Framer satır içi + Buraya Ekle rehberi.',
+    keywords: 'sıfırdan web sitesi tasarlama, serbest sürükle bırak web sitesi, figma gibi site yapma, tekil görsel boyutlandırma, kodsuz tasarım tuvali, 74 hazır web bloğu',
+    ctaHref: '../index.html?mode=visual',
+    ctaLabel: 'Serbest Tasarım Tuvalini Aç →',
+    toc: [
+      { id: 'bos-tuval', label: '1. Tek Tıkla Boş Sayfa & 6\'lı Hızlı Öğe Şeridi' },
+      { id: 'akis-vs-serbest', label: '2. Akışa Hizala vs ⌖ Serbest (X/Y) Bırakma Modu' },
+      { id: 'tekil-gorsel', label: '3. Aynı Kutudaki Görselleri Birbirinden Bağımsız Boyutlandırma' },
+      { id: 'satir-ici-bar', label: '4. Bölüm Arası + Buraya Ekle & Hızlı Sıralama' },
+    ],
+    bodyHtml: `
+      <div class="art-callout">
+        <strong>Kalıplara sıkışma — istediğin öğeyi tam istediğin yere koy!</strong>
+        TUVAL v16.0, hem düzenli responsive satır-sütun kurmak isteyenler hem de <strong>Figma / Canva</strong> gibi piksel koordinatıyla serbest tasarım yapmak isteyenler için iki dünyayı tek sol panelde birleştirdi.
+      </div>
+
+      <h2 id="bos-tuval">1. Tek Tıkla Boş Sayfa &amp; 6'lı Hızlı Öğe Şeridi</h2>
+      <p>Hazır bir şablonu düzenlemek yerine tamamen kendi hayalinizdeki sayfayı sıfırdan kurmak istiyorsanız sol panelin en üstündeki <strong>Boş Sayfa</strong> bağlantısına tıklayın. Hemen altındaki <strong>6'lı Hızlı Öğe Şeridi</strong> (<em>Başlık, Metin, Buton, Görsel, 2 Sütun, Serbest Cam Kutu</em>) ile temel yapı taşlarına liste kaydırmadan 1 saniyede erişebilirsiniz.</p>
+      <p>Ayrıca <strong>74 hazır web bloğu</strong> (Apple Bento, Sinematik Cam Hero, Tarihçe Yol Haritası, Sürgülü Öncesi/Sonrası, Paket Karşılaştırma Tablosu, Canlı YouTube &amp; Google Harita dahil) ve <strong>64 SVG ikonu</strong> anında arayıp sürükleyebilirsiniz.</p>
+
+      <h2 id="akis-vs-serbest">2. Akışa Hizala vs ⌖ Serbest (X/Y) Bırakma Modu</h2>
+      <p>Sol paneldeki iki konumlu anahtar size tam kontrol verir:</p>
+      <ul>
+        <li><strong>Akışa Hizala (Varsayılan):</strong> Sürüklediğiniz öğe bölümlerin üstüne/altına veya kartların içine canlı kobalt kılavuz çizgisi ve hedef adı (<code>↓ "Hero Bölümü" Altına Bırak</code>, <code>+ "Kart" İçine Bırak</code>) göstererek fazladan <code>&lt;div&gt;</code> sarmalamadan pürüzsüz yerleşir.</li>
+        <li><strong>⌖ Serbest (X/Y) Modu:</strong> Sol panelden sürüklediğiniz herhangi bir başlık, buton, fotoğraf, ikon veya cam kutu; fareyi bıraktığınız <strong>tam <code>(X, Y)</code> koordinatına</strong> yerleşir, otomatik 8 tutamaçlı boyutlandırma açılır ve çift eksenli manyetik merkez çizgileriyle hizalanır.</li>
+      </ul>
+
+      <h2 id="tekil-gorsel">3. Aynı Kutudaki Görselleri Birbirinden Bağımsız Boyutlandırma</h2>
+      <p>3'lü fotoğraf galerisi veya aynı kart içine eklediğiniz birden fazla görselde, bir görselin köşesinden çektiğinizde ya da sağdaki <strong>Kolay Düzenle</strong> panelindeki <strong>Genişlik (%) / Yükseklik (px)</strong> sürgülerini oynattığınızda <strong>yalnızca seçili görsel</strong> değişir. Diğer görsellerin boyutu, oranı ve konumu %100 korunur.</p>
+
+      <h2 id="satir-ici-bar">4. Bölüm Arası <code>+ Buraya Ekle</code> &amp; Hızlı Sıralama</h2>
+      <p>Tuvalde bir bölümün üzerine geldiğinizde alt kenarında açılan <strong>Framer tarzı cam bar</strong> üzerinden tek tıkla <strong>+ Buraya Ekle</strong> penceresini (kategori sekmeli) açabilir ya da yanındaki <code>↑ ↓ ⧉ ✕</code> düğmeleriyle bölümü yukarı/aşağı taşıyıp çoğaltabilirsiniz.</p>
+    `,
+    faqs: [
+      { q: 'Serbest (X/Y) modunda eklediğim öğeler indirilen .ZIP sitesinde aynı yerde kalır mı?', a: 'Evet. Her öğenin konumu ve boyutu benzersiz ID CSS kuralı olarak kaydedilir; hem canlı mobil QR önizlemede hem indirilen .ZIP dosyasında birebir aynı yerde görünür.' },
+      { q: 'Yeni öğe eklerken arkasına gereksiz div ekleniyor mu?', a: 'Hayır. TUVAL v15–v16 akıllı yerleştirme motoru, kart/sütun/bölüm içine bırakılan görsel, buton ve metinleri fazladan dış div sarmalamadan saf HTML etiketi olarak ekler.' },
     ],
   },
   {
@@ -135,7 +272,7 @@ export const ARTICLES = [
       <p>Sol paneldeki <strong>Paletler</strong> sekmesinde 12 hazır tasarım sistemi (İsviçre Kâğıt, Mat Grafit, Zanaat Espresso, İskandinav Orman vb.) yer alır. Kendi logonuzun ana rengini seçmek isterseniz <strong>Özel Marka Paleti</strong> bölümünden renginizi seçin; TUVAL okunabilirliği koruyan WCAG uyumlu kontrast renklerini tüm sayfalara anında uygular.</p>
 
       <h2 id="adim-3">3. Adım: 62 Hazır Web Bloğuyla Sürükle-Bırak Özelleştir</h2>
-      <p>Sol paneldeki <strong>Bölümler</strong> sekmesinde bir web sitesinin ihtiyaç duyabileceği 62 hazır blok bulunur: Fotoğraflı Hero, Canlı Geri Sayım Sayacı, Fotoğraf Slider, Sekmeli İçerik (Tabs), Aylık/Yıllık Fiyatlandırma, Canlı YouTube Video, Canlı Google Harita, Menü Fiyat Listesi ve İletişim Formu.</p>
+      <p>Sol paneldeki <strong>Bölümler</strong> sekmesinde bir web sitesinin ihtiyaç duyabileceği 74 hazır blok bulunur: Fotoğraflı Hero, Canlı Geri Sayım Sayacı, Fotoğraf Slider, Sekmeli İçerik (Tabs), Aylık/Yıllık Fiyatlandırma, Canlı YouTube Video, Canlı Google Harita, Menü Fiyat Listesi ve İletişim Formu.</p>
       <div class="art-callout">
         <strong>İpucu — Serbest Sürükleme &amp; Masaüstünden Fotoğraf Bırakma:</strong>
         Bilgisayarınızdaki herhangi bir fotoğrafı doğrudan tuvaldeki resmin üzerine sürükleyip bırakabilirsiniz; TUVAL görseli otomatik WebP olarak optimize edip yerleştirir. Üst araç çubuğundaki <strong>Serbest Sürükle</strong> moduyla öğeleri X/Y ekseninde serbestçe konumlandırabilirsiniz.
@@ -633,7 +770,7 @@ ${JSON.stringify(ldGraph, null, 2)}
           </div>
           <div class="art-toc-card" style="background:linear-gradient(145deg, color-mix(in srgb, var(--cyan-soft) 68%, var(--bg-panel)), var(--bg-panel));border-color:rgba(59,99,255,0.4);">
             <h3>Hemen Ücretsiz Dene</h3>
-            <p style="margin:0;font-size:0.83rem;color:var(--ink-2);line-height:1.5;">62 hazır blok, 36 şablon, Figma-to-Code (React/Tailwind/Vue) ve Emmet'li VS Code Web IDE tek sekmede.</p>
+            <p style="margin:0;font-size:0.83rem;color:var(--ink-2);line-height:1.5;">74 hazır blok, 36 şablon, Figma-to-Code (React/Tailwind/Vue) ve Emmet'li VS Code Web IDE tek sekmede.</p>
             <a class="abtn abtn-primary" href="${art.ctaHref}" style="width:100%;justify-content:center;">${esc(art.ctaLabel)}</a>
             <a class="abtn" href="../makaleler.html" style="width:100%;justify-content:center;">← Tüm Makaleler</a>
           </div>
@@ -783,16 +920,16 @@ ${JSON.stringify(hubLd, null, 2)}
 
         <article class="art-feature-card">
           <div>
-            <span class="art-ver-pill">YENİ · TUVAL v14.0 YAYINDA</span>
+            <span class="art-ver-pill">YENİ · TUVAL v16.0 YAYINDA</span>
             <h2 style="margin:12px 0 10px;font-size:clamp(1.35rem,2.4vw,1.9rem);line-height:1.2;">${esc(featured.title)}</h2>
             <p style="margin:0 0 16px;color:var(--ink-2);line-height:1.6;">${esc(featured.desc)}</p>
             <div class="hero-ctas">
               <a class="abtn abtn-primary" href="makale/${featured.slug}.html">Güncelleme Notlarını Oku →</a>
-              <a class="abtn" href="index.html">v14.0 Stüdyoyu Aç</a>
+              <a class="abtn" href="index.html">v16.0 Stüdyoyu Aç</a>
             </div>
           </div>
           <div class="art-feature-media">
-            <img src="${featured.image}" alt="TUVAL v13.0 yenilik görseli" width="1200" height="750">
+            <img src="${featured.image}" alt="TUVAL v16.0 yenilik görseli" width="1200" height="750">
           </div>
         </article>
 

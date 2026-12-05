@@ -424,6 +424,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://web.haking.tr/makale/serbest-surukle-birak-sifirdan-web-sitesi-tasarimi.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/editorial-grid.webp</image:loc>
+      <image:title>Sıfırdan Serbest Sürükle-Bırak Web Sitesi Tasarımı (74 Blok &amp; X/Y Modu) | TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://web.haking.tr/makale/sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -431,6 +441,16 @@
     <image:image>
       <image:loc>https://web.haking.tr/assets/images/templates/agency-studio.webp</image:loc>
       <image:title>Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Rehberi) | TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/sifreli-url-paylasim-ve-guvenli-web-tasarim.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/workspace-laptop.webp</image:loc>
+      <image:title>AES-256-GCM Şifreli URL Paylaşımı &amp; Bulutsuz Güvenli Web Sitesi Tasarımı | TUVAL</image:title>
     </image:image>
   </url>
   <url>
@@ -450,7 +470,7 @@
     <priority>0.92</priority>
     <image:image>
       <image:loc>https://web.haking.tr/assets/images/brand/poster-web.webp</image:loc>
-      <image:title>TUVAL Güncelleme Notları (v14.0 → v10.0) — Yeni Özellikler &amp; Sürüm Günlüğü</image:title>
+      <image:title>TUVAL Güncelleme Notları (v16.0 → v10.0) — Yeni Özellikler &amp; Sürüm Günlüğü</image:title>
     </image:image>
   </url>
   <url>
