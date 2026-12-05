@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ücretsiz Web Sitesi Yayınlama Rehberi: Cloudflare Pages, Netlify &amp; GitHub Pages</title>
+  <meta name="description" content="TUVAL ile indirdiğiniz .ZIP web sitesini 0 TL maliyetle, sınırsız bant genişliği ve ücretsiz HTTPS SSL sertifikasıyla Cloudflare Pages, Netlify Drop veya GitHub Pages üzerinden canlıya alma rehberi.">
+  <meta name="keywords" content="ücretsiz web sitesi yayınlama, cloudflare pages ücretsiz hosting, netlify drop zip yayınlama, github pages rehberi, ücretsiz ssl web sitesi">
+  <meta name="author" content="Halit Güneş">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#141413">
+  <link rel="canonical" href="https://web.haking.tr/makale/ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html">
+  <link rel="icon" href="../favicon.ico?v=20261205-1" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png?v=20261205-1">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TUVAL — web.haking.tr">
+  <meta property="og:url" content="https://web.haking.tr/makale/ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html">
+  <meta property="og:title" content="Ücretsiz Web Sitesi Yayınlama Rehberi: Cloudflare Pages, Netlify &amp; GitHub Pages">
+  <meta property="og:description" content="TUVAL ile indirdiğiniz .ZIP web sitesini 0 TL maliyetle, sınırsız bant genişliği ve ücretsiz HTTPS SSL sertifikasıyla Cloudflare Pages, Netlify Drop veya GitHub Pages üzerinden canlıya alma rehberi.">
+  <meta property="og:image" content="https://web.haking.tr/assets/images/templates/workspace-laptop.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ücretsiz Web Sitesi Yayınlama Rehberi: Cloudflare Pages, Netlify &amp; GitHub Pages">
+  <meta name="twitter:description" content="TUVAL ile indirdiğiniz .ZIP web sitesini 0 TL maliyetle, sınırsız bant genişliği ve ücretsiz HTTPS SSL sertifikasıyla Cloudflare Pages, Netlify Drop veya GitHub Pages üzerinden canlıya alma rehberi.">
+  <meta name="twitter:image" content="https://web.haking.tr/assets/images/templates/workspace-laptop.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&subset=latin,latin-ext" rel="stylesheet">
+  <script src="../assets/js/theme-init.js?v=20261205-1"></script>
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261205-1">
+  <link rel="stylesheet" href="../assets/css/about.css?v=20261205-1">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Ücretsiz Web Sitesi Nasıl Yayınlanır? Cloudflare Pages, Netlify Drop ve GitHub Pages",
+      "description": "TUVAL ile indirdiğiniz .ZIP web sitesini 0 TL maliyetle, sınırsız bant genişliği ve ücretsiz HTTPS SSL sertifikasıyla Cloudflare Pages, Netlify Drop veya GitHub Pages üzerinden canlıya alma rehberi.",
+      "image": "https://web.haking.tr/assets/images/templates/workspace-laptop.webp",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "tr-TR",
+      "mainEntityOfPage": "https://web.haking.tr/makale/ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html",
+      "author": {
+        "@type": "Person",
+        "name": "Halit Güneş",
+        "url": "https://haking.tr/hakkimda.html"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "TUVAL by HaKING",
+        "url": "https://web.haking.tr/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://web.haking.tr/assets/images/brand/logo-192.png"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "TUVAL Stüdyo",
+          "item": "https://web.haking.tr/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Makaleler & Güncellemeler",
+          "item": "https://web.haking.tr/makaleler.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Ücretsiz Web Sitesi Nasıl Yayınlanır? Cloudflare Pages, Netlify Drop ve GitHub Pages",
+          "item": "https://web.haking.tr/makale/ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Cloudflare Pages ücretsiz planda trafik sınırı var mı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. Cloudflare Pages statik dosyalar için sınırsız istek ve sınırsız bant genişliğini ücretsiz planda sunar."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "TUVAL .ZIP paketinde SEO dosyaları da geliyor mu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evet. İndirdiğiniz pakette tüm HTML sayfalarına ek olarak robots.txt, sitemap.xml, OpenGraph etiketleri, README.md ve BASLANGIC-REHBERI.html otomatik oluşturulur."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="about-nav">
+    <div class="about-nav-inner">
+      <a class="about-brand" href="../index.html">
+        <img src="../assets/images/brand/logo-64.png?v=20261205-1" alt="TUVAL logosu" width="34" height="34">
+        <div>TUVAL <small>Makaleler &amp; Rehber</small></div>
+      </a>
+      <nav class="about-nav-links" aria-label="Ana menü">
+        <a class="abtn hide-mob" href="../makaleler.html">Tüm Makaleler</a>
+        <a class="abtn hide-mob" href="../sablonlar.html">36 Şablon</a>
+        <a class="abtn hide-mob" href="../kodsuz-site-yap.html">Kodsuz Site</a>
+        <a class="abtn hide-mob" href="../ucretsiz-kod-editoru.html">Kod IDE</a>
+        <a class="abtn hide-mob" href="../hakkinda.html">Hakkında</a>
+        <button type="button" class="abtn" id="about-theme-btn">Tema</button>
+        <a class="abtn abtn-primary" href="../rehber.html">Stüdyoyu Aç →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="about-hero" style="padding-bottom:32px;">
+      <div class="wrap">
+        <nav class="tpl-detail-bc" aria-label="Sayfa konumu">
+          <a href="../index.html">TUVAL Stüdyo</a><span>›</span>
+          <a href="../makaleler.html">Makaleler &amp; Güncellemeler</a><span>›</span>
+          <strong>SEO &amp; Yayınlama</strong>
+        </nav>
+        <span class="eyebrow">SEO &amp; YAYINLAMA · TUVAL REHBERİ</span>
+        <h1 style="max-width:24ch;">Ücretsiz Web Sitesi Nasıl Yayınlanır? Cloudflare Pages, Netlify Drop ve GitHub Pages</h1>
+        <div class="art-meta-row">
+          <span>Yazar: <strong>Halit Güneş (HaKING)</strong></span>
+          <span>·</span>
+          <time datetime="2026-12-05">5 Aralık 2026</time>
+          <span>·</span>
+          <span>6 dk okuma</span>
+        </div>
+        <div class="hero-ctas">
+          <a class="abtn abtn-primary" href="../rehber.html">İnteraktif Yayın Rehberini Aç →</a>
+          <a class="abtn" href="../sablonlar.html">36 Ücretsiz Şablonu Gör</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:34px;">
+      <div class="wrap art-shell">
+        <article class="art-prose">
+          <div class="art-feature-media" style="max-height:380px;">
+            <img src="../assets/images/templates/workspace-laptop.webp" alt="Ücretsiz Web Sitesi Nasıl Yayınlanır? Cloudflare Pages, Netlify Drop ve GitHub Pages" width="1200" height="750">
+          </div>
+          
+      <p>TUVAL'de tasarladığınız web sitesi saf <strong>HTML5 + CSS3 + JavaScript</strong> olarak dışa aktarıldığı için veritabanı veya ağır sunucu ücreti gerektirmez. Bu sayede dünyanın en hızlı global CDN altyapılarında <strong>tamamen ücretsiz</strong> barındırabilirsiniz.</p>
+
+      <h2 id="neden-statik">Neden Statik Barındırma (Hosting) Tercih Etmelisiniz?</h2>
+      <ul>
+        <li><strong>Sıfır Aylık Sunucu Ücreti:</strong> Cloudflare Pages, Netlify ve GitHub Pages statik siteler için cömert ücretsiz katmanlar sunar.</li>
+        <li><strong>Otomatik HTTPS (SSL):</strong> Kilit simgeli güvenli bağlantı dakikalar içinde otomatik tanımlanır.</li>
+        <li><strong>Yüksek Güvenlik ve Hız:</strong> Saldırıya açık sunucu yazılımı olmadığı için hacklenme riski sıfıra yakındır ve sayfalar milisaniyede açılır.</li>
+      </ul>
+
+      <h2 id="cloudflare">Yöntem 1: Cloudflare Pages (Önerilen · Sınırsız Bant Genişliği)</h2>
+      <ol>
+        <li>TUVAL'de <strong>Yayınla (.ZIP İndir)</strong> düğmesine basarak sitenizin <code>.ZIP</code> paketini bilgisayarınıza indirin.</li>
+        <li>Ücretsiz bir Cloudflare hesabı açın ve <em>Workers &amp; Pages → Create → Pages → Direct Upload</em> seçeneğine tıklayın.</li>
+        <li>Projenize bir ad verin (ör. <code>markam</code> → <code>markam.pages.dev</code>) ve indirdiğiniz <code>.ZIP</code> dosyasını sürükleyip bırakın.</li>
+        <li><strong>Deploy site</strong> dediğiniz anda siteniz 300+ küresel veri merkezinde HTTPS ile yayına girer!</li>
+      </ol>
+
+      <h2 id="netlify">Yöntem 2: Netlify Drop (10 Saniyede Sürükle-Bırak)</h2>
+      <p>Kayıt olmadan bile hızlıca denemek için <code>app.netlify.com/drop</code> sayfasını açın, TUVAL'den indirdiğiniz klasörü ekrana sürükleyin. 10 saniye içinde herkese açık bir <code>.netlify.app</code> adresi üretilir.</p>
+
+      <h2 id="github">Yöntem 3: GitHub Pages</h2>
+      <p>Özellikle geliştiriciler, öğrenciler ve CV siteleri için idealdir. Yeni bir GitHub deposu oluşturun, <code>index.html</code> ve <code>assets/</code> klasörünü yükleyin, <em>Settings → Pages → Branch: main</em> ayarını açın. Siteniz <code>kullaniciadiniz.github.io</code> adresinde süresiz yayında kalır.</p>
+
+      <h2 id="domain">Özel Alan Adı (.com / .tr) Nasıl Bağlanır?</h2>
+      <p>İleride kendi <code>sitem.com</code> veya <code>markam.tr</code> adresinizi aldığınızda Cloudflare Pages içindeki <strong>Custom Domains</strong> sekmesine alan adınızı yazmanız yeterlidir. DNS kayıtları otomatik ayarlanır ve SSL sertifikanız 2 dakikada aktifleşir.</p>
+    
+
+          <div style="margin-top:16px;">
+            <h2>Sıkça Sorulan Sorular</h2>
+            <div class="faq-list" style="margin-top:12px;">
+              <details class="faq-item" open>
+            <summary>Cloudflare Pages ücretsiz planda trafik sınırı var mı?</summary>
+            <p>Hayır. Cloudflare Pages statik dosyalar için sınırsız istek ve sınırsız bant genişliğini ücretsiz planda sunar.</p>
+          </details>
+          <details class="faq-item">
+            <summary>TUVAL .ZIP paketinde SEO dosyaları da geliyor mu?</summary>
+            <p>Evet. İndirdiğiniz pakette tüm HTML sayfalarına ek olarak robots.txt, sitemap.xml, OpenGraph etiketleri, README.md ve BASLANGIC-REHBERI.html otomatik oluşturulur.</p>
+          </details>
+            </div>
+          </div>
+        </article>
+
+        <aside class="art-aside">
+          <div class="art-toc-card">
+            <h3>İçindekiler</h3>
+            <nav class="art-toc-list">
+              <a href="#neden-statik">Neden Statik Yayınlama Daha Hızlı ve Ücretsiz?</a>
+              <a href="#cloudflare">Yöntem 1: Cloudflare Pages (Sınırsız Trafik)</a>
+              <a href="#netlify">Yöntem 2: Netlify Drop (10 Saniyede Sürükle-Bırak)</a>
+              <a href="#github">Yöntem 3: GitHub Pages (Açık Kaynak &amp; Ücretsiz)</a>
+              <a href="#domain">Özel .com / .com.tr Alan Adı Bağlama</a>
+            </nav>
+          </div>
+          <div class="art-toc-card" style="background:linear-gradient(145deg, color-mix(in srgb, var(--cyan-soft) 68%, var(--bg-panel)), var(--bg-panel));border-color:rgba(59,99,255,0.4);">
+            <h3>Hemen Ücretsiz Dene</h3>
+            <p style="margin:0;font-size:0.83rem;color:var(--ink-2);line-height:1.5;">62 hazır blok, 36 şablon, Figma-to-Code (React/Tailwind/Vue) ve Emmet'li VS Code Web IDE tek sekmede.</p>
+            <a class="abtn abtn-primary" href="../rehber.html" style="width:100%;justify-content:center;">İnteraktif Yayın Rehberini Aç →</a>
+            <a class="abtn" href="../makaleler.html" style="width:100%;justify-content:center;">← Tüm Makaleler</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Okumaya Devam Et</span>
+          <h2>Diğer TUVAL Rehberleri ve Güncellemeler</h2>
+        </div>
+        <div class="diff-grid">
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/brand/poster-web.webp" alt="TUVAL v13.0 Güncelleme Notları: Figma-to-Code, 62 Blok ve Emmet'li VS Code Web IDE" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">GÜNCELLEME NOTLARI · 6 dk okuma</span>
+              <h3>TUVAL v13.0 Güncelleme Notları: Figma-to-Code, 62 Blok ve Emmet'li VS Code Web IDE</h3>
+              <p>TUVAL v13.0 ile gelen Figma-to-Code (React / Tailwind / Vue 3 aktarımı), 62 sürükle-bırak web bloğu, Emmet Tab destekli VS Code Monaco IDE, mini QR yönlendirme köprüsü ve tüm sürüm geçmişi.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="tuval-guncelleme-notlari.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/templates/agency-studio.webp" alt="Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Adım Adım Rehber)" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">SIFIR KOD REHBERİ · 7 dk okuma</span>
+              <h3>Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Adım Adım Rehber)</h3>
+              <p>HTML veya CSS bilmeden 10 dakikada profesyonel, mobil uyumlu ve çok sayfalı ücretsiz web sitesi kurmanın en kolay yolu: şablon seçimi, sürükle-bırak düzenleme, QR test ve ücretsiz yayınlama.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/templates/editorial-grid.webp" alt="Figma, Webflow, Wix ve TUVAL Karşılaştırması: Hangisi Neden Daha Avantajlı?" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">PLATFORM KARŞILAŞTIRMA · 6 dk okuma</span>
+              <h3>Figma, Webflow, Wix ve TUVAL Karşılaştırması: Hangisi Neden Daha Avantajlı?</h3>
+              <p>Tasarım yapıp koda aktarmak veya 0 kodla web sitesi yayınlamak isteyenler için Figma, Webflow, Wix ve TUVAL (web.haking.tr) özellik, kod çıktısı, hız ve maliyet karşılaştırması.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="figma-webflow-wix-tuval-karsilastirma.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer">
+    <div class="wrap about-footer-inner">
+      <span>© 2026 TUVAL by HaKING · <a href="mailto:web@haking.tr">web@haking.tr</a></span>
+      <div class="about-footer-links">
+        <a href="../index.html">Stüdyo</a>
+        <a href="../makaleler.html">Makaleler</a>
+        <a href="../sablonlar.html">36 Şablon</a>
+        <a href="../rehber.html">Yayın Rehberi</a>
+        <a href="../hakkinda.html">Hakkında</a>
+        <a href="../iletisim.html">İletişim</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/js/about-theme.js?v=20261205-1" defer></script>
+</body>
+</html>

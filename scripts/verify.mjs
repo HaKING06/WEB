@@ -13,6 +13,7 @@ const requiredFiles = [
   'kodsuz-site-yap.html',
   'ucretsiz-kod-editoru.html',
   'sablonlar.html',
+  'makaleler.html',
   'rehber.html',
   'cv-sitesi-yap.html',
   'isletme-sitesi-yap.html',
@@ -137,18 +138,28 @@ for (const js of ownJs) {
     errors.push(`Expected >= 30 /sablon/*.html SEO pages, found ${sablonPages.length}`);
   }
 
+  const makaleDir = path.join(ROOT, 'makale');
+  const makalePages = fs.existsSync(makaleDir)
+    ? fs.readdirSync(makaleDir).filter((f) => f.endsWith('.html')).sort().map((f) => `makale/${f}`)
+    : [];
+  if (makalePages.length < 8) {
+    errors.push(`Expected >= 8 /makale/*.html SEO article pages, found ${makalePages.length}`);
+  }
+
   const indexableHtmls = [
     'index.html',
     'hakkinda.html',
     'kodsuz-site-yap.html',
     'ucretsiz-kod-editoru.html',
     'sablonlar.html',
+    'makaleler.html',
     'rehber.html',
     'cv-sitesi-yap.html',
     'isletme-sitesi-yap.html',
     'codepen-alternatifi.html',
     'iletisim.html',
     ...sablonPages,
+    ...makalePages,
   ];
 
   for (const htmlRel of [...indexableHtmls, 'live.html', '404.html']) {
@@ -195,8 +206,8 @@ for (const js of ownJs) {
   // Validate sitemap.xml coverage & disk existence for every listed URL
   const sitemapRaw = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const sitemapLocs = [...sitemapRaw.matchAll(/<loc>https:\/\/web\.haking\.tr\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
-  if (sitemapLocs.length < 40) {
-    errors.push(`Expected >= 40 URLs in sitemap.xml, found ${sitemapLocs.length}`);
+  if (sitemapLocs.length < 49) {
+    errors.push(`Expected >= 49 URLs in sitemap.xml, found ${sitemapLocs.length}`);
   }
   for (const loc of sitemapLocs) {
     if (!fs.existsSync(path.join(ROOT, loc))) {
@@ -212,4 +223,4 @@ for (const js of ownJs) {
     errors.forEach((e) => console.error('  X', e));
     process.exit(1);
   }
-  console.log(`VERIFIED TUVAL v12.0 | ${requiredFiles.length + sablonPages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);
+  console.log(`VERIFIED TUVAL v13.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);

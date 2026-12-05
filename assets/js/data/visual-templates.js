@@ -333,11 +333,35 @@ img { max-width: 100%; }
 .tv-anim-up { animation: tvSlideUp 650ms ease both; }
 .tv-anim-zoom { animation: tvZoomIn 550ms ease both; }
 .tv-anim-float { animation: tvFloat 3.4s ease-in-out infinite; }
+.tv-glass { background-color: rgba(255, 255, 255, 0.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-width: 1px; border-style: solid; border-color: rgba(255, 255, 255, 0.24); }
+.tv-grad-text { background-image: linear-gradient(135deg, ${v.accent}, #e85d2a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tv-countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 480px; margin: 18px auto 0; }
+.tv-cd-box { padding: 14px 10px; border-radius: ${v.radius}; background-color: ${v.bg}; border-width: 1px; border-style: solid; border-color: ${v.border}; text-align: center; }
+.tv-cd-box strong { display: block; font-size: 1.7rem; line-height: 1.1; color: ${v.accent}; }
+.tv-cd-box span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; color: ${v.muted}; margin-top: 4px; }
+.tv-carousel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; }
+.tv-slide { flex: 0 0 300px; scroll-snap-align: start; }
+.tv-tab-bar, .tv-billing-switch { display: inline-flex; gap: 6px; padding: 4px; border-radius: ${v.radius}; background-color: ${v.surface}; border-width: 1px; border-style: solid; border-color: ${v.border}; margin-bottom: 16px; flex-wrap: wrap; }
+.tv-tab-btn { padding: 8px 16px; border-radius: calc(${v.radius} - 3px); border: 0; background-color: transparent; color: ${v.muted}; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+.tv-tab-btn.is-active { background-color: ${v.accent}; color: ${v.accentInk}; }
+.tv-menu-list { display: flex; flex-direction: column; gap: 0; }
+.tv-menu-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px dashed ${v.border}; }
+.tv-menu-row:last-child { border-bottom: 0; }
+.tv-menu-row p { margin: 2px 0 0; font-size: 0.84rem; color: ${v.muted}; }
+.tv-marquee { overflow: hidden; border-top: 1px solid ${v.border}; border-bottom: 1px solid ${v.border}; background-color: ${v.surface}; padding: 13px 0; white-space: nowrap; }
+.tv-marquee-track { display: inline-flex; gap: 26px; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.08em; color: ${v.accent}; animation: tvMarquee 22s linear infinite; }
+@keyframes tvMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tv-quote { margin: 0; padding: 20px 24px; border-left: 4px solid ${v.accent}; border-radius: ${v.radius}; background-color: ${v.surface}; border-top: 1px solid ${v.border}; border-right: 1px solid ${v.border}; border-bottom: 1px solid ${v.border}; }
+.tv-quote p { margin: 0 0 8px; font-size: 1.08rem; font-style: italic; color: ${v.ink}; }
+.tv-quote cite { font-size: 0.85rem; font-weight: 700; font-style: normal; color: ${v.accent}; }
+.tv-dialog { max-width: 480px; width: 92vw; padding: 24px; border-radius: ${v.radius}; border: 1px solid ${v.border}; background-color: ${v.surface}; color: ${v.ink}; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); }
+.tv-dialog::backdrop { background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(4px); }
+.tv-code-block { margin: 0; padding: 18px 20px; border-radius: ${v.radius}; background-color: #141413; color: #e8e6de; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.84rem; overflow-x: auto; line-height: 1.6; }
 @media (max-width: 820px) {
   .tv-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 660px) {
-  .tv-hero-split, .tv-grid-4, .tv-grid-3, .tv-grid-2, .tv-grid-sidebar { grid-template-columns: 1fr; }
+  .tv-hero-split, .tv-grid-4, .tv-grid-3, .tv-grid-2, .tv-grid-sidebar, .tv-countdown { grid-template-columns: 1fr; }
   .tv-h1 { font-size: 1.95rem; }
   .tv-hero, .tv-cover-hero { padding-top: 38px; padding-bottom: 34px; }
   .tv-sec { padding-top: 30px; padding-bottom: 30px; }

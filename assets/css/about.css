@@ -8,6 +8,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -799,4 +803,193 @@ a {
   height: 14px;
   border-radius: 50%;
   border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+/* Articles, Guides & Changelog Editorial Layout */
+.art-feature-card {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: center;
+  padding: 28px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cyan-soft) 60%, var(--bg-panel)), var(--bg-panel));
+  border: 1px solid rgba(59, 99, 255, 0.36);
+  margin-bottom: 28px;
+}
+.art-feature-media {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  aspect-ratio: 16 / 10;
+}
+.art-feature-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.art-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin: 10px 0 14px;
+}
+.art-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 32px;
+  align-items: start;
+}
+.art-prose {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.art-prose h2 {
+  margin: 12px 0 0;
+  font-size: 1.48rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  scroll-margin-top: 84px;
+}
+.art-prose h3 {
+  margin: 4px 0 0;
+  font-size: 1.12rem;
+  color: var(--ink);
+}
+.art-prose p {
+  margin: 0;
+}
+.art-prose ul,
+.art-prose ol {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.art-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+.art-prose pre {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #121211;
+  color: #f3f1ea;
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+.art-prose pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.art-callout {
+  padding: 18px 20px;
+  border-radius: 12px;
+  border-left: 4px solid var(--cyan);
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.art-callout strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.art-aside {
+  position: sticky;
+  top: 78px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.art-toc-card {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.art-toc-card h3 {
+  margin: 0;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.art-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.art-toc-list a {
+  font-size: 0.83rem;
+  color: var(--ink-2);
+  text-decoration: none;
+  line-height: 1.35;
+}
+.art-toc-list a:hover {
+  color: var(--cyan);
+}
+.art-changelog-item {
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.art-cl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.art-ver-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(59, 99, 255, 0.4);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+@media (max-width: 960px) {
+  .art-feature-card,
+  .art-shell {
+    grid-template-columns: 1fr;
+  }
+  .art-aside {
+    position: static;
+  }
 }

@@ -1156,3 +1156,112 @@ a {
   gap: 6px;
   flex-shrink: 0;
 }
+
+/* VS Code Web Pro Enhancements: Emmet pill + Multi-file Global Search + Figma-to-Code Exporter Modal */
+.emmet-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(59, 99, 255, 0.32);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: help;
+}
+.gsearch-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(100vh - 300px);
+  overflow-y: auto;
+}
+.gsearch-file-group {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.gsearch-file-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.gsearch-hit {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-2);
+}
+.gsearch-hit:last-child {
+  border-bottom: 0;
+}
+.gsearch-hit:hover {
+  background: var(--cyan-soft);
+  color: var(--ink);
+}
+.gsearch-ln {
+  color: var(--cyan);
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 24px;
+}
+.gsearch-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gsearch-txt mark {
+  background: rgba(232, 93, 42, 0.28);
+  color: var(--ink);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.fw-modal-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fw-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fw-code-preview {
+  margin: 0;
+  padding: 14px 16px;
+  max-height: min(56vh, 460px);
+  overflow: auto;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: #101010;
+  color: #e9e7e0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  white-space: pre;
+  tab-size: 2;
+}

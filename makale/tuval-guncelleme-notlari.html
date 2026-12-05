@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TUVAL Güncelleme Notları (v13.0 → v9.0) — Yeni Özellikler &amp; Sürüm Günlüğü</title>
+  <meta name="description" content="TUVAL v13.0 ile gelen Figma-to-Code (React / Tailwind / Vue 3 aktarımı), 62 sürükle-bırak web bloğu, Emmet Tab destekli VS Code Monaco IDE, mini QR yönlendirme köprüsü ve tüm sürüm geçmişi.">
+  <meta name="keywords" content="tuval güncelleme notları, tuval v13, figma react aktarma, online vscode emmet, ücretsiz kodsuz web sitesi yenilikler, web.haking.tr changelog">
+  <meta name="author" content="Halit Güneş">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#141413">
+  <link rel="canonical" href="https://web.haking.tr/makale/tuval-guncelleme-notlari.html">
+  <link rel="icon" href="../favicon.ico?v=20261205-1" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png?v=20261205-1">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TUVAL — web.haking.tr">
+  <meta property="og:url" content="https://web.haking.tr/makale/tuval-guncelleme-notlari.html">
+  <meta property="og:title" content="TUVAL Güncelleme Notları (v13.0 → v9.0) — Yeni Özellikler &amp; Sürüm Günlüğü">
+  <meta property="og:description" content="TUVAL v13.0 ile gelen Figma-to-Code (React / Tailwind / Vue 3 aktarımı), 62 sürükle-bırak web bloğu, Emmet Tab destekli VS Code Monaco IDE, mini QR yönlendirme köprüsü ve tüm sürüm geçmişi.">
+  <meta property="og:image" content="https://web.haking.tr/assets/images/brand/poster-web.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TUVAL Güncelleme Notları (v13.0 → v9.0) — Yeni Özellikler &amp; Sürüm Günlüğü">
+  <meta name="twitter:description" content="TUVAL v13.0 ile gelen Figma-to-Code (React / Tailwind / Vue 3 aktarımı), 62 sürükle-bırak web bloğu, Emmet Tab destekli VS Code Monaco IDE, mini QR yönlendirme köprüsü ve tüm sürüm geçmişi.">
+  <meta name="twitter:image" content="https://web.haking.tr/assets/images/brand/poster-web.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&subset=latin,latin-ext" rel="stylesheet">
+  <script src="../assets/js/theme-init.js?v=20261205-1"></script>
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261205-1">
+  <link rel="stylesheet" href="../assets/css/about.css?v=20261205-1">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "TUVAL v13.0 Güncelleme Notları: Figma-to-Code, 62 Blok ve Emmet'li VS Code Web IDE",
+      "description": "TUVAL v13.0 ile gelen Figma-to-Code (React / Tailwind / Vue 3 aktarımı), 62 sürükle-bırak web bloğu, Emmet Tab destekli VS Code Monaco IDE, mini QR yönlendirme köprüsü ve tüm sürüm geçmişi.",
+      "image": "https://web.haking.tr/assets/images/brand/poster-web.webp",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "tr-TR",
+      "mainEntityOfPage": "https://web.haking.tr/makale/tuval-guncelleme-notlari.html",
+      "author": {
+        "@type": "Person",
+        "name": "Halit Güneş",
+        "url": "https://haking.tr/hakkimda.html"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "TUVAL by HaKING",
+        "url": "https://web.haking.tr/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://web.haking.tr/assets/images/brand/logo-192.png"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "TUVAL Stüdyo",
+          "item": "https://web.haking.tr/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Makaleler & Güncellemeler",
+          "item": "https://web.haking.tr/makaleler.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "TUVAL v13.0 Güncelleme Notları: Figma-to-Code, 62 Blok ve Emmet'li VS Code Web IDE",
+          "item": "https://web.haking.tr/makale/tuval-guncelleme-notlari.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "TUVAL güncellemeleri ücretli mi olacak?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. TUVAL çekirdek görsel tasarım tuvali, 36 hazır şablon, Figma-to-Code aktarımı ve VS Code Web IDE tamamen ücretsiz ve üyeliksiz olarak sunulmaya devam eder."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Yeni özellik veya şablon önerisini nereye iletebilirim?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Öneri, hata bildirimi, iş birliği veya reklam taleplerinizi doğrudan web@haking.tr adresine e-posta gönderebilirsiniz."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="about-nav">
+    <div class="about-nav-inner">
+      <a class="about-brand" href="../index.html">
+        <img src="../assets/images/brand/logo-64.png?v=20261205-1" alt="TUVAL logosu" width="34" height="34">
+        <div>TUVAL <small>Makaleler &amp; Rehber</small></div>
+      </a>
+      <nav class="about-nav-links" aria-label="Ana menü">
+        <a class="abtn hide-mob" href="../makaleler.html">Tüm Makaleler</a>
+        <a class="abtn hide-mob" href="../sablonlar.html">36 Şablon</a>
+        <a class="abtn hide-mob" href="../kodsuz-site-yap.html">Kodsuz Site</a>
+        <a class="abtn hide-mob" href="../ucretsiz-kod-editoru.html">Kod IDE</a>
+        <a class="abtn hide-mob" href="../hakkinda.html">Hakkında</a>
+        <button type="button" class="abtn" id="about-theme-btn">Tema</button>
+        <a class="abtn abtn-primary" href="../index.html">Stüdyoyu Aç →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="about-hero" style="padding-bottom:32px;">
+      <div class="wrap">
+        <nav class="tpl-detail-bc" aria-label="Sayfa konumu">
+          <a href="../index.html">TUVAL Stüdyo</a><span>›</span>
+          <a href="../makaleler.html">Makaleler &amp; Güncellemeler</a><span>›</span>
+          <strong>Güncelleme Notları</strong>
+        </nav>
+        <span class="eyebrow">GÜNCELLEME NOTLARI · TUVAL REHBERİ</span>
+        <h1 style="max-width:24ch;">TUVAL v13.0 Güncelleme Notları: Figma-to-Code, 62 Blok ve Emmet'li VS Code Web IDE</h1>
+        <div class="art-meta-row">
+          <span>Yazar: <strong>Halit Güneş (HaKING)</strong></span>
+          <span>·</span>
+          <time datetime="2026-12-05">5 Aralık 2026</time>
+          <span>·</span>
+          <span>6 dk okuma</span>
+        </div>
+        <div class="hero-ctas">
+          <a class="abtn abtn-primary" href="../index.html">TUVAL v13.0 Stüdyoyu Dene →</a>
+          <a class="abtn" href="../sablonlar.html">36 Ücretsiz Şablonu Gör</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:34px;">
+      <div class="wrap art-shell">
+        <article class="art-prose">
+          <div class="art-feature-media" style="max-height:380px;">
+            <img src="../assets/images/brand/poster-web.webp" alt="TUVAL v13.0 Güncelleme Notları: Figma-to-Code, 62 Blok ve Emmet'li VS Code Web IDE" width="1200" height="750">
+          </div>
+          
+      <div class="art-callout">
+        <strong>TUVAL v13.0 yayında!</strong>
+        Artık sıfır kodla sürükle-bırak tasarladığınız arayüzleri tek tıkla <strong>React (App.jsx)</strong>, <strong>Tailwind CSS</strong> veya <strong>Vue 3 SFC</strong> koduna dönüştürüp doğrudan tarayıcı içindeki Emmet destekli VS Code IDE'de canlı çalıştırabilirsiniz.
+      </div>
+
+      <h2 id="v13">v13.0 — Figma-to-Code Motoru, 62 Web Bloğu, VS Code Web Pro &amp; Makaleler</h2>
+      <div class="art-changelog-item">
+        <div class="art-cl-head"><span class="art-ver-pill">v13.0 · 5 Aralık 2026</span><strong>Büyük Stüdyo &amp; IDE Sıçraması</strong></div>
+        <ul>
+          <li><strong>Figma-to-Code Çoklu Framework Aktarımı:</strong> Kodsuz tuvalde tasarladığınız herhangi bir sayfayı <em>React (App.jsx)</em>, <em>Tailwind CSS v3</em>, <em>Vue 3 SFC</em> veya <em>HTML5 + CSS3</em> olarak üretin ve tek tıkla "Monaco IDE'de Canlı Çalıştır" ile düzenlemeye devam edin.</li>
+          <li><strong>VS Code Web Pro IDE Yükseltmesi:</strong> Kurulumsuz tarayıcı içinde <code>! + Tab</code>, <code>div.card&gt;h2+p+a.btn + Tab</code>, <code>ul&gt;li*4 + Tab</code> HTML Emmet ve <code>df</code>, <code>flc</code>, <code>m16</code>, <code>br12</code> CSS Emmet kısaltmaları; otomatik kapanan HTML/JSX etiketleri; eşzamanlı kapanış etiketi güncelleme (<code>linkedEditing</code>); satır içi renk seçicileri; 120+ Tailwind/TUVAL sınıf önerisi; tüm proje dosyalarında <strong>Ara &amp; Değiştir (Ctrl+Shift+F)</strong>; hızlı Satır Kaydır / Minimap / A- A+ kontrolleri eklendi.</li>
+          <li><strong>43 → 62 Tam Web Sitesi Bloğu:</strong> Canlı Geri Sayım Sayacı, Fotoğraf Slider (Carousel), Sekmeli İçerik (Tabs), Aylık/Yıllık İndirimli Fiyat Anahtarı, Zig-Zag Sol Foto Bölümü, Öncesi/Sonrası Kıyaslama, 3'lü Blog Kartları, 4'lü Güven Rozetleri, Çalışma Saatleri &amp; Şube, Menü/Fiyat Satırları, PDF/Katalog İndirme Bandı, Kayan Yazı (Marquee), 4 Sütunlu Kurumsal Footer, Alıntı Kutusu, HTML5 Modal Pencere, Kod Kutusu ve Podcast Oynatıcı eklendi.</li>
+          <li><strong>Figma Tuval Kontrolleri:</strong> %75–%115 Tuval Yakınlaştırma (Zoom), tek tıkla <strong>Cam Efekti (Glassmorphism)</strong> ve <strong>Gradyan Yazı</strong> anahtarları, boş sayfadan başlayanlar için 1 tıkla Hızlı Bölüm Kurucu çubuğu eklendi.</li>
+          <li><strong>Makaleler &amp; Güncelleme Merkezi:</strong> Arama ve filtre destekli <a href="../makaleler.html">Makaleler</a> bölümü ile 8 kapsamlı Türkçe rehber yayına alındı.</li>
+        </ul>
+      </div>
+
+      <h2 id="v12">v12.0 — Cloudflare Edge Mini QR Köprüsü &amp; 30 Kodsuz Şablon</h2>
+      <div class="art-changelog-item">
+        <div class="art-cl-head"><span class="art-ver-pill">v12.0 · 2 Aralık 2026</span><strong>Kısa Yönlendirmeli Mini QR &amp; Hassas Sürükleme</strong></div>
+        <ul>
+          <li><strong>Video ve Fotoğraflı Projelerde Ultra Net Mini QR:</strong> Büyük projeler artık <code>/s/...</code> Cloudflare Edge yönlendiricisi üzerinden 34 karakterlik bağlantıya dönüştürülerek telefon kamerasının anında okuduğu 29×29 mini QR üretir.</li>
+          <li><strong>Satır İçi (Inline) Öğe Serbest Taşıma Düzeltmesi:</strong> Footer linkleri ve <code>&lt;a&gt;</code>/<code>&lt;span&gt;</code> öğelerinin X/Y sürükleme ve döndürme hareketleri <code>inline-block</code> yükseltmesiyle kusursuzlaştırıldı.</li>
+          <li><strong>30 Kodsuz + 6 Kod = 36 Hazır Şablon:</strong> Diyetisyen, Çiçekçi, Oto Galeri, Pastane, Yazılım Freelancer ve Oyun/Yayıncı şablonları eklendi.</li>
+        </ul>
+      </div>
+
+      <h2 id="v11">v11.0 — Pointer Tabanlı Gerçek Sürükle-Bırak Motoru &amp; 30 Şablon SEO Sayfası</h2>
+      <div class="art-changelog-item">
+        <div class="art-cl-head"><span class="art-ver-pill">v11.0 · 1 Aralık 2026</span><strong>Cross-Iframe Sürükle-Bırak</strong></div>
+        <ul>
+          <li>Sol panelden tutulan her bölüm veya ikon artık sayfanın tam istediğiniz çizgisine (canlı mavi kılavuz çizgisi ve kutu vurgulama ile) pürüzsüz bırakılır.</li>
+          <li>Her hazır şablon için özel <code>/sablon/*.html</code> detay sayfası ve görsel destekli <code>sitemap.xml</code> oluşturuldu.</li>
+        </ul>
+      </div>
+
+      <h2 id="v10">v10.0 — 12 Stüdyo Fotoğrafı, Canlı Video/Harita &amp; Sağ Tık Menüsü</h2>
+      <div class="art-changelog-item">
+        <div class="art-cl-head"><span class="art-ver-pill">v10.0 · 30 Kasım 2026</span><strong>Zengin Medya ve Akıllı Alt Sayfalar</strong></div>
+        <ul>
+          <li>12 yerleşik WebP stüdyo fotoğraf galerisi, masaüstünden doğrudan sürükleyerek fotoğraf bırakma, 0 kodla YouTube/Vimeo video ve Google Harita gömme, 10 Google Fontu, 64 aranabilir SVG ikonu, sağ tık menüsü ve sektöre özel akıllı alt sayfa üreticisi eklendi.</li>
+        </ul>
+      </div>
+    
+
+          <div style="margin-top:16px;">
+            <h2>Sıkça Sorulan Sorular</h2>
+            <div class="faq-list" style="margin-top:12px;">
+              <details class="faq-item" open>
+            <summary>TUVAL güncellemeleri ücretli mi olacak?</summary>
+            <p>Hayır. TUVAL çekirdek görsel tasarım tuvali, 36 hazır şablon, Figma-to-Code aktarımı ve VS Code Web IDE tamamen ücretsiz ve üyeliksiz olarak sunulmaya devam eder.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Yeni özellik veya şablon önerisini nereye iletebilirim?</summary>
+            <p>Öneri, hata bildirimi, iş birliği veya reklam taleplerinizi doğrudan web@haking.tr adresine e-posta gönderebilirsiniz.</p>
+          </details>
+            </div>
+          </div>
+        </article>
+
+        <aside class="art-aside">
+          <div class="art-toc-card">
+            <h3>İçindekiler</h3>
+            <nav class="art-toc-list">
+              <a href="#v13">v13.0 — Figma-to-Code, 62 Blok &amp; VS Code Pro</a>
+              <a href="#v12">v12.0 — Mini QR Köprüsü &amp; 30 Şablon</a>
+              <a href="#v11">v11.0 — Pointer Sürükle-Bırak &amp; SEO Hub</a>
+              <a href="#v10">v10.0 — 12 Stüdyo Fotoğrafı, Video &amp; Harita</a>
+            </nav>
+          </div>
+          <div class="art-toc-card" style="background:linear-gradient(145deg, color-mix(in srgb, var(--cyan-soft) 68%, var(--bg-panel)), var(--bg-panel));border-color:rgba(59,99,255,0.4);">
+            <h3>Hemen Ücretsiz Dene</h3>
+            <p style="margin:0;font-size:0.83rem;color:var(--ink-2);line-height:1.5;">62 hazır blok, 36 şablon, Figma-to-Code (React/Tailwind/Vue) ve Emmet'li VS Code Web IDE tek sekmede.</p>
+            <a class="abtn abtn-primary" href="../index.html" style="width:100%;justify-content:center;">TUVAL v13.0 Stüdyoyu Dene →</a>
+            <a class="abtn" href="../makaleler.html" style="width:100%;justify-content:center;">← Tüm Makaleler</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Okumaya Devam Et</span>
+          <h2>Diğer TUVAL Rehberleri ve Güncellemeler</h2>
+        </div>
+        <div class="diff-grid">
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/templates/agency-studio.webp" alt="Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Adım Adım Rehber)" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">SIFIR KOD REHBERİ · 7 dk okuma</span>
+              <h3>Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Adım Adım Rehber)</h3>
+              <p>HTML veya CSS bilmeden 10 dakikada profesyonel, mobil uyumlu ve çok sayfalı ücretsiz web sitesi kurmanın en kolay yolu: şablon seçimi, sürükle-bırak düzenleme, QR test ve ücretsiz yayınlama.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/templates/workspace-laptop.webp" alt="Ücretsiz Web Sitesi Nasıl Yayınlanır? Cloudflare Pages, Netlify Drop ve GitHub Pages" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">SEO &amp; YAYINLAMA · 6 dk okuma</span>
+              <h3>Ücretsiz Web Sitesi Nasıl Yayınlanır? Cloudflare Pages, Netlify Drop ve GitHub Pages</h3>
+              <p>TUVAL ile indirdiğiniz .ZIP web sitesini 0 TL maliyetle, sınırsız bant genişliği ve ücretsiz HTTPS SSL sertifikasıyla Cloudflare Pages, Netlify Drop veya GitHub Pages üzerinden canlıya alma rehberi.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+          <article class="diff-card tpl-card">
+            <div class="tpl-card-media"><img src="../assets/images/templates/editorial-grid.webp" alt="Figma, Webflow, Wix ve TUVAL Karşılaştırması: Hangisi Neden Daha Avantajlı?" loading="lazy"></div>
+            <div class="tpl-card-body">
+              <span class="diff-badge">PLATFORM KARŞILAŞTIRMA · 6 dk okuma</span>
+              <h3>Figma, Webflow, Wix ve TUVAL Karşılaştırması: Hangisi Neden Daha Avantajlı?</h3>
+              <p>Tasarım yapıp koda aktarmak veya 0 kodla web sitesi yayınlamak isteyenler için Figma, Webflow, Wix ve TUVAL (web.haking.tr) özellik, kod çıktısı, hız ve maliyet karşılaştırması.</p>
+              <div class="tpl-card-actions">
+                <a class="diff-try" href="figma-webflow-wix-tuval-karsilastirma.html">Makaleyi Oku →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer">
+    <div class="wrap about-footer-inner">
+      <span>© 2026 TUVAL by HaKING · <a href="mailto:web@haking.tr">web@haking.tr</a></span>
+      <div class="about-footer-links">
+        <a href="../index.html">Stüdyo</a>
+        <a href="../makaleler.html">Makaleler</a>
+        <a href="../sablonlar.html">36 Şablon</a>
+        <a href="../rehber.html">Yayın Rehberi</a>
+        <a href="../hakkinda.html">Hakkında</a>
+        <a href="../iletisim.html">İletişim</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/js/about-theme.js?v=20261205-1" defer></script>
+</body>
+</html>

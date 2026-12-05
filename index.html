@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TUVAL — Ücretsiz Kodsuz Web Sitesi Oluşturucu &amp; Online Kod Editörü | web.haking.tr</title>
-  <meta name="description" content="Hiç HTML bilmeden serbest sürükle-bırak çok sayfalı web sitesi, fotoğraflı CV ve işletme sitesi yapın; canlı SEO röntgeni, mobil QR önizleme, README + SEO .ZIP paketi ve VS Code Monaco IDE ile webde ücretsiz geliştirin.">
-  <meta name="keywords" content="webde ücretsiz kod yazma sitesi, kod bilmeden ücretsiz web sitesi yapma, ücretsiz cv sitesi yapma, sürükle bırak web sitesi oluşturucu, online html css js editör, ücretsiz codepen alternatifi, ücretsiz webflow alternatifi, çok sayfalı web sitesi oluşturucu, TUVAL, web.haking.tr">
+  <meta name="description" content="Hiç HTML bilmeden serbest sürükle-bırak 62 bloklu çok sayfalı web sitesi, Figma gibi React/Tailwind/Vue kod aktarımı, 30 hazır şablon, mini QR önizleme ve Emmet'li VS Code Monaco Web IDE — %100 ücretsiz.">
+  <meta name="keywords" content="webde ücretsiz kod yazma sitesi, kod bilmeden ücretsiz web sitesi yapma, figma kod aktarma alternatifi, tarayıcıda vscode alternatifi, ücretsiz cv sitesi yapma, sürükle bırak web sitesi oluşturucu, online html css js editör, ücretsiz webflow alternatifi, TUVAL, web.haking.tr">
   <meta name="author" content="Halit Güneş">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://web.haking.tr/">
@@ -35,10 +35,10 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/vendor/grapes.min.css">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261202-3">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261202-3">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261202-3">
-  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261202-3">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261205-1">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261205-1">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261205-1">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261205-1">
 
   <script src="assets/js/theme-init.js"></script>
 
@@ -54,7 +54,7 @@
   <script src="assets/vendor/prettier-postcss.js" defer></script>
   <script src="assets/vendor/prettier-babel.js" defer></script>
   <script src="assets/vendor/prettier-estree.js" defer></script>
-  <script type="module" src="assets/js/main.js?v=20261202-3"></script>
+  <script type="module" src="assets/js/main.js?v=20261205-1"></script>
 
   <script type="application/ld+json">
   {
@@ -119,6 +119,9 @@
         <a class="tbtn hide-lg" href="sablonlar.html" title="36 Ücretsiz Hazır Web Sitesi ve Kod Şablonu">
           <i data-lucide="layout-template"></i><span>Şablonlar</span>
         </a>
+        <a class="tbtn hide-lg" href="makaleler.html" title="Ücretsiz Web Sitesi Rehberleri, Karşılaştırmalar ve TUVAL Güncelleme Notları">
+          <i data-lucide="book-open"></i><span>Makaleler</span>
+        </a>
         <a class="tbtn hide-sm" href="hakkinda.html" title="TUVAL Hakkında, Kullanım Alanları & Karşılaştırma">
           <i data-lucide="info"></i><span>Hakkında</span>
         </a>
@@ -167,6 +170,9 @@
           <input id="v-upload-img-input" type="file" accept="image/*" hidden>
           <button type="button" class="tbtn tbtn-xs" id="v-qr-btn" title="Yaptığın siteyi telefon kamerasıyla QR okutarak canlı test et">
             <i data-lucide="smartphone"></i><span>Mobil QR</span>
+          </button>
+          <button type="button" class="tbtn tbtn-xs" id="v-framework-export-btn" title="Figma gibi Tasarımı HTML, React (App.jsx), Tailwind CSS veya Vue 3 Koduna Aktar">
+            <i data-lucide="braces"></i><span>React / Tailwind</span>
           </button>
           <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="v-to-code-btn" title="Tüm sayfaları Prettier ile biçimlendirilmiş temiz HTML/CSS olarak Monaco Kod IDE'ye aktar">
             <i data-lucide="code-2"></i><span>Kodu Gör</span>
@@ -324,6 +330,13 @@
               <span class="artboard-address" id="v-artboard-domain">https://modernajans.com</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <label for="v-canvas-zoom" class="sr-only">Tuval yakınlaştırma</label>
+              <select id="v-canvas-zoom" class="zoom-select hide-sm" title="Tuval Görünüm Ölçeği (Figma Zoom)">
+                <option value="0.75">%75</option>
+                <option value="0.9">%90</option>
+                <option value="1" selected>%100</option>
+                <option value="1.15">%115</option>
+              </select>
               <span class="artboard-dim hide-lg" id="v-artboard-dim">Masaüstü · 100%</span>
               <button type="button" class="tbtn tbtn-xs" id="v-audit-btn" title="Canlı Site Sağlık, Boş Link & Google SEO Röntgeni">
                 <i data-lucide="shield-check"></i><span>Skor:</span><span class="audit-score-pill" id="v-audit-score-pill">--</span>
@@ -392,6 +405,17 @@
         </button>
       </div>
       <div class="code-tb-group">
+        <span class="emmet-pill hide-lg" title="VS Code Emmet Aktif! HTML'de '! + Tab', 'div.card>h2+p + Tab', 'ul>li*4 + Tab'; CSS'de 'df + Tab', 'flc + Tab', 'm16 + Tab' yazın. Otomatik kapanan etiketler ve Tailwind IntelliSense açık.">Emmet + Tab ✓</span>
+        <button type="button" class="tbtn tbtn-xs hide-lg" id="ide-search-btn" title="Tüm Dosyalarda Ara & Değiştir (Ctrl+Shift+F)">
+          <i data-lucide="search"></i><span>Proje Ara</span>
+        </button>
+        <button type="button" class="tbtn tbtn-xs hide-lg" id="ide-replace-btn" title="Aktif Dosyada Bul & Değiştir (Ctrl+H)">
+          <i data-lucide="replace"></i><span>Bul/Değiştir</span>
+        </button>
+        <button type="button" class="tbtn tbtn-xs hide-lg" id="ed-wrap-btn" title="Satır Kaydırmayı Aç/Kapat (Alt+Z)">Kaydır</button>
+        <button type="button" class="tbtn tbtn-xs hide-lg" id="ed-minimap-btn" title="VS Code Minimap Haritasını Aç/Kapat">Minimap</button>
+        <button type="button" class="tbtn tbtn-xs hide-lg" id="ed-font-dec-btn" title="Yazı Boyutunu Küçült">A-</button>
+        <button type="button" class="tbtn tbtn-xs hide-lg" id="ed-font-inc-btn" title="Yazı Boyutunu Büyüt">A+</button>
         <div class="vp-group hide-sm" role="group" aria-label="Düzen modu">
           <button type="button" class="vp-btn is-active" data-layout-btn="horizontal" title="Yan Yana">◫ Yan Yana</button>
           <button type="button" class="vp-btn" data-layout-btn="vertical" title="Alt Alta">⬓ Alt Alta</button>
@@ -412,6 +436,7 @@
       <nav class="activity-rail" aria-label="Kod stüdyosu araç çubuğu">
         <div class="rail-group">
           <button type="button" class="rail-btn is-active" data-rail="explorer" title="Dosya Gezgini & PC Klasörü (Ctrl+B)" aria-label="Dosya Gezgini"><i data-lucide="files"></i></button>
+          <button type="button" class="rail-btn" data-rail="search" title="Tüm Dosyalarda Ara & Değiştir (Ctrl+Shift+F)" aria-label="Tüm Dosyalarda Ara"><i data-lucide="search"></i></button>
           <button type="button" class="rail-btn" data-rail="mockapi" title="Sanal Mock REST API Sunucusu" aria-label="Mock REST API"><i data-lucide="server"></i><span class="rail-badge" id="mock-rail-badge">2</span></button>
           <button type="button" class="rail-btn" data-rail="packages" title="16 Hazır Framework & cdnjs Paket Yöneticisi" aria-label="Paketler ve CDN"><i data-lucide="package"></i><span class="rail-badge" id="pkg-rail-badge">2</span></button>
           <button type="button" class="rail-btn" data-rail="tokens" title="Otomatik Tasarım Token Çıkarıcı" aria-label="Tasarım Token Çıkarıcı"><i data-lucide="palette"></i></button>
@@ -453,6 +478,22 @@
               </div>
               <button type="button" class="tbtn tbtn-xs" id="quick-tokens-btn" style="justify-content:flex-start;">Tasarım Token'larını Çıkar</button>
             </div>
+          </div>
+
+          <div data-sidebar-view="search" hidden style="display:flex;flex-direction:column;gap:8px;">
+            <div class="sidebar-hint">Tüm proje dosyalarında (<code>HTML / CSS / JS / JSX</code>) anında ara, satıra atla veya toplu değiştir.</div>
+            <label for="global-search-input" class="sr-only">Tüm dosyalarda ara</label>
+            <input id="global-search-input" class="panel-search" type="search" placeholder="Tüm dosyalarda ara (ör. tv-btn, fetch)...">
+            <div style="display:flex;gap:5px;">
+              <label for="global-replace-input" class="sr-only">Bununla değiştir</label>
+              <input id="global-replace-input" class="panel-search" type="text" placeholder="Bununla değiştir...">
+              <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="global-replace-all-btn" style="height:32px;white-space:nowrap;">Değiştir</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--ink-muted);cursor:pointer;">
+              <input id="global-search-case" type="checkbox"> Büyük/Küçük Harf Duyarlı (Aa)
+            </label>
+            <div id="global-search-meta" style="font-size:0.71rem;color:var(--ink-muted);">Aramak için en az 2 karakter yazın.</div>
+            <div id="global-search-results" class="gsearch-results"></div>
           </div>
 
           <div data-sidebar-view="mockapi" hidden style="display:flex;flex-direction:column;gap:10px;">
@@ -661,6 +702,7 @@
         <label class="auto-toggle" id="auto-run-wrap" hidden><input id="auto-run-chk" type="checkbox" checked> Otomatik Çalıştır</label>
       </div>
       <div class="status-group">
+        <a class="status-link" href="makaleler.html">Makaleler &amp; Yenilikler</a>
         <a class="status-link" href="cv-sitesi-yap.html">CV Sitesi Yap</a>
         <a class="status-link hide-sm" href="kodsuz-site-yap.html">Kodsuz Site</a>
         <a class="status-link hide-lg" href="ucretsiz-kod-editoru.html">Kod Editörü</a>
@@ -983,6 +1025,32 @@ console.log('Gelen ürünler:', urunler);</pre>
       <div class="media-modal-body">
         <input id="qi-search" class="panel-search" type="search" placeholder="Bölüm, sütun, video, harita veya form ara...">
         <div class="qi-grid" id="qi-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 13: Figma-to-Code Multi-Framework Exporter (HTML5 / React JSX / Tailwind CSS / Vue 3 SFC) -->
+  <div class="modal-center" id="framework-export-modal" hidden>
+    <div class="cmd-modal-card media-modal-card" style="width:min(880px,96vw);" role="dialog" aria-modal="true" aria-label="Tasarımı React, Tailwind, Vue veya HTML Koduna Aktar">
+      <div class="sidebar-head" style="height:44px;">
+        <span>Figma-to-Code Motoru — Tasarımını İstediğin Framework'e Aktar</span>
+        <button type="button" class="mini-icon-btn" id="fw-export-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="fw-modal-body">
+        <div class="fw-top-row">
+          <div class="pill-tabs" role="tablist" id="fw-export-tabs">
+            <button type="button" class="pill-tab is-active" data-fw-target="react">React (App.jsx)</button>
+            <button type="button" class="pill-tab" data-fw-target="tailwind">Tailwind CSS</button>
+            <button type="button" class="pill-tab" data-fw-target="vue">Vue 3 SFC</button>
+            <button type="button" class="pill-tab" data-fw-target="html">Temiz HTML5 + CSS3</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="tbtn tbtn-xs" id="fw-copy-code-btn"><i data-lucide="copy"></i><span>Kodu Kopyala</span></button>
+            <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="fw-open-ide-btn"><i data-lucide="play"></i><span>Monaco IDE'de Canlı Çalıştır →</span></button>
+          </div>
+        </div>
+        <div class="sidebar-hint" id="fw-export-hint">Görsel tuvaldeki tüm bileşenler temiz React JSX (<code>className</code>, <code>htmlFor</code>, stil nesneleri ve fonksiyonel bileşen) olarak üretilir; tek tıkla Monaco IDE'de canlı çalıştırabilirsin.</div>
+        <pre class="fw-code-preview"><code id="fw-code-output"></code></pre>
       </div>
     </div>
   </div>

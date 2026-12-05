@@ -187,3 +187,241 @@ export function basicFormatCss(css = '') {
       extraCss,
     };
   }
+
+const REACT_ATTR_MAP = {
+  class: 'className',
+  for: 'htmlFor',
+  tabindex: 'tabIndex',
+  readonly: 'readOnly',
+  maxlength: 'maxLength',
+  colspan: 'colSpan',
+  rowspan: 'rowSpan',
+  autocomplete: 'autoComplete',
+  autofocus: 'autoFocus',
+  allowfullscreen: 'allowFullScreen',
+  referrerpolicy: 'referrerPolicy',
+  'stroke-width': 'strokeWidth',
+  'stroke-linecap': 'strokeLinecap',
+  'stroke-linejoin': 'strokeLinejoin',
+  'fill-rule': 'fillRule',
+  'clip-rule': 'clipRule',
+  'stroke-dasharray': 'strokeDasharray',
+  'stroke-opacity': 'strokeOpacity',
+};
+
+function cssPropToCamel(prop) {
+  const clean = prop.trim();
+  if (clean.startsWith('--')) return clean;
+  return clean.replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+}
+
+function inlineStyleToJsxObj(styleText) {
+  const pairs = [];
+  String(styleText || '')
+    .split(';')
+    .forEach((decl) => {
+      const idx = decl.indexOf(':');
+      if (idx === -1) return;
+      const k = cssPropToCamel(decl.slice(0, idx));
+      const v = decl.slice(idx + 1).trim();
+      if (!k || !v) return;
+      const keyStr = /^[a-zA-Z_$][\w$]*$/.test(k) ? k : JSON.stringify(k);
+      pairs.push(`${keyStr}: ${JSON.stringify(v)}`);
+    });
+  return `{{ ${pairs.join(', ')} }}`;
+}
+
+function htmlToJsxBody(rawHtml = '') {
+  let jsx = String(rawHtml || '').trim();
+  // Remove HTML comments or convert to JSX comments
+  jsx = jsx.replace(/<!--([\s\S]*?)-->/g, (_, body) => `{/* ${body.trim()} */}`);
+  // Convert inline style="..." -> style={{ ... }}
+  jsx = jsx.replace(/\sstyle="([^"]*)"/g, (_, s) => ` style=${inlineStyleToJsxObj(s)}`);
+  jsx = jsx.replace(/\sstyle='([^']*)'/g, (_, s) => ` style=${inlineStyleToJsxObj(s)}`);
+  // Convert inline event handlers so JSX compiles cleanly
+  jsx = jsx.replace(/\sonsubmit="[^"]*"/gi, ` onSubmit={(e) => { e.preventDefault(); alert('Mesajınız alındı!'); }}`);
+  jsx = jsx.replace(/\sonclick="[^"]*"/gi, '');
+  // Rename HTML attributes -> React JSX attributes
+  Object.entries(REACT_ATTR_MAP).forEach(([htmlAttr, jsxAttr]) => {
+    const re = new RegExp(`(\\s)${htmlAttr}=`, 'gi');
+    jsx = jsx.replace(re, `$1${jsxAttr}=`);
+  });
+  // Self-close void tags (<img ...>, <input ...>, <br>, <hr>)
+  jsx = jsx.replace(/<(img|input|br|hr|meta|link|source|area|col|embed|param|track|wbr)(\b[^>]*?)(?<!\/)>/gi, '<$1$2 />');
+  return jsx;
+}
+
+const TAILWIND_CLASS_MAP = {
+  'tv-nav': 'sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md',
+  'tv-wrap': 'mx-auto max-w-6xl px-6',
+  'tv-nav-in': 'flex items-center justify-between gap-4 py-4',
+  'tv-logo': 'text-lg font-extrabold tracking-tight text-slate-900 no-underline',
+  'tv-links': 'flex flex-wrap items-center gap-5 text-sm font-semibold text-slate-700',
+  'tv-hero': 'py-20 md:py-24',
+  'tv-hero-split': 'grid grid-cols-1 items-center gap-12 md:grid-cols-2',
+  'tv-eyebrow': 'inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-700',
+  'tv-h1': 'mt-4 text-4xl font-extrabold tracking-tight text-slate-900 md:text-5xl leading-tight',
+  'tv-h2': 'text-2xl font-extrabold tracking-tight text-slate-900 md:text-3xl mb-6',
+  'tv-lead': 'mt-4 text-lg leading-relaxed text-slate-600 max-w-2xl',
+  'tv-actions': 'mt-7 flex flex-wrap items-center gap-3',
+  'tv-btn': 'inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition no-underline',
+  'tv-btn-ghost': 'inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50 transition no-underline',
+  'tv-sec': 'py-16 border-t border-slate-200/70',
+  'tv-grid-2': 'grid grid-cols-1 gap-6 md:grid-cols-2',
+  'tv-grid-3': 'grid grid-cols-1 gap-6 md:grid-cols-3',
+  'tv-grid-4': 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4',
+  'tv-card': 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md',
+  'tv-card-img': 'mb-4 h-48 w-full rounded-xl object-cover',
+  'tv-photo': 'w-full rounded-2xl object-cover shadow-lg',
+  'tv-avatar': 'h-24 w-24 rounded-full object-cover ring-4 ring-blue-100',
+  'tv-price': 'my-3 text-4xl font-extrabold tracking-tight text-slate-900',
+  'tv-cta-box': 'rounded-3xl border border-slate-200 bg-slate-50 p-10 text-center',
+  'tv-input': 'mb-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none',
+  'tv-footer': 'border-t border-slate-200 bg-slate-50 py-8 text-sm text-slate-500',
+  'tv-glass': 'bg-white/15 backdrop-blur-lg border border-white/25',
+  'tv-grad-text': 'bg-gradient-to-r from-blue-600 to-orange-500 bg-clip-text text-transparent',
+};
+
+function htmlToTailwind(rawHtml = '') {
+  return String(rawHtml || '').replace(/class="([^"]*)"/g, (_, clsStr) => {
+    const mapped = clsStr
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((c) => TAILWIND_CLASS_MAP[c] || c);
+    return `class="${mapped.join(' ')}"`;
+  });
+}
+
+/**
+ * Figma-to-Code Multi-Framework Exporter:
+ * Converts TUVAL visual design into clean React (App.jsx), Tailwind CSS, Vue 3 SFC, or HTML5+CSS3.
+ */
+export function convertVisualToFramework({ html = '', css = '', name = 'TuvalSite', framework = 'react' }) {
+  const safeTitle = String(name || 'TUVAL Tasarım').trim();
+  const trMap = { ç: 'c', Ç: 'C', ğ: 'g', Ğ: 'G', ı: 'i', İ: 'I', ö: 'o', Ö: 'O', ş: 's', Ş: 'S', ü: 'u', Ü: 'U' };
+  const compName =
+    safeTitle
+      .replace(/[çÇğĞıİöÖşŞüÜ]/g, (ch) => trMap[ch] || ch)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join('')
+      .replace(/^[^a-zA-Z]+/, '') || 'TuvalApp';
+
+  const cleanBody = cleanVisualHtml(html, css);
+
+  if (framework === 'react') {
+    const jsxInner = htmlToJsxBody(cleanBody)
+      .split('\n')
+      .map((l) => `      ${l}`)
+      .join('\n');
+    const appJsx = `// TUVAL Figma-to-Code — React Fonksiyonel Bileşeni (${safeTitle})
+function ${compName}() {
+  return (
+    <div className="tuval-react-root">
+${jsxInner}
+    </div>
+  );
+}
+
+const rootEl = document.getElementById('root');
+if (rootEl && window.ReactDOM?.createRoot) {
+  ReactDOM.createRoot(rootEl).render(<${compName} />);
+}
+`;
+    return {
+      framework: 'react',
+      filename: 'App.jsx',
+      code: appJsx,
+      idePackages: ['react18'],
+      ideActiveFile: 'App.jsx',
+      ideFiles: {
+        'index.html': `<div id="root"></div>\n`,
+        'styles.css': css,
+        'App.jsx': appJsx,
+      },
+    };
+  }
+
+  if (framework === 'tailwind') {
+    const twHtml = `<!-- TUVAL Figma-to-Code — Tailwind CSS v3 Çıktısı (${safeTitle}) -->\n${htmlToTailwind(cleanBody)}\n`;
+    return {
+      framework: 'tailwind',
+      filename: 'index.html',
+      code: twHtml,
+      idePackages: ['tailwind'],
+      ideActiveFile: 'index.html',
+      ideFiles: {
+        'index.html': twHtml,
+        'styles.css': `/* Tailwind CSS utility sınıflarına ek özel stiller */\nbody { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }\n`,
+        'app.js': `console.info('TUVAL Tailwind CSS projesi hazır!');\n`,
+      },
+    };
+  }
+
+  if (framework === 'vue') {
+    const vueSfc = `<!-- TUVAL Figma-to-Code — Vue 3 Single File Component (${safeTitle}) -->
+<script setup>
+import { ref } from 'vue';
+const siteTitle = ref(${JSON.stringify(safeTitle)});
+</script>
+
+<template>
+  <div class="tuval-vue-root">
+${cleanBody
+  .split('\n')
+  .map((l) => `    ${l}`)
+  .join('\n')}
+  </div>
+</template>
+
+<style scoped>
+${css.trim()}
+</style>
+`;
+    const vueAppJs = `const { createApp, ref } = Vue;\ncreateApp({\n  setup() {\n    const siteTitle = ref(${JSON.stringify(safeTitle)});\n    return { siteTitle };\n  },\n}).mount('#app');\n`;
+    return {
+      framework: 'vue',
+      filename: 'App.vue',
+      code: vueSfc,
+      idePackages: ['vue3'],
+      ideActiveFile: 'App.vue',
+      ideFiles: {
+        'index.html': `<div id="app">\n${cleanBody}\n</div>\n`,
+        'styles.css': css,
+        'app.js': vueAppJs,
+        'App.vue': vueSfc,
+      },
+    };
+  }
+
+  // Default: HTML5 + CSS3
+  const fullHtml = `<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${safeTitle}</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+${cleanBody}
+</body>
+</html>
+`;
+  return {
+    framework: 'html',
+    filename: 'index.html',
+    code: fullHtml,
+    idePackages: [],
+    ideActiveFile: 'index.html',
+    ideFiles: {
+      'index.html': cleanBody + '\n',
+      'styles.css': css,
+      'app.js': `console.info('TUVAL HTML5 projesi hazır!');\n`,
+    },
+  };
+}

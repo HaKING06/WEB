@@ -34,6 +34,7 @@ import {
 } from './modules/crypto-share.js';
 import { shortenShareForQr } from './modules/qr-shortener.js';
 import { createVisualStudio } from './modules/visual-studio.js';
+import { convertVisualToFramework } from './modules/code-cleaner.js';
 import { exportProductionSeoZip, createDiskFolderSync } from './modules/publish-and-disk.js';
 import { createStudioRouter } from './modules/router.js';
 import {
@@ -406,6 +407,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (projM) projM.hidden = true;
     const navM = document.getElementById('navbar-modal');
     if (navM) navM.hidden = true;
+    const fwM = document.getElementById('framework-export-modal');
+    if (fwM) fwM.hidden = true;
   };
 
   const openPublishModal = (overrideCode = null) => {
@@ -910,6 +913,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const SIDEBAR_META = {
     explorer: { title: 'Dosya Gezgini', wide: false },
+    search: { title: 'Tüm Dosyalarda Ara', wide: true },
     mockapi: { title: 'Sanal Mock REST API', wide: true },
     packages: { title: '16 Framework & CDN', wide: true },
     tokens: { title: 'Tasarım Token Çıkarıcı', wide: true },
@@ -935,6 +939,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         v.hidden = v.dataset.sidebarView !== activeSidebar;
       });
       if (activeSidebar === 'saved') renderSavedSlots();
+      if (activeSidebar === 'search') {
+        setTimeout(() => document.getElementById('global-search-input')?.focus(), 30);
+        runGlobalSearch();
+      }
       if (activeSidebar === 'packages') renderPackages();
       if (activeSidebar === 'mockapi') mockCtrl.render();
       if (activeSidebar === 'tokens') runner.requestTokens();
@@ -1651,6 +1659,234 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('set-wrap')?.addEventListener('change', (e) => {
     editorApi?.updateOptions({ wordWrap: e.target.checked ? 'on' : 'off' });
   });
+
+  // ---- VS Code Web Pro: Quick Editor Toolbar Controls & Global Multi-File Search (Ctrl+Shift+F) ----
+  const syncEditorQuickButtons = () => {
+    const o = editorApi?.getOptions?.() || { fontSize: 13, minimap: false, wordWrap: 'on' };
+    document.getElementById('ed-wrap-btn')?.classList.toggle('is-active', o.wordWrap === 'on');
+    document.getElementById('ed-minimap-btn')?.classList.toggle('is-active', Boolean(o.minimap));
+    const fsSel = document.getElementById('set-fontsize');
+    if (fsSel) fsSel.value = String(o.fontSize);
+    const mmChk = document.getElementById('set-minimap');
+    if (mmChk) mmChk.checked = Boolean(o.minimap);
+    const wrChk = document.getElementById('set-wrap');
+    if (wrChk) wrChk.checked = o.wordWrap === 'on';
+  };
+
+  document.getElementById('ed-wrap-btn')?.addEventListener('click', () => {
+    const o = editorApi?.getOptions?.() || { wordWrap: 'on' };
+    const next = o.wordWrap === 'on' ? 'off' : 'on';
+    editorApi?.updateOptions({ wordWrap: next });
+    syncEditorQuickButtons();
+    showToast(next === 'on' ? 'Satır kaydırma (Word Wrap) açıldı' : 'Satır kaydırma kapatıldı');
+  });
+  document.getElementById('ed-minimap-btn')?.addEventListener('click', () => {
+    const o = editorApi?.getOptions?.() || { minimap: false };
+    const next = !o.minimap;
+    editorApi?.updateOptions({ minimap: next });
+    syncEditorQuickButtons();
+    showToast(next ? 'VS Code Minimap haritası açıldı' : 'Minimap kapatıldı');
+  });
+  document.getElementById('ed-font-dec-btn')?.addEventListener('click', () => {
+    const cur = editorApi?.getOptions?.().fontSize || 13;
+    const next = Math.max(10, cur - 1);
+    editorApi?.updateOptions({ fontSize: next });
+    syncEditorQuickButtons();
+  });
+  document.getElementById('ed-font-inc-btn')?.addEventListener('click', () => {
+    const cur = editorApi?.getOptions?.().fontSize || 13;
+    const next = Math.min(22, cur + 1);
+    editorApi?.updateOptions({ fontSize: next });
+    syncEditorQuickButtons();
+  });
+  document.getElementById('ide-search-btn')?.addEventListener('click', () => {
+    openSidebar('search', true, true);
+  });
+  document.getElementById('ide-replace-btn')?.addEventListener('click', () => {
+    editorApi?.triggerReplace?.();
+  });
+
+  const gSearchIn = document.getElementById('global-search-input');
+  const gReplaceIn = document.getElementById('global-replace-input');
+  const gCaseChk = document.getElementById('global-search-case');
+  const gSearchMeta = document.getElementById('global-search-meta');
+  const gSearchRes = document.getElementById('global-search-results');
+
+  const escHtmlG = (s) =>
+    String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const runGlobalSearch = () => {
+    if (!gSearchRes || !gSearchMeta) return;
+    const q = gSearchIn?.value || '';
+    if (q.length < 2) {
+      gSearchMeta.textContent = 'Aramak için en az 2 karakter yazın.';
+      gSearchRes.innerHTML = '';
+      return;
+    }
+    const caseSens = Boolean(gCaseChk?.checked);
+    const needle = caseSens ? q : q.toLowerCase();
+    let totalHits = 0;
+    let fileHits = 0;
+    const groups = [];
+
+    Object.entries(state.files).forEach(([fname, content]) => {
+      const lines = String(content || '').split('\n');
+      const hits = [];
+      lines.forEach((line, idx) => {
+        const hay = caseSens ? line : line.toLowerCase();
+        const pos = hay.indexOf(needle);
+        if (pos !== -1 && hits.length < 30) {
+          hits.push({ lineNum: idx + 1, col: pos + 1, text: line, matchPos: pos });
+          totalHits++;
+        }
+      });
+      if (hits.length) {
+        fileHits++;
+        const rows = hits
+          .map((h) => {
+            const pre = escHtmlG(h.text.slice(Math.max(0, h.matchPos - 18), h.matchPos));
+            const mid = escHtmlG(h.text.slice(h.matchPos, h.matchPos + q.length));
+            const post = escHtmlG(h.text.slice(h.matchPos + q.length, h.matchPos + q.length + 34));
+            return `<button type="button" class="gsearch-hit" data-gsearch-file="${escHtmlG(fname)}" data-gsearch-line="${h.lineNum}" data-gsearch-col="${h.col}" data-gsearch-len="${q.length}">
+              <span class="gsearch-ln">${h.lineNum}</span>
+              <span class="gsearch-txt">${pre}<mark>${mid}</mark>${post}</span>
+            </button>`;
+          })
+          .join('');
+        groups.push(`<div class="gsearch-file-group">
+          <div class="gsearch-file-head"><span>${escHtmlG(fname)}</span><span>${hits.length}</span></div>
+          ${rows}
+        </div>`);
+      }
+    });
+
+    gSearchMeta.textContent = totalHits
+      ? `${fileHits} dosyada ${totalHits} eşleşme bulundu.`
+      : `"${q}" için eşleşme bulunamadı.`;
+    gSearchRes.innerHTML = groups.join('');
+  };
+
+  gSearchIn?.addEventListener('input', runGlobalSearch);
+  gCaseChk?.addEventListener('change', runGlobalSearch);
+  gSearchRes?.addEventListener('click', (e) => {
+    const hit = e.target.closest('[data-gsearch-file]');
+    if (!hit) return;
+    const fn = hit.dataset.gsearchFile;
+    const ln = Number(hit.dataset.gsearchLine) || 1;
+    const col = Number(hit.dataset.gsearchCol) || 1;
+    const len = Number(hit.dataset.gsearchLen) || 0;
+    openFile(fn, false);
+    setTimeout(() => editorApi?.goToLine?.(fn, ln, col, len), 30);
+  });
+
+  document.getElementById('global-replace-all-btn')?.addEventListener('click', () => {
+    const q = gSearchIn?.value || '';
+    const rep = gReplaceIn?.value ?? '';
+    if (q.length < 2) {
+      showToast('Değiştirmek için önce aranacak metni yazın');
+      return;
+    }
+    const flags = gCaseChk?.checked ? 'g' : 'gi';
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
+    let count = 0;
+    Object.keys(state.files).forEach((fn) => {
+      const prev = String(state.files[fn] || '');
+      const matches = prev.match(re);
+      if (matches?.length) {
+        count += matches.length;
+        state.files[fn] = prev.replace(re, rep);
+      }
+    });
+    if (!count) {
+      showToast('Değiştirilecek eşleşme bulunamadı');
+      return;
+    }
+    editorApi?.syncAllFiles(state.files, state.activeFile);
+    scheduleRun(true);
+    flushActiveProject();
+    runGlobalSearch();
+    showToast(`Tüm projede ${count} eşleşme "${rep}" ile değiştirildi ✓`);
+  });
+
+  // ---- Figma-to-Code Multi-Framework Exporter Modal (HTML5 / React JSX / Tailwind / Vue 3) ----
+  const fwModal = document.getElementById('framework-export-modal');
+  const fwCodeOut = document.getElementById('fw-code-output');
+  const fwHintEl = document.getElementById('fw-export-hint');
+  const fwTabs = [...document.querySelectorAll('[data-fw-target]')];
+  let activeFwTarget = 'react';
+  let latestFwBundle = null;
+  let latestVisualClean = null;
+
+  const FW_HINTS = {
+    react: 'Görsel tuvaldeki tüm bileşenler temiz React JSX (<code>className</code>, <code>htmlFor</code>, stil nesneleri ve fonksiyonel bileşen) olarak üretilir; tek tıkla Monaco IDE\'de canlı çalıştırabilirsin.',
+    tailwind: 'TUVAL tasarım sınıfları modern <strong>Tailwind CSS v3</strong> utility sınıflarına dönüştürülür; Monaco IDE\'de Tailwind CDN ile anında çalışır.',
+    vue: 'Tasarımın <strong>Vue 3 Single File Component (App.vue)</strong> formatında <code>&lt;script setup&gt;</code>, <code>&lt;template&gt;</code> ve <code>&lt;style scoped&gt;</code> olarak üretilir.',
+    html: 'Sıfır bağımlılıklı, Prettier ile biçimlendirilmiş saf <strong>HTML5 + CSS3</strong> tam sayfa çıktısı.',
+  };
+
+  const renderFrameworkPreview = (fw) => {
+    activeFwTarget = fw;
+    fwTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.fwTarget === fw));
+    if (fwHintEl) fwHintEl.innerHTML = FW_HINTS[fw] || '';
+    if (!latestVisualClean) return;
+    latestFwBundle = convertVisualToFramework({
+      html: latestVisualClean.html,
+      css: latestVisualClean.css,
+      name: latestVisualClean.name,
+      framework: fw,
+    });
+    if (fwCodeOut) fwCodeOut.textContent = latestFwBundle.code;
+  };
+
+  const openFrameworkExportModal = async (initialFw = 'react') => {
+    if (!fwModal) return;
+    if (visualApi.isInitialized()) {
+      latestVisualClean = await visualApi.getCleanCode();
+    } else {
+      latestVisualClean = {
+        name: state.name,
+        html: state.files['index.html'] || '',
+        css: state.files['styles.css'] || '',
+      };
+    }
+    renderFrameworkPreview(initialFw);
+    fwModal.hidden = false;
+    activeModal = 'fw-export';
+    window.lucide?.createIcons();
+  };
+
+  document.getElementById('v-framework-export-btn')?.addEventListener('click', () => openFrameworkExportModal('react'));
+  document.getElementById('fw-export-close-btn')?.addEventListener('click', () => closeAllModals());
+  fwModal?.addEventListener('click', (e) => {
+    if (e.target === fwModal) closeAllModals();
+  });
+  fwTabs.forEach((tab) => {
+    tab.addEventListener('click', () => renderFrameworkPreview(tab.dataset.fwTarget));
+  });
+  document.getElementById('fw-copy-code-btn')?.addEventListener('click', async () => {
+    if (!latestFwBundle?.code) return;
+    try {
+      await navigator.clipboard.writeText(latestFwBundle.code);
+      showToast(`${latestFwBundle.filename} panoya kopyalandı ✓`);
+    } catch {}
+  });
+  document.getElementById('fw-open-ide-btn')?.addEventListener('click', async () => {
+    if (!latestFwBundle) return;
+    state.name = `${latestVisualClean?.name || state.name} (${activeFwTarget.toUpperCase()})`;
+    state.packages = [...(latestFwBundle.idePackages || [])];
+    state.customCdns = [];
+    state.files = { ...latestFwBundle.ideFiles };
+    state.activeFile = latestFwBundle.ideActiveFile || 'index.html';
+    if (nameInput) nameInput.value = state.name;
+    closeAllModals();
+    await setStudioMode('code', { skipAutoRun: true, push: true, fromVisualSync: true });
+    editorApi?.syncAllFiles(state.files, state.activeFile);
+    renderPackages();
+    renderFileUI();
+    scheduleRun(true);
+    flushActiveProject();
+    showToast(`${latestFwBundle.filename} Monaco IDE'de canlı açıldı ✓`);
+  });
   document.getElementById('auto-run-chk')?.addEventListener('change', (e) => {
     autoRun = e.target.checked;
   });
@@ -1712,7 +1948,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     { label: 'Temayı Değiştir (Mat Grafit / İsviçre Kâğıt)', kbd: 'Theme', run: () => themeCtrl.toggle() },
     { label: 'Yardım, İş Birliği & Reklam (web@haking.tr)', kbd: 'İletişim', run: () => { window.location.href = 'iletisim.html'; } },
     { label: 'TUVAL Hakkında & Platform Karşılaştırması', kbd: 'Hakkında', run: () => { window.location.href = 'hakkinda.html'; } },
-    { label: '22 Ücretsiz Hazır Şablon Galerisi', kbd: 'Şablonlar', run: () => { window.location.href = 'sablonlar.html'; } },
+    { label: 'Figma-to-Code: Tasarımı React (App.jsx) / Tailwind / Vue Koduna Aktar', kbd: 'React/TW', run: () => openFrameworkExportModal('react') },
+    { label: 'Tüm Proje Dosyalarında Ara & Değiştir (VS Code Search)', kbd: 'Ctrl+Shift+F', run: async () => { await setStudioMode('code', { push: false }); openSidebar('search', true, true); } },
+    { label: 'Makaleler, Ücretsiz Site Rehberleri & Güncelleme Notları', kbd: 'Blog', run: () => { window.location.href = 'makaleler.html'; } },
+    { label: '36 Ücretsiz Hazır Şablon Galerisi', kbd: 'Şablonlar', run: () => { window.location.href = 'sablonlar.html'; } },
     ...STARTERS.map((s) => ({ label: `Kod Şablonu: ${s.name}`, kbd: s.badge, run: async () => { await setStudioMode('code', { skipAutoRun: true, push: false }); loadStarter(s.id, true); } })),
   ];
 
@@ -1793,6 +2032,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         saveSlot(state);
         showToast(`"${state.name}" tarayıcı yerel belleğine kaydedildi`);
       }
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f' && studioMode === 'code') {
+      e.preventDefault();
+      openSidebar('search', true, true);
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h' && studioMode === 'code') {
+      e.preventDefault();
+      editorApi?.triggerReplace?.();
+    } else if (e.altKey && e.key.toLowerCase() === 'z' && studioMode === 'code') {
+      e.preventDefault();
+      document.getElementById('ed-wrap-btn')?.click();
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b' && studioMode === 'code') {
       e.preventDefault();
       openSidebar('explorer', false, true);

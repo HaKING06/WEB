@@ -3,17 +3,28 @@
 > TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, sıfır takip çerezli, filigransız ve ücretsiz çift modlu web üretim platformudur.
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
-## Ana Sayfalar (10 Ana Hub + 30 Şablon Sayfası = 40 İndekslenebilir Sayfa)
-- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 43 blok, 64 ikon, 12 yerleşik stüdyo fotoğrafı, 30 hazır şablon, Cloudflare Edge kısa yönlendirmeli mini QR önizleme, Otonom Çok Sayfalı Site Kurucu ve VS Code Monaco IDE tek sekmede.
+## Ana Sayfalar (11 Ana Hub + 30 Şablon + 8 Makale = 49 İndekslenebilir Sayfa)
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 62 hazır web bloğu, Figma-to-Code (React/Tailwind/Vue 3), 64 ikon, 12 yerleşik stüdyo fotoğrafı, 30 hazır şablon, Cloudflare Edge mini QR köprüsü, Otonom Çok Sayfalı Site Kurucu ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
+- [TUVAL Makaleler & Güncelleme Notları](https://web.haking.tr/makaleler.html): Sürüm günlüğü (v13.0 → v9.0), sıfır kodla ücretsiz web sitesi yapma, Cloudflare Pages yayınlama, Figma vs Webflow vs TUVAL karşılaştırması ve tarayıcı içi VS Code rehberleri.
 - [36 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 30 fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
 - [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 0 kod bilgisiyle canlı YouTube/Google Harita gömme, Google Fonts, sağ tık menüsü ve SEO .ZIP çıktısı.
 - [Ücretsiz Fotoğraflı CV & Portföy Sitesi Yap](https://web.haking.tr/cv-sitesi-yap.html): Portre alanlı, yetenek barlı, deneyim geçmişli ve proje kartlı Pro CV şablonu.
 - [Ücretsiz İşletme Sitesi Yap](https://web.haking.tr/isletme-sitesi-yap.html): Restoran QR Menü, Kuaför, Butik Otel, Emlak, Psikolog, Veteriner, Düğün, Nakliyat, Kafe, Hukuk, Diş Kliniği, Spor, Oto Detailing ve Mimarlık şablonları.
-- [Webde Ücretsiz Kod Yazma Sitesi](https://web.haking.tr/ucretsiz-kod-editoru.html): VS Code Monaco IDE, Prettier 3, 16 hazır kütüphane + Sanal Mock REST API + 3 Cihaz Matrisi.
+- [Webde Ücretsiz Kod Yazma Sitesi](https://web.haking.tr/ucretsiz-kod-editoru.html): Emmet Tab destekli VS Code Monaco IDE, otomatik etiket kapama, global çok dosyalı arama, Prettier 3, 16 hazır kütüphane + Sanal Mock REST API + 3 Cihaz Matrisi.
 - [CodePen, Figma Sites, Webflow & Polypane Alternatifi](https://web.haking.tr/codepen-alternatifi.html): Ücretsiz katman kıyaslaması ve geliştirici test laboratuvarı.
 - [Hakkında, Farklar & Çerez/Depolama Politikası](https://web.haking.tr/hakkinda.html): Neler yapılabilir, farklar, sıfır takip çerezli yerel depolama politikası (#cerezler) ve SSS.
 - [5 Dakikada Public Yayınlama Rehberi](https://web.haking.tr/rehber.html): Otomatik README.md + BASLANGIC-REHBERI.html ile Cloudflare Pages, Netlify Drop ve GitHub Pages'te ücretsiz HTTPS yayınlama.
 - [İletişim — Yardım, İş Birliği & Reklam](https://web.haking.tr/iletisim.html): web@haking.tr.
+
+## Makaleler, Rehberler ve Sürüm Güncellemeleri (8 Makale)
+- [Figma vs Webflow vs Wix vs TUVAL Karşılaştırması (2026) — Ücretsiz Alternatif](https://web.haking.tr/makale/figma-webflow-wix-tuval-karsilastirma.html)
+- [Ücretsiz Fotoğraflı CV ve Portföy Web Sitesi Nasıl Yapılır? | TUVAL](https://web.haking.tr/makale/fotografli-cv-ve-portfoy-sitesi-hazirlama.html)
+- [Google SEO 100 Puan Web Sitesi Nasıl Hazırlanır? (2026 Teknik SEO Rehberi)](https://web.haking.tr/makale/google-seo-100-puan-web-sitesi-nasil-hazirlanir.html)
+- [Ücretsiz QR Menü Web Sitesi Nasıl Yapılır? Restoran & Kafe Rehberi | TUVAL](https://web.haking.tr/makale/restoran-kafe-ucretsiz-qr-menu-sitesi-yapma.html)
+- [Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Rehberi) | TUVAL](https://web.haking.tr/makale/sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html)
+- [Tarayıcıda VS Code Alternatifi: Emmet & React Destekli Online Kod Editörü | TUVAL](https://web.haking.tr/makale/tarayicida-vscode-alternatifi-online-kod-editoru.html)
+- [TUVAL Güncelleme Notları (v13.0 → v9.0) — Yeni Özellikler & Sürüm Günlüğü](https://web.haking.tr/makale/tuval-guncelleme-notlari.html)
+- [Ücretsiz Web Sitesi Yayınlama Rehberi: Cloudflare Pages, Netlify & GitHub Pages](https://web.haking.tr/makale/ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html)
 
 ## 30 Doğrudan Kullanılabilir Kodsuz Web Sitesi Şablonu
 - [Modern Ajans & Yazılım Stüdyosu](https://web.haking.tr/sablon/ajans-portfoy.html) ([Tuvalde Hemen Aç](https://web.haking.tr/?mode=visual&tpl=ajans-portfoy)): Stüdyo kapak fotoğraflı giriş, 3 hizmet kartı, görselli proje vitrini ve teklif CTA.

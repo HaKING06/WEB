@@ -800,6 +800,18 @@ export function createVisualStudio({
             <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">30 Hazır Şablonu Gör</button>
             <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="remix">12 Palet &amp; Özel Marka Rengi</button>
           </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+            <div style="font-size:0.7rem;font-weight:700;color:var(--ink-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Tek Tıkla Hızlı Bölüm Ekle (0 Kod)</div>
+            <div class="ei-chip-grid">
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-hero-photo">+ Foto Hero</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-features">+ 3'lü Özellik</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-gallery-3">+ Galeri</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-pricing-toggle">+ Fiyatlar</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-tabs">+ Sekmeler</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-contact">+ İletişim</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-footer-4col">+ Footer</button>
+            </div>
+          </div>
         </div>`;
       return;
     }
@@ -872,6 +884,8 @@ export function createVisualStudio({
     const rotDeg = parseRotateDeg(style['transform'] || '');
     const activeAnim = ANIM_CLASSES.find((c) => classes.includes(c)) || '';
     const activeHover = HOVER_CLASSES.find((c) => classes.includes(c)) || '';
+    const hasGlass = classes.includes('tv-glass');
+    const hasGradText = classes.includes('tv-grad-text');
     const swatches = getCurrentPaletteSwatches();
 
     const pageChips = pages
@@ -1098,6 +1112,14 @@ export function createVisualStudio({
           <input id="ei-bw-range" type="range" min="0" max="6" value="${Math.min(6, Math.max(0, borderW))}">
           <div class="ei-row-between" style="margin-top:4px;"><span>Şeffaflık (Opacity)</span><code id="ei-op-val">%${opacityPct}</code></div>
           <input id="ei-op-range" type="range" min="20" max="100" value="${Math.min(100, Math.max(20, opacityPct))}">
+        </div>
+
+        <div class="ei-field">
+          <span>Figma Efektleri (Cam &amp; Gradyan)</span>
+          <div class="ei-mini-grid-2">
+            <button type="button" class="tbtn tbtn-xs${hasGlass ? ' is-active' : ''}" data-ei-fx="tv-glass" style="height:27px;">Cam Efekti (Glass)</button>
+            <button type="button" class="tbtn tbtn-xs${hasGradText ? ' is-active' : ''}" data-ei-fx="tv-grad-text" style="height:27px;">Gradyan Yazı</button>
+          </div>
         </div>
 
         <div class="ei-field">
@@ -2905,6 +2927,12 @@ export function createVisualStudio({
         switchLeftTab(goto.dataset.eiGotoLeft);
         return;
       }
+      // Empty-state 1-click Quick Section Builder (works even with nothing selected!)
+      const qBlkBtn = e.target.closest('[data-ei-quick-block]');
+      if (qBlkBtn) {
+        insertBlockById(qBlkBtn.dataset.eiQuickBlock);
+        return;
+      }
       const comp = selectedComp;
       const ed = editor;
       if (!comp || !ed) return;
@@ -3039,6 +3067,23 @@ export function createVisualStudio({
           markDirty(false);
           showToast('Izgaraya yeni kart eklendi ✓');
         }
+        return;
+      }
+
+      // Figma Pro Effects Toggle (Glassmorphism / Gradient Text)
+      const fxBtn = e.target.closest('[data-ei-fx]');
+      if (fxBtn && comp) {
+        const cls = fxBtn.dataset.eiFx;
+        const curCls = comp.getClasses ? comp.getClasses() : [];
+        if (curCls.includes(cls)) {
+          comp.removeClass(cls);
+          showToast(cls === 'tv-glass' ? 'Cam efekti kaldırıldı' : 'Gradyan yazı kaldırıldı');
+        } else {
+          comp.addClass(cls);
+          showToast(cls === 'tv-glass' ? 'Cam efekti (Glassmorphism) uygulandı ✓' : 'Gradyan yazı efekti uygulandı ✓');
+        }
+        renderEasyInspector(comp);
+        markDirty(false);
         return;
       }
 
@@ -3329,6 +3374,19 @@ export function createVisualStudio({
         devBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
         updateArtboardMeta(btn.dataset.vdev);
       });
+    });
+
+    // Figma-style Canvas Zoom selector (%75 / %90 / %100 / %115)
+    document.getElementById('v-canvas-zoom')?.addEventListener('change', (e) => {
+      const ed = ensureInit();
+      if (!ed) return;
+      const z = Math.max(0.5, Math.min(1.5, Number(e.target.value) || 1));
+      ed.Canvas?.setZoom?.(Math.round(z * 100));
+      const dim = document.getElementById('v-artboard-dim');
+      if (dim) {
+        const devPart = (dim.textContent || 'Masaüstü').split('·')[0].trim();
+        dim.textContent = `${devPart} · ${Math.round(z * 100)}%`;
+      }
     });
 
     document.getElementById('v-undo-btn')?.addEventListener('click', () => ensureInit()?.UndoManager.undo());

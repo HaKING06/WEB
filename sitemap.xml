@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://web.haking.tr/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablonlar.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.96</priority>
     <image:image>
@@ -22,20 +22,30 @@
     </image:image>
   </url>
   <url>
+    <loc>https://web.haking.tr/makaleler.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/brand/poster-web.webp</image:loc>
+      <image:title>TUVAL Makaleler, Ücretsiz Web Sitesi Rehberleri ve Güncelleme Notları</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://web.haking.tr/kodsuz-site-yap.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/ucretsiz-kod-editoru.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/cv-sitesi-yap.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.93</priority>
     <image:image>
@@ -45,37 +55,37 @@
   </url>
   <url>
     <loc>https://web.haking.tr/isletme-sitesi-yap.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.93</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/codepen-alternatifi.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/hakkinda.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/rehber.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/iletisim.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/ajans-portfoy.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -85,7 +95,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/kisisel-cv.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -95,7 +105,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/kafe-restoran.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -105,7 +115,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/saas-urun.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -115,7 +125,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/butik-magaza.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -125,7 +135,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/link-in-bio.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -135,7 +145,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/klinik-danismanlik.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -145,7 +155,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/mimarlik-emlak.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -155,7 +165,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/etkinlik-lansman.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -165,7 +175,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/kurs-egitim.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -175,7 +185,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/hukuk-finans.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -185,7 +195,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/spor-fitness.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -195,7 +205,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/fotograf-studyo.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -205,7 +215,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/dis-klinigi.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -215,7 +225,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/oto-detailing.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -225,7 +235,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/mobil-uygulama.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -235,7 +245,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/restoran-qr-menu.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -245,7 +255,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/berber-kuafor.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -255,7 +265,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/butik-otel.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -265,7 +275,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/psikolog-terapi.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -275,7 +285,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/veteriner-klinik.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -285,7 +295,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/dugun-organizasyon.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -295,7 +305,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/lojistik-nakliyat.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -305,7 +315,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/emlak-danismani.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -315,7 +325,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/diyetisyen-beslenme.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -325,7 +335,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/cicekci-butik.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -335,7 +345,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/oto-galeri-kiralama.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -345,7 +355,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/yazilim-freelancer.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -355,7 +365,7 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/oyun-espor-yayinci.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
@@ -365,12 +375,92 @@
   </url>
   <url>
     <loc>https://web.haking.tr/sablon/pastane-tatlici.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>
     <image:image>
       <image:loc>https://web.haking.tr/assets/images/templates/cafe-artisan.webp</image:loc>
       <image:title>Ücretsiz Artizan Pastane &amp; Çikolata Atölyesi Web Sitesi Şablonu — TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/figma-webflow-wix-tuval-karsilastirma.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/editorial-grid.webp</image:loc>
+      <image:title>Figma vs Webflow vs Wix vs TUVAL Karşılaştırması (2026) — Ücretsiz Alternatif</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/fotografli-cv-ve-portfoy-sitesi-hazirlama.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cv-portrait.webp</image:loc>
+      <image:title>Ücretsiz Fotoğraflı CV ve Portföy Web Sitesi Nasıl Yapılır? | TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/google-seo-100-puan-web-sitesi-nasil-hazirlanir.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/architecture-interior.webp</image:loc>
+      <image:title>Google SEO 100 Puan Web Sitesi Nasıl Hazırlanır? (2026 Teknik SEO Rehberi)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/restoran-kafe-ucretsiz-qr-menu-sitesi-yapma.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/cafe-artisan.webp</image:loc>
+      <image:title>Ücretsiz QR Menü Web Sitesi Nasıl Yapılır? Restoran &amp; Kafe Rehberi | TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/agency-studio.webp</image:loc>
+      <image:title>Hiç Kod Bilmeden Ücretsiz Web Sitesi Nasıl Yapılır? (2026 Rehberi) | TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/tarayicida-vscode-alternatifi-online-kod-editoru.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/workspace-laptop.webp</image:loc>
+      <image:title>Tarayıcıda VS Code Alternatifi: Emmet &amp; React Destekli Online Kod Editörü | TUVAL</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/tuval-guncelleme-notlari.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/brand/poster-web.webp</image:loc>
+      <image:title>TUVAL Güncelleme Notları (v13.0 → v9.0) — Yeni Özellikler &amp; Sürüm Günlüğü</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://web.haking.tr/makale/ucretsiz-alan-adi-ve-hosting-cloudflare-pages.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+    <image:image>
+      <image:loc>https://web.haking.tr/assets/images/templates/workspace-laptop.webp</image:loc>
+      <image:title>Ücretsiz Web Sitesi Yayınlama Rehberi: Cloudflare Pages, Netlify &amp; GitHub Pages</image:title>
     </image:image>
   </url>
 </urlset>

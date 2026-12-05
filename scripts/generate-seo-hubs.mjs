@@ -10,8 +10,8 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SABLON_DIR = path.join(ROOT, 'sablon');
-const TODAY = '2026-12-02';
-const VER = '20261202-3';
+const TODAY = '2026-12-05';
+const VER = '20261205-1';
 const TOTAL_TPL = VISUAL_TEMPLATES.length + 6;
 
 fs.mkdirSync(SABLON_DIR, { recursive: true });
@@ -147,7 +147,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
     .join('\n              ');
 
   const sectionChips = (sections.length ? sections : ['Fotoğraflı Giriş (Hero)', 'Hizmet & Paket Kartları', 'İletişim & WhatsApp'])
-    .map((s) => `<div class="arch-card"><h3>${esc(s)}</h3><p>Tuvalde metne çift tıklayarak veya sol panelden 43 hazır blok sürükleyip bırakarak anında özelleştirilebilir.</p></div>`)
+    .map((s) => `<div class="arch-card"><h3>${esc(s)}</h3><p>Tuvalde metne çift tıklayarak veya sol panelden 62 hazır blok sürükleyip bırakarak anında özelleştirilebilir.</p></div>`)
     .join('\n          ');
 
   const relatedHtml = related
@@ -259,6 +259,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
       </a>
       <nav class="about-nav-links" aria-label="Ana menü">
         <a class="abtn hide-mob" href="../sablonlar.html">Tüm Şablonlar (${TOTAL_TPL})</a>
+        <a class="abtn hide-mob" href="../makaleler.html">Makaleler</a>
         <a class="abtn hide-mob" href="../kodsuz-site-yap.html">Kodsuz Tasarım</a>
         <a class="abtn hide-mob" href="../rehber.html">Yayın Rehberi</a>
         <a class="abtn hide-mob" href="../hakkinda.html">Hakkında</a>
@@ -305,8 +306,8 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">Şablonda Neler Hazır Geliyor?</span>
-          <h2>Sektöre özel bölümler + 43 sürükle-bırak blok + 12 stüdyo fotoğrafı</h2>
-          <p>Bu şablonu açtığınızda hem temel bölümler hazır gelir hem de sol panelden canlı YouTube video, Google Harita, fiyat tablosu, SSS veya 64+ ikon sürükleyip istediğiniz noktaya bırakabilirsiniz.</p>
+          <h2>Sektöre özel bölümler + 62 sürükle-bırak blok + 12 stüdyo fotoğrafı</h2>
+          <p>Bu şablonu açtığınızda hem temel bölümler hazır gelir hem de sol panelden canlı YouTube video, Google Harita, geri sayım, slider, sekmeli içerik, fiyat tablosu veya 64+ ikon sürükleyip istediğiniz noktaya bırakabilir; dilerseniz tek tıkla React, Tailwind veya Vue koduna aktarabilirsiniz.</p>
         </div>
         <div class="arch-grid">
           ${sectionChips}
@@ -370,6 +371,7 @@ for (let i = 0; i < VISUAL_TEMPLATES.length; i++) {
       <div class="about-footer-links">
         <a href="../index.html">Stüdyo</a>
         <a href="../sablonlar.html">${TOTAL_TPL} Şablon</a>
+        <a href="../makaleler.html">Makaleler</a>
         <a href="../kodsuz-site-yap.html">Kodsuz Site</a>
         <a href="../rehber.html">Yayın Rehberi</a>
         <a href="../hakkinda.html">Hakkında</a>
@@ -475,6 +477,7 @@ ${VISUAL_TEMPLATES.map((t, idx) => `        { "@type": "ListItem", "position": $
         <div>TUVAL <small>${TOTAL_TPL} Hazır Şablon</small></div>
       </a>
       <nav class="about-nav-links" aria-label="Ana menü">
+        <a class="abtn hide-mob" href="makaleler.html">Makaleler</a>
         <a class="abtn hide-mob" href="kodsuz-site-yap.html">Kodsuz Site</a>
         <a class="abtn hide-mob" href="cv-sitesi-yap.html">CV Sitesi</a>
         <a class="abtn hide-mob" href="isletme-sitesi-yap.html">İşletme Sitesi</a>
@@ -492,7 +495,7 @@ ${VISUAL_TEMPLATES.map((t, idx) => `        { "@type": "ListItem", "position": $
         <div class="sec-head">
           <span class="eyebrow">Ücretsiz · Ticari Kullanıma Uygun · 12 Palet + Özel WCAG Renk</span>
           <h1 style="margin:10px 0 10px;font-size:clamp(1.8rem,3.4vw,2.5rem);line-height:1.15;">${TOTAL_TPL} Hazır Web Sitesi &amp; Kod Şablonu</h1>
-          <p>Her görsel şablon gerçek sürükle-bırak tuvali, 43 modüler blok, sektöre özel akıllı alt sayfalar (Hakkımızda, Hizmetler, İletişim, Galeri, SSS) ve otomatik README'li SEO .ZIP export ile uyumludur.</p>
+          <p>Her görsel şablon gerçek sürükle-bırak tuvali, 62 modüler blok, Figma-to-Code (React / Tailwind / Vue 3 aktarımı), sektöre özel akıllı alt sayfalar ve otomatik README'li SEO .ZIP export ile uyumludur.</p>
         </div>
 
         <div class="gallery-toolbar">
@@ -523,6 +526,7 @@ ${codeCardsHtml}
       <span>© 2026 TUVAL by HaKING · ${TOTAL_TPL} Ücretsiz Şablon · <a href="mailto:web@haking.tr">web@haking.tr</a></span>
       <div class="about-footer-links">
         <a href="index.html">Stüdyo</a>
+        <a href="makaleler.html">Makaleler</a>
         <a href="kodsuz-site-yap.html">Kodsuz Site</a>
         <a href="ucretsiz-kod-editoru.html">Kod IDE</a>
         <a href="rehber.html">Yayın Rehberi</a>
@@ -539,10 +543,11 @@ ${codeCardsHtml}
 fs.writeFileSync(path.join(ROOT, 'sablonlar.html'), sablonlarHtml, 'utf8');
 console.log('GENERATED sablonlar.html (30 templates)!');
 
-// 3. Regenerate image-enabled sitemap.xml (34 URLs: 10 core hubs + 24 dedicated /sablon/*.html landing pages!)
+// 3. Regenerate image-enabled sitemap.xml (49+ URLs: 11 core hubs + 30 /sablon/*.html + 8 /makale/*.html!)
 const coreUrls = [
   { loc: 'https://web.haking.tr/', freq: 'weekly', prio: '1.0', img: 'https://web.haking.tr/assets/images/brand/og-web.png', title: 'TUVAL — Kodsuz Web Sitesi Oluşturucu ve Online Kod Stüdyosu' },
   { loc: 'https://web.haking.tr/sablonlar.html', freq: 'weekly', prio: '0.96', img: 'https://web.haking.tr/assets/images/brand/poster-web.webp', title: `${TOTAL_TPL} Ücretsiz Hazır Web Sitesi ve Kod Şablonu` },
+  { loc: 'https://web.haking.tr/makaleler.html', freq: 'weekly', prio: '0.95', img: 'https://web.haking.tr/assets/images/brand/poster-web.webp', title: 'TUVAL Makaleler, Ücretsiz Web Sitesi Rehberleri ve Güncelleme Notları' },
   { loc: 'https://web.haking.tr/kodsuz-site-yap.html', freq: 'monthly', prio: '0.95' },
   { loc: 'https://web.haking.tr/ucretsiz-kod-editoru.html', freq: 'monthly', prio: '0.95' },
   { loc: 'https://web.haking.tr/cv-sitesi-yap.html', freq: 'monthly', prio: '0.93', img: 'https://web.haking.tr/assets/images/templates/cv-portrait.webp', title: 'Ücretsiz Fotoğraflı CV ve Portföy Web Sitesi' },
@@ -564,7 +569,25 @@ const templateUrls = VISUAL_TEMPLATES.map((tpl) => {
   };
 });
 
-const allUrls = [...coreUrls, ...templateUrls];
+const makaleDir = path.join(ROOT, 'makale');
+const articleFiles = fs.existsSync(makaleDir)
+  ? fs.readdirSync(makaleDir).filter((f) => f.endsWith('.html')).sort()
+  : [];
+const articleUrls = articleFiles.map((fn) => {
+  const raw = fs.readFileSync(path.join(makaleDir, fn), 'utf8');
+  const titleM = raw.match(/<title>([^<]+)<\/title>/i);
+  const imgM = raw.match(/property="og:image" content="([^"]+)"/i);
+  const cleanTitle = (titleM ? titleM[1] : fn.replace(/\.html$/, '')).replace(/&amp;/g, '&').replace(/&#39;/g, "'");
+  return {
+    loc: `https://web.haking.tr/makale/${fn}`,
+    freq: 'monthly',
+    prio: fn.includes('guncelleme') ? '0.92' : '0.89',
+    img: imgM ? imgM[1] : 'https://web.haking.tr/assets/images/brand/og-web.png',
+    title: cleanTitle,
+  };
+});
+
+const allUrls = [...coreUrls, ...templateUrls, ...articleUrls];
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -597,17 +620,21 @@ const llmsTxt = `# TUVAL (web.haking.tr) — Sıfırdan Sürükle-Bırak Kodsuz 
 > TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, sıfır takip çerezli, filigransız ve ücretsiz çift modlu web üretim platformudur.
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
-## Ana Sayfalar (10 Ana Hub + ${VISUAL_TEMPLATES.length} Şablon Sayfası = ${allUrls.length} İndekslenebilir Sayfa)
-- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 43 blok, 64 ikon, 12 yerleşik stüdyo fotoğrafı, ${VISUAL_TEMPLATES.length} hazır şablon, Cloudflare Edge kısa yönlendirmeli mini QR önizleme, Otonom Çok Sayfalı Site Kurucu ve VS Code Monaco IDE tek sekmede.
+## Ana Sayfalar (11 Ana Hub + ${VISUAL_TEMPLATES.length} Şablon + ${articleUrls.length} Makale = ${allUrls.length} İndekslenebilir Sayfa)
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Pointer tabanlı gerçek sürükle-bırak tuval, 62 hazır web bloğu, Figma-to-Code (React/Tailwind/Vue 3), 64 ikon, 12 yerleşik stüdyo fotoğrafı, ${VISUAL_TEMPLATES.length} hazır şablon, Cloudflare Edge mini QR köprüsü, Otonom Çok Sayfalı Site Kurucu ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
+- [TUVAL Makaleler & Güncelleme Notları](https://web.haking.tr/makaleler.html): Sürüm günlüğü (v13.0 → v9.0), sıfır kodla ücretsiz web sitesi yapma, Cloudflare Pages yayınlama, Figma vs Webflow vs TUVAL karşılaştırması ve tarayıcı içi VS Code rehberleri.
 - [${TOTAL_TPL} Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): ${VISUAL_TEMPLATES.length} fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
 - [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 0 kod bilgisiyle canlı YouTube/Google Harita gömme, Google Fonts, sağ tık menüsü ve SEO .ZIP çıktısı.
 - [Ücretsiz Fotoğraflı CV & Portföy Sitesi Yap](https://web.haking.tr/cv-sitesi-yap.html): Portre alanlı, yetenek barlı, deneyim geçmişli ve proje kartlı Pro CV şablonu.
 - [Ücretsiz İşletme Sitesi Yap](https://web.haking.tr/isletme-sitesi-yap.html): Restoran QR Menü, Kuaför, Butik Otel, Emlak, Psikolog, Veteriner, Düğün, Nakliyat, Kafe, Hukuk, Diş Kliniği, Spor, Oto Detailing ve Mimarlık şablonları.
-- [Webde Ücretsiz Kod Yazma Sitesi](https://web.haking.tr/ucretsiz-kod-editoru.html): VS Code Monaco IDE, Prettier 3, 16 hazır kütüphane + Sanal Mock REST API + 3 Cihaz Matrisi.
+- [Webde Ücretsiz Kod Yazma Sitesi](https://web.haking.tr/ucretsiz-kod-editoru.html): Emmet Tab destekli VS Code Monaco IDE, otomatik etiket kapama, global çok dosyalı arama, Prettier 3, 16 hazır kütüphane + Sanal Mock REST API + 3 Cihaz Matrisi.
 - [CodePen, Figma Sites, Webflow & Polypane Alternatifi](https://web.haking.tr/codepen-alternatifi.html): Ücretsiz katman kıyaslaması ve geliştirici test laboratuvarı.
 - [Hakkında, Farklar & Çerez/Depolama Politikası](https://web.haking.tr/hakkinda.html): Neler yapılabilir, farklar, sıfır takip çerezli yerel depolama politikası (#cerezler) ve SSS.
 - [5 Dakikada Public Yayınlama Rehberi](https://web.haking.tr/rehber.html): Otomatik README.md + BASLANGIC-REHBERI.html ile Cloudflare Pages, Netlify Drop ve GitHub Pages'te ücretsiz HTTPS yayınlama.
 - [İletişim — Yardım, İş Birliği & Reklam](https://web.haking.tr/iletisim.html): web@haking.tr.
+
+## Makaleler, Rehberler ve Sürüm Güncellemeleri (${articleUrls.length} Makale)
+${articleUrls.map((a) => `- [${a.title}](${a.loc})`).join('\n')}
 
 ## ${VISUAL_TEMPLATES.length} Doğrudan Kullanılabilir Kodsuz Web Sitesi Şablonu
 ${VISUAL_TEMPLATES.map(
@@ -615,4 +642,4 @@ ${VISUAL_TEMPLATES.map(
 ).join('\n')}
 `;
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llmsTxt, 'utf8');
-console.log('GENERATED llms.txt (34 indexed pages)!');
+console.log(`GENERATED llms.txt (${allUrls.length} indexed pages)!`);
