@@ -66,8 +66,9 @@ const requiredFiles = [
   'assets/js/modules/project-store.js',
   'assets/js/modules/qr-shortener.js',
   'assets/js/modules/brand-extractor.js',
-  'functions/api/s.js',
-  'functions/s/[id].js',
+  'worker.js',
+  'wrangler.jsonc',
+  '.assetsignore',
   'assets/vendor/grapes.min.js',
   'assets/vendor/grapesjs-touch.min.js',
   'assets/vendor/grapes.min.css',
@@ -116,7 +117,7 @@ for (const css of ownCss) {
   }
 }
 
-const ownJs = requiredFiles.filter((f) => (f.startsWith('assets/js/') || f.startsWith('functions/')) && f.endsWith('.js'));
+const ownJs = requiredFiles.filter((f) => (f.startsWith('assets/js/') || f === 'worker.js') && f.endsWith('.js'));
 for (const js of ownJs) {
   try {
     execFileSync(process.execPath, ['--check', path.join(ROOT, js)], { stdio: 'pipe' });
@@ -217,6 +218,10 @@ for (const js of ownJs) {
     }
   }
 
+  if (fs.existsSync(path.join(ROOT, 'functions'))) {
+    errors.push('Legacy Pages functions/ directory must not exist (breaks Cloudflare Workers wrangler deploy); use worker.js + wrangler.jsonc');
+  }
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf8'));
   JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
   JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
