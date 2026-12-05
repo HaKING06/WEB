@@ -352,7 +352,13 @@ export function createVisualStudio({
     const domEl = document.getElementById('v-artboard-domain');
     if (dimEl) {
       dimEl.textContent =
-        deviceId === 'mobile' ? 'Mobil · 390px' : deviceId === 'tablet' ? 'Tablet · 768px' : 'Masaüstü · 100%';
+        deviceId === 'mobile'
+          ? 'Mobil · 390px'
+          : deviceId === 'tablet'
+            ? 'Tablet · 768px'
+            : deviceId === 'wide'
+              ? 'Geniş · 1280px'
+              : 'Masaüstü · 100%';
     }
     if (domEl) {
       const pg = pages[activePageIdx];
@@ -699,6 +705,185 @@ export function createVisualStudio({
     setTransformXYDeg(comp, x, y, deg);
   };
 
+  // TUVAL v16.2 — True Responsive Alignment, Sizing & Aspect Helpers (1:1 Parity between Studio & 1440px+ Live Preview!)
+  const getElementAlignState = (comp) => {
+    if (!comp) return '';
+    const st = comp.getStyle?.() || {};
+    const ml = String(st['margin-left'] || '').trim();
+    const mr = String(st['margin-right'] || '').trim();
+    if (st.width === '100%' && (!ml || ml === 'auto') && (!mr || mr === 'auto')) return 'full';
+    if (ml === 'auto' && mr === 'auto') return 'center';
+    if (ml === 'auto' && (mr === '0' || mr === '0px')) return 'right';
+    if ((ml === '0' || ml === '0px') && mr === 'auto') return 'left';
+    const cls = comp.getClasses?.() || [];
+    if (cls.some((c) => ['tv-video-frame', 'tv-map-frame', 'tv-photo', 'tv-slider-cmp', 'tv-countdown'].includes(c))) {
+      return 'center';
+    }
+    return '';
+  };
+
+  const getParentContentWidth = (el) => {
+    const pe = el?.parentElement;
+    if (!pe) return 0;
+    const rectW = pe.getBoundingClientRect?.().width || 0;
+    try {
+      const pcs = pe.ownerDocument?.defaultView?.getComputedStyle?.(pe);
+      const padH = (parseFloat(pcs?.paddingLeft || '0') || 0) + (parseFloat(pcs?.paddingRight || '0') || 0);
+      return Math.max(20, rectW - padH);
+    } catch {
+      return rectW;
+    }
+  };
+
+  const getElementWidthPct = (comp) => {
+    if (!comp) return 100;
+    const st = comp.getStyle?.() || {};
+    const sw = String(st.width || '').trim();
+    if (sw.endsWith('%')) return Math.min(100, Math.max(15, Math.round(parseFloat(sw) || 100)));
+    const el = comp.getEl?.();
+    const parentW = getParentContentWidth(el);
+    const elW = el?.getBoundingClientRect?.().width || 0;
+    if (parentW > 20 && elW > 10) return Math.min(100, Math.max(15, Math.round((elW / parentW) * 100)));
+    return 100;
+  };
+
+  const applyBlockAlignment = (comp, mode) => {
+    if (!comp || comp.get?.('type') === 'wrapper') return;
+    ensureUniqueComponentId(comp);
+    const tag = (comp.get?.('tagName') || '').toLowerCase();
+    const st = comp.getStyle?.() || {};
+    const curTr = parseTranslateXY(st.transform || '');
+    const curDeg = parseRotateDeg(st.transform || '');
+    // Clear brittle horizontal translateX & stale absolute positioning so alignment matches 100% identically on 820px Studio and 1440px/1920px Live Preview!
+    if (st.position === 'absolute') {
+      comp.removeStyle('position');
+      comp.removeStyle('left');
+      comp.removeStyle('top');
+      comp.removeStyle('right');
+    }
+    if (curTr.x !== 0) setTransformXYDeg(comp, 0, curTr.y, curDeg);
+
+    const parent = comp.parent?.();
+    const pTag = (parent?.get?.('tagName') || '').toLowerCase();
+    const isDirectInWideParent = !parent || parent.get?.('type') === 'wrapper' || pTag === 'section';
+    const next = {};
+    if (['a', 'button', 'span'].includes(tag)) {
+      next.display = 'block';
+      if (!st.width || st.width === 'auto') next.width = 'fit-content';
+    } else if (tag === 'img') {
+      next.display = 'block';
+    }
+
+    if (mode === 'left') {
+      next['margin-left'] = '0px';
+      next['margin-right'] = 'auto';
+    } else if (mode === 'right') {
+      next['margin-left'] = 'auto';
+      next['margin-right'] = '0px';
+    } else if (mode === 'full') {
+      next.width = '100%';
+      next['max-width'] = isDirectInWideParent ? '1060px' : '100%';
+      next['margin-left'] = 'auto';
+      next['margin-right'] = 'auto';
+    } else {
+      // 'center'
+      next['margin-left'] = 'auto';
+      next['margin-right'] = 'auto';
+      if (isDirectInWideParent && !st['max-width']) next['max-width'] = '1060px';
+    }
+    comp.addStyle(next);
+    renderEasyInspector(comp);
+    updateSelectionQuickbar(comp);
+    markDirty(false);
+    const lblMap = { left: 'Sola hizalandı ⇤', center: 'Tam ortalandı (1440px uyumlu) ≡', right: 'Sağa hizalandı ⇥', full: 'Tam genişliğe (%100) yayıldı ↔' };
+    showToast(lblMap[mode] || 'Hizalama güncellendi ✓');
+  };
+
+  const applyBlockWidthPct = (comp, pctVal, { silent = false } = {}) => {
+    if (!comp || comp.get?.('type') === 'wrapper') return;
+    ensureUniqueComponentId(comp);
+    const cls = comp.getClasses?.() || [];
+    const st = comp.getStyle?.() || {};
+    if (pctVal === 'auto') {
+      comp.removeStyle('width');
+      comp.removeStyle('max-width');
+    } else {
+      const pct = Math.min(100, Math.max(15, Math.round(Number(pctVal) || 100)));
+      const next = { width: `${pct}%`, 'max-width': '100%' };
+      if (cls.includes('tv-video-frame')) {
+        next['padding-bottom'] = '0px';
+        if (!st['aspect-ratio']) next['aspect-ratio'] = '16 / 9';
+        if (st.height === '0px' || st.height === '0') next.height = 'auto';
+      }
+      // Preserve centered layout by default when shrinking width so block never drifts left on wide screens!
+      if (!st['margin-left'] && !st['margin-right']) {
+        next['margin-left'] = 'auto';
+        next['margin-right'] = 'auto';
+      }
+      comp.addStyle(next);
+    }
+    const lbl = document.getElementById('ei-el-w-val');
+    if (lbl) lbl.textContent = pctVal === 'auto' ? 'Oto' : `${Math.min(100, Math.max(15, Math.round(Number(pctVal) || 100)))}%`;
+    const rng = document.getElementById('ei-el-w-range');
+    if (rng && pctVal !== 'auto') rng.value = String(Math.min(100, Math.max(15, Math.round(Number(pctVal) || 100))));
+    updateSelectionQuickbar(comp);
+    markDirty(false);
+    if (!silent && pctVal === 'auto') showToast('Genişlik otomatik yapıldı');
+  };
+
+  const applyBlockHeightPx = (comp, pxVal) => {
+    if (!comp || comp.get?.('type') === 'wrapper') return;
+    ensureUniqueComponentId(comp);
+    const cls = comp.getClasses?.() || [];
+    if (pxVal === 'auto') {
+      comp.removeStyle('height');
+      if (cls.includes('tv-video-frame')) {
+        comp.addStyle({ height: 'auto', 'aspect-ratio': '16 / 9', 'padding-bottom': '0px' });
+      }
+      const lbl = document.getElementById('ei-el-h-val');
+      if (lbl) lbl.textContent = 'Oto';
+    } else {
+      const px = Math.min(760, Math.max(80, Math.round(Number(pxVal) || 360)));
+      const next = { height: `${px}px` };
+      if (cls.includes('tv-video-frame')) {
+        next['padding-bottom'] = '0px';
+        next['aspect-ratio'] = 'auto';
+      }
+      comp.addStyle(next);
+      const lbl = document.getElementById('ei-el-h-val');
+      if (lbl) lbl.textContent = `${px}px`;
+    }
+    updateSelectionQuickbar(comp);
+    markDirty(false);
+  };
+
+  const applyBlockAspectRatio = (comp, ratio) => {
+    if (!comp || comp.get?.('type') === 'wrapper') return;
+    ensureUniqueComponentId(comp);
+    const cls = comp.getClasses?.() || [];
+    const tag = (comp.get?.('tagName') || '').toLowerCase();
+    if (ratio === 'auto') {
+      comp.removeStyle('aspect-ratio');
+      if (cls.includes('tv-video-frame')) comp.addStyle({ 'aspect-ratio': '16 / 9', height: 'auto', 'padding-bottom': '0px' });
+      else comp.removeStyle('height');
+    } else {
+      const next = { 'aspect-ratio': ratio, height: 'auto', 'padding-bottom': '0px' };
+      if (tag === 'img') next['object-fit'] = 'cover';
+      // Smart ergonomic cap for vertical 9:16 Shorts/Reels so video stays sleek & centered instead of giant!
+      if (ratio === '9 / 16' && getElementWidthPct(comp) > 55) {
+        next.width = '42%';
+        next['max-width'] = '380px';
+        next['margin-left'] = 'auto';
+        next['margin-right'] = 'auto';
+      }
+      comp.addStyle(next);
+    }
+    renderEasyInspector(comp);
+    updateSelectionQuickbar(comp);
+    markDirty(false);
+    showToast(ratio === 'auto' ? 'Oran sıfırlandı' : `Oran uygulandı: ${ratio} ✓`);
+  };
+
   // Interactive DOM Breadcrumb Trail at bottom of artboard
   const renderBreadcrumb = (comp) => {
     const trail = document.getElementById('v-bc-trail');
@@ -990,21 +1175,32 @@ export function createVisualStudio({
     const parentW = el?.parentElement?.getBoundingClientRect?.().width || 0;
     const elW = el?.getBoundingClientRect?.().width || 0;
     const elH = el?.getBoundingClientRect?.().height || 0;
-    const imgWidthPct = (() => {
-      const sw = String(style.width || '');
-      if (sw.endsWith('%')) return Math.min(100, Math.max(15, Math.round(parseFloat(sw) || 100)));
-      if (parentW > 20 && elW > 10) return Math.min(100, Math.max(15, Math.round((elW / parentW) * 100)));
-      return 100;
-    })();
-    const imgHeightPx = Math.min(560, Math.max(80, Math.round(parsePx(style.height || cs?.height, elH || 220))));
+    const imgWidthPct = getElementWidthPct(comp);
+    const imgHeightPx = Math.min(720, Math.max(80, Math.round(parsePx(style.height || cs?.height, elH || 220))));
     const imgFit = String(style['object-fit'] || cs?.objectFit || 'cover');
+    const alignState = getElementAlignState(comp);
+    const marTopPx = Math.min(120, Math.max(0, Math.round(parsePx(style['margin-top'] || cs?.marginTop, 0))));
+    const marBotPx = Math.min(120, Math.max(0, Math.round(parsePx(style['margin-bottom'] || cs?.marginBottom, 0))));
+    const isTopFlowSection = ['section', 'header', 'footer', 'nav'].includes(tag) || classes.includes('tv-wrap');
+    const supportsAspect = Boolean(videoBoxComp || mapBoxComp || isImg || classes.some((c) => ['tv-card', 'tv-box'].includes(c)));
+    const curRatio = String(style['aspect-ratio'] || '').replace(/\s+/g, '');
+    const headPillTag = compareComp ? 'kıyasla' : videoBoxComp ? 'video' : mapBoxComp ? 'harita' : audioBoxComp ? 'ses' : tag;
+    const headTitle = compareComp
+      ? 'Sürgülü Öncesi / Sonrası'
+      : videoBoxComp
+        ? 'Canlı Video (YouTube / Vimeo)'
+        : mapBoxComp
+          ? 'Canlı Google Harita'
+          : audioBoxComp
+            ? 'Ses / Podcast Oynatıcı'
+            : label;
 
     host.innerHTML = `
       <div class="ei-card">
         <div class="ei-sel-head">
           <div>
-            <span class="ei-tag-pill">&lt;${compareComp ? 'kıyasla' : tag}&gt;</span>
-            <strong>${compareComp ? 'Sürgülü Öncesi / Sonrası' : label}</strong>
+            <span class="ei-tag-pill">&lt;${headPillTag}&gt;</span>
+            <strong>${headTitle}</strong>
           </div>
           <div class="ei-act-row">
             ${isContainerLike ? `<button type="button" class="mini-icon-btn ei-add-inside-btn" data-ei-act="insert-inside" title="Bu kutunun içine doğrudan öğe/görsel ekle (ekstra div sarmalamadan)">+</button>` : ''}
@@ -1266,9 +1462,61 @@ export function createVisualStudio({
             : ''
         }
 
+        ${
+          !isTopFlowSection && !compareComp
+            ? `<div class="ei-field ei-field-highlight">
+                <div class="ei-row-between">
+                  <span>Hizalama &amp; Boyut (Akıcı)</span>
+                  <span class="ei-iso-tag" title="Tüm ekran boyutlarında (1440px dahil) birebir aynı hizalanır">1:1 Canlı ✓</span>
+                </div>
+                <div class="ei-mini-grid-4">
+                  <button type="button" class="ei-seg${alignState === 'left' ? ' is-active' : ''}" data-ei-balign="left" title="Sola hizala">⇤ Sol</button>
+                  <button type="button" class="ei-seg${alignState === 'center' ? ' is-active' : ''}" data-ei-balign="center" title="Sayfada tam ortala (canlıda da tam ortalı kalır)">≡ Orta</button>
+                  <button type="button" class="ei-seg${alignState === 'right' ? ' is-active' : ''}" data-ei-balign="right" title="Sağa hizala">Sağ ⇥</button>
+                  <button type="button" class="ei-seg${alignState === 'full' ? ' is-active' : ''}" data-ei-balign="full" title="Tam genişlik (%100)">↔ %100</button>
+                </div>
+                ${
+                  !isImg
+                    ? `<div class="ei-row-between" style="margin-top:4px;"><span>Genişlik</span><code id="ei-el-w-val">${imgWidthPct}%</code></div>
+                       <input id="ei-el-w-range" type="range" min="20" max="100" step="1" value="${imgWidthPct}">
+                       <div class="ei-mini-grid-5">
+                         <button type="button" class="ei-seg" data-ei-width="40%">%40</button>
+                         <button type="button" class="ei-seg" data-ei-width="60%">%60</button>
+                         <button type="button" class="ei-seg" data-ei-width="80%">%80</button>
+                         <button type="button" class="ei-seg" data-ei-width="100%">%100</button>
+                         <button type="button" class="ei-seg" data-ei-width="auto">Oto</button>
+                       </div>
+                       <div class="ei-row-between" style="margin-top:4px;">
+                         <span>Yükseklik</span>
+                         <div style="display:flex;align-items:center;gap:6px;"><code id="ei-el-h-val">${style.height && style.height !== 'auto' ? `${imgHeightPx}px` : 'Oto'}</code><button type="button" class="ei-mini-link" id="ei-el-h-auto">Sıfırla</button></div>
+                       </div>
+                       <input id="ei-el-h-range" type="range" min="100" max="720" step="8" value="${Math.min(720, Math.max(100, imgHeightPx))}">`
+                    : ''
+                }
+                ${
+                  supportsAspect && !isImg
+                    ? `<div class="ei-row-between" style="margin-top:3px;"><span>En / Boy Oranı</span></div>
+                       <div class="ei-mini-grid-6">
+                         <button type="button" class="ei-seg${!curRatio || curRatio === 'auto' ? ' is-active' : ''}" data-ei-ratio="auto">Oto</button>
+                         <button type="button" class="ei-seg${curRatio === '16/9' ? ' is-active' : ''}" data-ei-ratio="16 / 9">16:9</button>
+                         <button type="button" class="ei-seg${curRatio === '21/9' ? ' is-active' : ''}" data-ei-ratio="21 / 9">21:9</button>
+                         <button type="button" class="ei-seg${curRatio === '4/3' ? ' is-active' : ''}" data-ei-ratio="4 / 3">4:3</button>
+                         <button type="button" class="ei-seg${curRatio === '1/1' ? ' is-active' : ''}" data-ei-ratio="1 / 1">1:1</button>
+                         <button type="button" class="ei-seg${curRatio === '9/16' ? ' is-active' : ''}" data-ei-ratio="9 / 16">9:16</button>
+                       </div>`
+                    : ''
+                }
+                <div class="ei-row-between" style="margin-top:4px;"><span>Üst Boşluk</span><code id="ei-mt-val">${marTopPx}px</code></div>
+                <input id="ei-mt-range" type="range" min="0" max="120" step="2" value="${marTopPx}">
+                <div class="ei-row-between"><span>Alt Boşluk</span><code id="ei-mb-val">${marBotPx}px</code></div>
+                <input id="ei-mb-range" type="range" min="0" max="120" step="2" value="${marBotPx}">
+              </div>`
+            : ''
+        }
+
         <div class="ei-field">
           <div class="ei-row-between">
-            <span>Konum, Döndür &amp; Katman</span>
+            <span>İnce Kaydır, Döndür &amp; Katman</span>
             <button type="button" class="ei-mini-link" data-ei-nudge="reset">Sıfırla</button>
           </div>
           <div class="ei-nudge-pad">
@@ -1332,19 +1580,11 @@ export function createVisualStudio({
         </div>
 
         <div class="ei-field">
-          <span>Genişlik, Boşluk &amp; Köşe</span>
-          <div class="ei-mini-grid-4">
-            <button type="button" class="ei-seg" data-ei-width="auto">Oto</button>
-            <button type="button" class="ei-seg" data-ei-width="100%">%100</button>
-            <button type="button" class="ei-seg" data-ei-width="75%">%75</button>
-            <button type="button" class="ei-seg" data-ei-width="50%">%50</button>
-          </div>
+          <span>Köşe Yuvarlaklığı &amp; İç Boşluk</span>
           <div class="ei-row-between" style="margin-top:4px;"><span>Köşe Yuvarlaklığı</span><code id="ei-rad-val">${radiusPx}px</code></div>
           <input id="ei-rad-range" type="range" min="0" max="48" value="${Math.min(48, Math.max(0, radiusPx))}">
           <div class="ei-row-between" style="margin-top:4px;"><span>İç Boşluk (Padding)</span><code id="ei-pad-val">${padPx}px</code></div>
           <input id="ei-pad-range" type="range" min="0" max="80" value="${Math.min(80, Math.max(0, padPx))}">
-          <div class="ei-row-between" style="margin-top:4px;"><span>Üst/Alt Dış Boşluk</span><code id="ei-my-val">${marYPx}px</code></div>
-          <input id="ei-my-range" type="range" min="0" max="80" value="${Math.min(80, Math.max(0, marYPx))}">
         </div>
 
         <div class="ei-field">
@@ -1565,7 +1805,7 @@ export function createVisualStudio({
       return false;
     }
     return (
-      cls.some((c) => ['tv-card', 'tv-box', 'tv-grid-2', 'tv-grid-3', 'tv-grid-4', 'tv-grid-sidebar', 'tv-cta-box'].includes(c)) ||
+      cls.some((c) => ['tv-wrap', 'tv-card', 'tv-box', 'tv-grid-2', 'tv-grid-3', 'tv-grid-4', 'tv-grid-sidebar', 'tv-cta-box'].includes(c)) ||
       (tag === 'div' && comp.components().length > 0 && !comp.components().every((c) => c.is('textnode')))
     );
   };
@@ -1803,6 +2043,102 @@ export function createVisualStudio({
     bar.hidden = false;
   };
 
+  // TUVAL v16.2 — Framer / Canva-Style Floating Quick-Bar right above any selected element!
+  const ensureSelectionQuickbar = () => {
+    const stage = document.querySelector('.artboard-stage');
+    if (!stage) return null;
+    let qb = document.getElementById('tuval-sel-quickbar');
+    if (!qb) {
+      qb = document.createElement('div');
+      qb.id = 'tuval-sel-quickbar';
+      qb.className = 'tv-sel-quickbar';
+      qb.hidden = true;
+      qb.innerHTML = `
+        <button type="button" class="tv-sq-btn" data-sq-align="left" title="Sola Hizala">⇤</button>
+        <button type="button" class="tv-sq-btn" data-sq-align="center" title="Tam Ortala (Canlı 1440px uyumlu)">≡ Orta</button>
+        <button type="button" class="tv-sq-btn" data-sq-align="right" title="Sağa Hizala">⇥</button>
+        <button type="button" class="tv-sq-btn" data-sq-align="full" title="Tam Genişlik (%100)">↔</button>
+        <span class="tv-sq-sep"></span>
+        <button type="button" class="tv-sq-btn" data-sq-step="-10" title="Daralt (-%10)">−</button>
+        <span class="tv-sq-dim" id="tuval-sq-dim">100%</span>
+        <button type="button" class="tv-sq-btn" data-sq-step="10" title="Genişlet (+%10)">+</button>`;
+      stage.appendChild(qb);
+      qb.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sel = editor?.getSelected?.();
+        if (!sel || sel.get?.('type') === 'wrapper') return;
+        const alignBtn = e.target.closest('[data-sq-align]');
+        if (alignBtn) {
+          applyBlockAlignment(sel, alignBtn.dataset.sqAlign);
+          return;
+        }
+        const stepBtn = e.target.closest('[data-sq-step]');
+        if (stepBtn) {
+          const delta = Number(stepBtn.dataset.sqStep) || 0;
+          const nextPct = Math.min(100, Math.max(20, getElementWidthPct(sel) + delta));
+          applyBlockWidthPct(sel, nextPct, { silent: true });
+          renderEasyInspector(sel);
+          return;
+        }
+        const actBtn = e.target.closest('[data-sq-act]');
+        if (actBtn) {
+          applyComponentAction(sel, actBtn.dataset.sqAct);
+          if (actBtn.dataset.sqAct === 'del') hideSelectionQuickbar();
+          else setTimeout(() => updateSelectionQuickbar(editor?.getSelected?.()), 60);
+        }
+      });
+    }
+    return qb;
+  };
+
+  const hideSelectionQuickbar = () => {
+    const qb = document.getElementById('tuval-sel-quickbar');
+    if (qb) qb.hidden = true;
+  };
+
+  const updateSelectionQuickbar = (comp) => {
+    const qb = ensureSelectionQuickbar();
+    const stage = document.querySelector('.artboard-stage');
+    const frameEl = editor?.Canvas?.getFrameEl?.();
+    if (!qb || !stage || !frameEl || !comp || comp.get?.('type') === 'wrapper') {
+      hideSelectionQuickbar();
+      return;
+    }
+    const tag = (comp.get?.('tagName') || '').toLowerCase();
+    const cls = comp.getClasses?.() || [];
+    if (['section', 'header', 'footer', 'nav'].includes(tag) || cls.includes('tv-wrap') || cls.includes('tv-cmp-range')) {
+      hideSelectionQuickbar();
+      return;
+    }
+    const el = comp.getEl?.();
+    if (!el) {
+      hideSelectionQuickbar();
+      return;
+    }
+    const sRect = stage.getBoundingClientRect();
+    const fRect = frameEl.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    if (eRect.width < 12 || eRect.height < 12) {
+      hideSelectionQuickbar();
+      return;
+    }
+    const scaleX = fRect.width / Math.max(1, frameEl.offsetWidth || fRect.width);
+    const scaleY = fRect.height / Math.max(1, frameEl.offsetHeight || fRect.height);
+    const leftX = fRect.left - sRect.left + eRect.left * scaleX;
+    let topY = fRect.top - sRect.top + eRect.top * scaleY - 38;
+    if (topY < 8) topY = fRect.top - sRect.top + eRect.bottom * scaleY + 8;
+    if (topY > sRect.height - 38) topY = Math.max(8, sRect.height - 42);
+    const clampedX = Math.max(10, Math.min(sRect.width - 265, leftX));
+
+    const alignState = getElementAlignState(comp);
+    qb.querySelectorAll('[data-sq-align]').forEach((b) => b.classList.toggle('is-active', b.dataset.sqAlign === alignState));
+    const dimBadge = qb.querySelector('#tuval-sq-dim');
+    if (dimBadge) dimBadge.textContent = `${getElementWidthPct(comp)}%`;
+    qb.style.left = `${Math.round(clampedX)}px`;
+    qb.style.top = `${Math.round(topY)}px`;
+    qb.hidden = false;
+  };
+
   const ensureInit = () => {
     if (initialized && editor) return editor;
     if (typeof window.grapesjs === 'undefined') {
@@ -1840,6 +2176,7 @@ export function createVisualStudio({
       deviceManager: {
         devices: [
           { id: 'desktop', name: 'Masaüstü', width: '' },
+          { id: 'wide', name: 'Geniş 1280px', width: '1280px' },
           { id: 'tablet', name: 'Tablet', width: '768px', widthMedia: '900px' },
           { id: 'mobile', name: 'Mobil', width: '390px', widthMedia: '480px' },
         ],
@@ -1853,16 +2190,18 @@ export function createVisualStudio({
 
     const isDirectResizable = (comp) => {
       if (!comp || comp.get('type') === 'wrapper') return false;
-      if (freeDragOn) return true;
       const tag = (comp.get('tagName') || '').toLowerCase();
-      if (['img', 'iframe', 'video'].includes(tag)) return true;
       const cls = comp.getClasses ? comp.getClasses() : [];
-      return cls.some((c) => ['tv-card', 'tv-box', 'tv-spacer', 'tv-video-frame', 'tv-map-frame', 'tv-btn', 'tv-btn-ghost', 'tv-cta-box'].includes(c));
+      if (['section', 'header', 'footer', 'nav'].includes(tag) || cls.includes('tv-wrap') || cls.includes('tv-nav-in') || cls.includes('tv-cmp-range')) {
+        return false;
+      }
+      if (freeDragOn) return true;
+      return ['img', 'iframe', 'video', 'audio', 'div', 'button', 'a', 'h1', 'h2', 'h3', 'h4', 'p', 'blockquote', 'pre', 'form', 'table', 'ul', 'dialog'].includes(tag);
     };
 
     const RESIZE_HANDLES_CONFIG = {
       tl: 1,
-      tc: 0,
+      tc: 1,
       tr: 1,
       cl: 1,
       cr: 1,
@@ -1883,6 +2222,7 @@ export function createVisualStudio({
       renderBreadcrumb(comp);
       renderEasyInspector(comp);
       updateInlineSectionAdder(getTopLevelSectionComp(comp));
+      updateSelectionQuickbar(comp);
     });
     editor.on('component:deselected', () => {
       hideContextMenu();
@@ -1891,12 +2231,14 @@ export function createVisualStudio({
         renderBreadcrumb(null);
         renderEasyInspector(null);
         hideInlineSectionAdder();
+        hideSelectionQuickbar();
       }
     });
     editor.on('component:resize:start', (ev) => {
       const target = ev?.target || editor.getSelected();
       if (target) ensureUniqueComponentId(target);
       hideInlineSectionAdder();
+      hideSelectionQuickbar();
     });
     editor.on('component:update:components', () => {
       if (initialized) markDirty(false);
@@ -1944,7 +2286,7 @@ export function createVisualStudio({
           if (snapV) {
             const elMidX = rect.left + rect.width / 2;
             const pMidX = pRect.left + pRect.width / 2;
-            if (Math.abs(elMidX - pMidX) <= 7) {
+            if (Math.abs(elMidX - pMidX) <= 14) {
               snapV.style.left = `${Math.round(pMidX)}px`;
               snapV.style.display = 'block';
             } else {
@@ -1954,7 +2296,7 @@ export function createVisualStudio({
           if (snapH) {
             const elMidY = rect.top + rect.height / 2;
             const pMidY = pRect.top + pRect.height / 2;
-            if (Math.abs(elMidY - pMidY) <= 7) {
+            if (Math.abs(elMidY - pMidY) <= 10) {
               snapH.style.top = `${Math.round(pMidY)}px`;
               snapH.style.display = 'block';
             } else {
@@ -1970,26 +2312,79 @@ export function createVisualStudio({
 
     editor.on('component:drag:start', (ev) => {
       ensureTransformableDisplay(ev?.target || editor.getSelected());
+      hideSelectionQuickbar();
     });
     editor.on('component:drag', (ev) => {
       const target = ev?.target || editor.getSelected();
       ensureTransformableDisplay(target);
       updateCanvasOverlayHud(target, { showSnap: true });
     });
-    editor.on('component:drag:end', () => {
+    editor.on('component:drag:end', (ev) => {
       hideCanvasOverlayHud();
+      const target = ev?.target || editor.getSelected();
+      // Magnetic Horizontal Center Snap: releasing near parent midpoint cleanly centers with responsive margin:0 auto (1:1 parity on 1440px live preview!)
+      try {
+        const el = target?.getEl?.();
+        if (el && el.parentElement) {
+          const rect = el.getBoundingClientRect();
+          const pRect = el.parentElement.getBoundingClientRect();
+          const diffX = Math.abs(rect.left + rect.width / 2 - (pRect.left + pRect.width / 2));
+          const st = target.getStyle?.() || {};
+          const curTr = parseTranslateXY(st.transform || '');
+          if (diffX <= 14 && (curTr.x !== 0 || st.position === 'absolute')) {
+            const curDeg = parseRotateDeg(st.transform || '');
+            if (st.position === 'absolute') {
+              target.removeStyle('position');
+              target.removeStyle('left');
+              target.removeStyle('top');
+            }
+            setTransformXYDeg(target, 0, curTr.y, curDeg);
+            target.addStyle({ 'margin-left': 'auto', 'margin-right': 'auto' });
+            showToast('Tam ortaya mıknatıslandı (1440px uyumlu) ⌖');
+          }
+        }
+      } catch {}
       if (initialized) {
         renderEasyInspector(editor.getSelected());
+        updateSelectionQuickbar(editor.getSelected());
         markDirty(false);
       }
     });
     editor.on('component:resize', (ev) => {
       updateCanvasOverlayHud(ev?.target || editor.getSelected(), { showSnap: false });
     });
-    editor.on('component:resize:end', () => {
+    editor.on('component:resize:end', (ev) => {
       hideCanvasOverlayHud();
+      const target = ev?.target || editor.getSelected();
+      // Convert fixed px width written by GrapesJS resizer into responsive % width so Studio & 1440px Live Preview match 1:1!
+      try {
+        const el = target?.getEl?.();
+        const st = target?.getStyle?.() || {};
+        if (target && el && el.parentElement && typeof st.width === 'string' && st.width.endsWith('px')) {
+          const pW = getParentContentWidth(el);
+          const eW = el.getBoundingClientRect().width || 0;
+          if (pW > 80 && eW > 24) {
+            const pct = Math.min(100, Math.max(15, Math.round((eW / pW) * 100)));
+            const cls = target.getClasses?.() || [];
+            const next = { width: `${pct}%`, 'max-width': '100%' };
+            if (cls.includes('tv-video-frame')) {
+              next['padding-bottom'] = '0px';
+              if (!st['aspect-ratio'] || st['aspect-ratio'] === '16 / 9') {
+                next.height = 'auto';
+                next['aspect-ratio'] = '16 / 9';
+              }
+            }
+            if (!st['margin-left'] && !st['margin-right']) {
+              next['margin-left'] = 'auto';
+              next['margin-right'] = 'auto';
+            }
+            target.addStyle(next);
+          }
+        }
+      } catch {}
       if (initialized) {
         renderEasyInspector(editor.getSelected());
+        updateSelectionQuickbar(editor.getSelected());
         markDirty(false);
       }
     });
@@ -2010,8 +2405,10 @@ export function createVisualStudio({
           #tv-drop-box { position: fixed; border: 2px dashed #4c74ff; background: rgba(76,116,255,0.09); z-index: 99998; pointer-events: none; display: none; border-radius: 12px; }
           #tv-drop-box::after { content: '+ Kutunun İçine Bırak'; position: absolute; top: 8px; right: 8px; background: #4c74ff; color: #ffffff; font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 10px; border-radius: 99px; box-shadow: 0 4px 12px rgba(76,116,255,0.35); }
           #tv-snap-v { position: fixed; top: 0; bottom: 0; width: 1.5px; background: #ff2e63; z-index: 99997; pointer-events: none; display: none; }
+          #tv-snap-v::after { content: 'ORTA'; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #ff2e63; color: #fff; font: 700 9px/1 'JetBrains Mono', monospace; padding: 3px 6px; border-radius: 99px; }
           #tv-snap-h { position: fixed; left: 0; right: 0; height: 1.5px; background: #ff2e63; z-index: 99997; pointer-events: none; display: none; }
           #tv-dim-hud { position: fixed; transform: translateX(-50%); background: rgba(14, 15, 20, 0.94); color: #f8fafc; border: 1px solid rgba(76, 116, 255, 0.45); font: 700 11px/1 'JetBrains Mono', monospace; padding: 5px 9px; border-radius: 7px; z-index: 99999; pointer-events: none; display: none; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.38); }
+          .tv-video-frame iframe, .tv-map-frame iframe { pointer-events: none !important; }
         `;
         frameDoc.head.appendChild(st);
       }
@@ -2034,6 +2431,8 @@ export function createVisualStudio({
       });
       frameDoc.defaultView?.addEventListener('scroll', () => {
         if (inlineHoveredSec) updateInlineSectionAdder(inlineHoveredSec);
+        const sel = editor?.getSelected?.();
+        if (sel) updateSelectionQuickbar(sel);
       }, { passive: true });
       const ensureOverlayEl = (id) => {
         let el = frameDoc.getElementById(id);
@@ -2280,10 +2679,21 @@ export function createVisualStudio({
         target = Array.isArray(added) ? added[0] : added;
       } else if (tComp.parent()) {
         const parent = tComp.parent();
-        const at = dropPlan.mode === 'before' ? Math.max(0, tComp.index()) : tComp.index() + 1;
-        const cleanHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock, targetParent: parent });
-        const added = parent.components().add(cleanHtml, { at });
-        target = Array.isArray(added) ? added[0] : added;
+        const isWrapInSection =
+          !isSectionBlock &&
+          (tComp.getClasses?.() || []).includes('tv-wrap') &&
+          (parent.get?.('tagName') || '').toLowerCase() === 'section';
+        if (isWrapInSection) {
+          const cleanHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock: false, targetParent: tComp });
+          const at = dropPlan.mode === 'before' ? 0 : tComp.components().length;
+          const added = tComp.components().add(cleanHtml, { at });
+          target = Array.isArray(added) ? added[0] : added;
+        } else {
+          const at = dropPlan.mode === 'before' ? Math.max(0, tComp.index()) : tComp.index() + 1;
+          const cleanHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock, targetParent: parent });
+          const added = parent.components().add(cleanHtml, { at });
+          target = Array.isArray(added) ? added[0] : added;
+        }
       }
     }
 
@@ -2364,7 +2774,11 @@ export function createVisualStudio({
     }
 
     if (target) {
-      // If a non-section element still landed inside a single-child .tv-wrap, auto-select the real inner element instead of the wrapper div!
+      // If a non-section element landed inside <section><div class="tv-wrap"><widget>, auto-select the real inner widget so Quick-Bar & resize handles open immediately!
+      if (!isSectionBlock && (target.get?.('tagName') || '').toLowerCase() === 'section') {
+        const innerFocus = target.find?.('.tv-video-frame, .tv-map-frame, .tv-audio-box, .tv-slider-cmp, .tv-card, img')?.[0];
+        if (innerFocus) target = innerFocus;
+      }
       if (!isSectionBlock && (target.getClasses?.() || []).includes('tv-wrap') && target.components?.().length === 1) {
         target = target.components().at(0);
       }
@@ -3996,13 +4410,32 @@ export function createVisualStudio({
         return;
       }
 
+      // Block Responsive Alignment (Sol / Orta / Sağ / %100) — 1:1 Parity on Studio & 1440px Live Preview!
+      const bAlignBtn = e.target.closest('[data-ei-balign]');
+      if (bAlignBtn) {
+        applyBlockAlignment(comp, bAlignBtn.dataset.eiBalign);
+        return;
+      }
+
+      // Block Aspect Ratio Presets (Oto / 16:9 / 21:9 / 4:3 / 1:1 / 9:16 Shorts)
+      const blockRatioBtn = e.target.closest('[data-ei-ratio]');
+      if (blockRatioBtn) {
+        applyBlockAspectRatio(comp, blockRatioBtn.dataset.eiRatio);
+        return;
+      }
+
+      // Height Auto Reset
+      if (e.target.closest('#ei-el-h-auto')) {
+        applyBlockHeightPx(comp, 'auto');
+        return;
+      }
+
       // Width Preset Buttons
       const wBtn = e.target.closest('[data-ei-width]');
       if (wBtn) {
         const w = wBtn.dataset.eiWidth;
-        if (w === 'auto') comp.removeStyle('width');
-        else comp.addStyle({ width: w });
-        markDirty(false);
+        if (w === 'auto') applyBlockWidthPct(comp, 'auto');
+        else applyBlockWidthPct(comp, parseInt(w, 10) || 100);
         return;
       }
 
@@ -4203,6 +4636,26 @@ export function createVisualStudio({
         comp.addStyle({ 'border-radius': `${t.value}px` });
         const lbl = document.getElementById('ei-rad-val');
         if (lbl) lbl.textContent = `${t.value}px`;
+        markDirty(false);
+      } else if (t.id === 'ei-el-w-range') {
+        applyBlockWidthPct(comp, Number(t.value) || 100, { silent: true });
+      } else if (t.id === 'ei-el-h-range') {
+        applyBlockHeightPx(comp, Number(t.value) || 360);
+      } else if (t.id === 'ei-mt-range') {
+        ensureUniqueComponentId(comp);
+        const px = Math.min(120, Math.max(0, Number(t.value) || 0));
+        comp.addStyle({ 'margin-top': `${px}px` });
+        const lbl = document.getElementById('ei-mt-val');
+        if (lbl) lbl.textContent = `${px}px`;
+        updateSelectionQuickbar(comp);
+        markDirty(false);
+      } else if (t.id === 'ei-mb-range') {
+        ensureUniqueComponentId(comp);
+        const px = Math.min(120, Math.max(0, Number(t.value) || 0));
+        comp.addStyle({ 'margin-bottom': `${px}px` });
+        const lbl = document.getElementById('ei-mb-val');
+        if (lbl) lbl.textContent = `${px}px`;
+        updateSelectionQuickbar(comp);
         markDirty(false);
       } else if (t.id === 'ei-pad-range') {
         comp.addStyle({ padding: `${t.value}px` });
@@ -4430,21 +4883,52 @@ export function createVisualStudio({
       insertBlockById(card.dataset.qiBlock, plan);
     });
 
+    const applyWideFitZoom = (ed) => {
+      const stage = document.querySelector('.artboard-stage');
+      const avail = Math.max(480, (stage?.clientWidth || 820) - 20);
+      const fitPct = Math.max(48, Math.min(100, Math.floor((avail / 1280) * 100)));
+      ed.Canvas?.setZoom?.(fitPct);
+      const dim = document.getElementById('v-artboard-dim');
+      if (dim) dim.textContent = `Geniş 1280px · ${fitPct}%`;
+    };
+
     const devBtns = [...document.querySelectorAll('[data-vdev]')];
     devBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const ed = ensureInit();
         if (!ed) return;
-        ed.setDevice(btn.dataset.vdev);
+        const dev = btn.dataset.vdev;
+        ed.setDevice(dev);
         devBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-        updateArtboardMeta(btn.dataset.vdev);
+        if (dev === 'wide') {
+          applyWideFitZoom(ed);
+          const zSel = document.getElementById('v-canvas-zoom');
+          if (zSel) zSel.value = 'fit1280';
+        } else {
+          ed.Canvas?.setZoom?.(100);
+          const zSel = document.getElementById('v-canvas-zoom');
+          if (zSel) zSel.value = '1';
+          updateArtboardMeta(dev);
+        }
+        setTimeout(() => updateSelectionQuickbar(ed.getSelected?.()), 80);
       });
     });
 
-    // Figma-style Canvas Zoom selector (%75 / %90 / %100 / %115)
+    // Figma-style Canvas Zoom selector (Sığdır 1280px / %75 / %90 / %100 / %115)
     document.getElementById('v-canvas-zoom')?.addEventListener('change', (e) => {
       const ed = ensureInit();
       if (!ed) return;
+      if (e.target.value === 'fit1280') {
+        ed.setDevice('wide');
+        devBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.vdev === 'wide'));
+        applyWideFitZoom(ed);
+        setTimeout(() => updateSelectionQuickbar(ed.getSelected?.()), 80);
+        return;
+      }
+      if (ed.getDevice?.() === 'wide') {
+        ed.setDevice('desktop');
+        devBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.vdev === 'desktop'));
+      }
       const z = Math.max(0.5, Math.min(1.5, Number(e.target.value) || 1));
       ed.Canvas?.setZoom?.(Math.round(z * 100));
       const dim = document.getElementById('v-artboard-dim');
@@ -4452,6 +4936,7 @@ export function createVisualStudio({
         const devPart = (dim.textContent || 'Masaüstü').split('·')[0].trim();
         dim.textContent = `${devPart} · ${Math.round(z * 100)}%`;
       }
+      setTimeout(() => updateSelectionQuickbar(ed.getSelected?.()), 80);
     });
 
     document.getElementById('v-undo-btn')?.addEventListener('click', () => ensureInit()?.UndoManager.undo());

@@ -1081,20 +1081,26 @@
   box-shadow: 0 0 0 1px rgba(76, 116, 255, 0.25) !important;
 }
 .gjs-resizer-h {
-  width: 10px !important;
-  height: 10px !important;
+  width: 11px !important;
+  height: 11px !important;
   border-radius: 999px !important;
   background: #ffffff !important;
   border: 2px solid #4c74ff !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36) !important;
+  transition: transform 120ms ease, background 120ms ease !important;
 }
-.gjs-resizer-h-tl { margin: -5px 0 0 -5px !important; }
-.gjs-resizer-h-tr { margin: -5px -5px 0 0 !important; }
-.gjs-resizer-h-bl { margin: 0 0 -5px -5px !important; }
-.gjs-resizer-h-br { margin: 0 -5px -5px 0 !important; }
-.gjs-resizer-h-cl { margin: -5px 0 0 -5px !important; }
-.gjs-resizer-h-cr { margin: -5px -5px 0 0 !important; }
-.gjs-resizer-h-bc { margin: 0 0 -5px -5px !important; }
+.gjs-resizer-h:hover {
+  transform: scale(1.24) !important;
+  background: #4c74ff !important;
+}
+.gjs-resizer-h-tl { margin: -5.5px 0 0 -5.5px !important; }
+.gjs-resizer-h-tc { margin: -5.5px 0 0 -5.5px !important; }
+.gjs-resizer-h-tr { margin: -5.5px -5.5px 0 0 !important; }
+.gjs-resizer-h-bl { margin: 0 0 -5.5px -5.5px !important; }
+.gjs-resizer-h-br { margin: 0 -5.5px -5.5px 0 !important; }
+.gjs-resizer-h-cl { margin: -5.5px 0 0 -5.5px !important; }
+.gjs-resizer-h-cr { margin: -5.5px -5.5px 0 0 !important; }
+.gjs-resizer-h-bc { margin: 0 0 -5.5px -5.5px !important; }
 
 #gjs-styles .gjs-sm-sector, #gjs-traits .gjs-trt-traits, #gjs-layers .gjs-layers { font-family: var(--font-ui) !important; color: var(--ink-2) !important; }
 #gjs-styles .gjs-sm-sector-title { background: var(--bg-surface) !important; color: var(--ink) !important; font-size: 0.74rem !important; font-weight: 700 !important; border-radius: 9px; border: 1px solid var(--border) !important; margin-bottom: 5px; }
@@ -2051,4 +2057,89 @@
   .polish-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   TUVAL v16.2 — Floating Selection Quick-Bar & Universal Alignment / Size UI
+   ========================================================================== */
+.tv-sel-quickbar {
+  position: absolute;
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background: rgba(13, 15, 22, 0.94);
+  border: 1px solid rgba(99, 134, 255, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.46), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+  user-select: none;
+  max-width: calc(100% - 20px);
+}
+.tv-sel-quickbar[hidden] {
+  display: none !important;
+}
+.tv-sq-btn {
+  height: 25px;
+  min-width: 26px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: #dbe4f8;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: background 120ms ease, color 120ms ease;
+}
+.tv-sq-btn:hover {
+  background: rgba(76, 116, 255, 0.24);
+  color: #ffffff;
+}
+.tv-sq-btn.is-active {
+  background: #4c74ff;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(76, 116, 255, 0.45);
+}
+.tv-sq-btn.is-del:hover {
+  background: rgba(239, 68, 68, 0.28);
+  color: #fca5a5;
+}
+.tv-sq-sep {
+  width: 1px;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+.tv-sq-dim {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #93b4ff;
+  padding: 0 5px;
+  white-space: nowrap;
+}
+.ei-mini-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.ei-mini-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.ei-align-note {
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
 }

@@ -277,9 +277,9 @@ img { max-width: 100%; }
 .tv-cover-hero { padding-top: 84px; padding-bottom: 84px; background-size: cover; background-position: center; text-align: center; }
 .tv-cover-in { max-width: 720px; margin: 0 auto; }
 .tv-logo-strip { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; color: ${v.muted}; font-weight: 800; letter-spacing: 0.08em; font-size: 0.92rem; opacity: 0.78; }
-.tv-video-frame { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: #0e0e0d; }
-.tv-video-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-.tv-map-frame { width: 100%; height: 360px; overflow: hidden; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: ${v.surface}; }
+.tv-video-frame { position: relative; display: block; width: 100%; max-width: 1060px; aspect-ratio: 16 / 9; height: auto; margin-left: auto; margin-right: auto; overflow: hidden; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: #0e0e0d; }
+.tv-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.tv-map-frame { position: relative; display: block; width: 100%; max-width: 1060px; height: 380px; margin-left: auto; margin-right: auto; overflow: hidden; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: ${v.surface}; }
 .tv-map-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 .tv-progress-box { width: 100%; }
 .tv-progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; margin-bottom: 7px; color: ${v.ink}; }
@@ -308,7 +308,7 @@ img { max-width: 100%; }
 .tv-card { padding-top: 22px; padding-bottom: 22px; padding-left: 22px; padding-right: 22px; border-radius: ${v.radius}; background-color: ${v.surface}; border-width: 1px; border-style: solid; border-color: ${v.border}; color: ${v.ink}; }
 .tv-card h3 { margin-top: 0; margin-bottom: 8px; font-size: 1.05rem; color: ${v.ink}; }
 .tv-card p { margin-top: 0; margin-bottom: 0; color: ${v.muted}; font-size: 0.9rem; }
-.tv-photo { width: 100%; height: auto; display: block; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; object-fit: cover; }
+.tv-photo { width: 100%; max-width: 100%; height: auto; display: block; margin-left: auto; margin-right: auto; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; object-fit: cover; }
 .tv-card-img { width: 100%; height: 185px; object-fit: cover; border-radius: ${v.radius}; margin-bottom: 14px; display: block; border-width: 1px; border-style: solid; border-color: ${v.border}; }
 .tv-avatar { width: 104px; height: 104px; border-radius: 999px; object-fit: cover; border-width: 3px; border-style: solid; border-color: ${v.accent}; display: block; }
 .tv-avatar-lg { width: 228px; height: 228px; max-width: 100%; border-radius: 22px; object-fit: cover; border-width: 2px; border-style: solid; border-color: ${v.border}; display: block; margin: 0 auto; }
