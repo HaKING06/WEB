@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="0 kodla fotoğraflı CV & çok sayfalı site tasarla veya Monaco IDE + Mock API ile geliştir. %100 ücretsiz.">
   <meta name="twitter:image" content="https://web.haking.tr/assets/images/brand/og-web.png">
 
-  <meta name="theme-color" content="#141413">
+  <meta name="theme-color" content="#0c0d10">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/images/brand/logo-64.png?v=20261130-4">
@@ -35,10 +35,10 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/vendor/grapes.min.css">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261205-2">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261205-2">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261205-2">
-  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261205-2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261205-3">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261205-3">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261205-3">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261205-3">
 
   <script src="assets/js/theme-init.js"></script>
 
@@ -54,7 +54,7 @@
   <script src="assets/vendor/prettier-postcss.js" defer></script>
   <script src="assets/vendor/prettier-babel.js" defer></script>
   <script src="assets/vendor/prettier-estree.js" defer></script>
-  <script type="module" src="assets/js/main.js?v=20261205-2"></script>
+  <script type="module" src="assets/js/main.js?v=20261205-3"></script>
 
   <script type="application/ld+json">
   {
@@ -618,7 +618,7 @@
               <button type="button" class="tbtn tbtn-xs hide-sm" id="xray-btn" title="CSS Izgara & Kutu Röntgeni">Röntgen</button>
               <label for="vision-select" class="sr-only">Görme ve renk körlüğü simülatörü</label>
               <select id="vision-select" class="zoom-select hide-lg" title="Renk Körlüğü & Erişilebilirlik Simülatörü">
-                <option value="normal" selected>Görüş: Normal</option>
+                <option value="normal" selected>Normal</option>
                 <option value="protanopia">Protanopi</option>
                 <option value="deuteranopia">Deuteranopi</option>
                 <option value="tritanopia">Tritanopi</option>
@@ -999,6 +999,7 @@ console.log('Gelen ürünler:', urunler);</pre>
   <!-- Floating Canvas Right-Click Context Menu -->
   <div class="canvas-ctx-menu" id="canvas-ctx-menu" role="menu" hidden>
     <button type="button" class="ctx-item" data-ctx-act="parent"><span>Üst Kutuyu Seç</span><kbd>Esc</kbd></button>
+    <button type="button" class="ctx-item" data-ctx-act="insert-inside"><span>+ İçine Öğe / Görsel Ekle...</span><kbd>I</kbd></button>
     <button type="button" class="ctx-item" data-ctx-act="insert-after"><span>+ Altına Bölüm Ekle...</span><kbd>+</kbd></button>
     <div class="ctx-sep"></div>
     <button type="button" class="ctx-item" data-ctx-act="dup"><span>Çoğalt</span><kbd>Ctrl+D</kbd></button>
@@ -1042,7 +1043,14 @@ console.log('Gelen ürünler:', urunler);</pre>
         <button type="button" class="mini-icon-btn" id="quick-insert-close-btn" aria-label="Kapat">✕</button>
       </div>
       <div class="media-modal-body">
-        <input id="qi-search" class="panel-search" type="search" placeholder="Bölüm, sütun, video, harita veya form ara...">
+        <input id="qi-search" class="panel-search" type="search" placeholder="Bölüm, sütun, görsel, buton, video veya harita ara...">
+        <div class="media-cat-bar" id="qi-cat-bar" role="tablist">
+          <button type="button" class="vblock-cat-btn is-active" data-qi-cat="all">Tümü</button>
+          <button type="button" class="vblock-cat-btn" data-qi-cat="sections">Bölümler</button>
+          <button type="button" class="vblock-cat-btn" data-qi-cat="layout">Düzen</button>
+          <button type="button" class="vblock-cat-btn" data-qi-cat="elements">Öğeler</button>
+          <button type="button" class="vblock-cat-btn" data-qi-cat="media">Medya &amp; Canlı</button>
+        </div>
         <div class="qi-grid" id="qi-grid"></div>
       </div>
     </div>

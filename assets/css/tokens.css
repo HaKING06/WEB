@@ -1,27 +1,28 @@
 /* ==========================================================================
-   TUVAL (web.haking.tr) — Non-AI Swiss Industrial Design Tokens
-   Matte Graphite + Archival Drafting Paper + Swiss Cobalt + Signal Vermilion
-   Zero purple, zero cyber-slate, zero neon cyan glow.
+   TUVAL v15.0 (web.haking.tr) — Flagship Obsidian & Alabaster Studio Tokens
+   Linear / Framer / Raycast Precision Surfaces + Swiss Cobalt Accent
    ========================================================================== */
 
 :root {
-  --bg: #141413;
-  --bg-panel: #1b1b19;
-  --bg-editor: #121211;
-  --bg-surface: #242421;
-  --bg-elevated: #2e2e2a;
+  --bg: #0c0d10;
+  --bg-panel: #121419;
+  --bg-editor: #0e0f13;
+  --bg-surface: #181b22;
+  --bg-elevated: #212530;
+  --bg-glass: rgba(18, 20, 25, 0.84);
+  --rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-  --ink: #f5f3ec;
-  --ink-2: #d6d3c9;
-  --ink-muted: #928f85;
+  --ink: #f3f5f9;
+  --ink-2: #cbd2df;
+  --ink-muted: #848d9f;
 
-  --border: rgba(245, 243, 236, 0.11);
-  --border-strong: rgba(245, 243, 236, 0.22);
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.145);
 
-  /* Primary Architectural Accent: Swiss Cobalt Ultramarine */
-  --accent: #3b63ff;
-  --accent-hover: #5376ff;
-  --accent-soft: rgba(59, 99, 255, 0.16);
+  /* Primary Architectural Accent: Luminous Swiss Cobalt */
+  --accent: #4c74ff;
+  --accent-hover: #6488ff;
+  --accent-soft: rgba(76, 116, 255, 0.16);
   --accent-ink: #ffffff;
 
   /* Compatibility aliases so every IDE component shares Swiss Cobalt */
@@ -31,64 +32,71 @@
   --cyan-ink: var(--accent-ink);
 
   /* Tactile Hardware Accents */
-  --signal: #e85d2a;
-  --signal-soft: rgba(232, 93, 42, 0.15);
+  --signal: #f06232;
+  --signal-soft: rgba(240, 98, 50, 0.16);
 
-  --run: #1f925c;
-  --run-hover: #25a86b;
-  --run-soft: rgba(31, 146, 92, 0.16);
+  --run: #16b364;
+  --run-hover: #1fd178;
+  --run-soft: rgba(22, 179, 100, 0.16);
 
-  --warn: #d98218;
-  --warn-soft: rgba(217, 130, 24, 0.15);
+  --warn: #e59320;
+  --warn-soft: rgba(229, 147, 32, 0.16);
 
-  --danger: #dc4a3d;
-  --danger-soft: rgba(220, 74, 61, 0.16);
+  --danger: #eb4d4b;
+  --danger-soft: rgba(235, 77, 75, 0.16);
 
   --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
 
-  --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.56);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 26px 70px rgba(0, 0, 0, 0.62);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --topbar-h: 52px;
+  --topbar-h: 48px;
   --statusbar-h: 28px;
 }
 
 [data-theme='light'] {
-  --bg: #efede6;
-  --bg-panel: #f9f8f4;
-  --bg-editor: #ffffff;
-  --bg-surface: #e8e5dc;
-  --bg-elevated: #dcd8cc;
+  --bg: #eef1f6;
+  --bg-panel: #ffffff;
+  --bg-editor: #fafbfc;
+  --bg-surface: #f3f5f9;
+  --bg-elevated: #e6eaf2;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
-  --ink: #171715;
-  --ink-2: #3b3a35;
-  --ink-muted: #6c6960;
+  --ink: #11141c;
+  --ink-2: #394150;
+  --ink-muted: #687387;
 
-  --border: rgba(23, 23, 21, 0.12);
-  --border-strong: rgba(23, 23, 21, 0.24);
+  --border: rgba(15, 23, 42, 0.085);
+  --border-strong: rgba(15, 23, 42, 0.16);
 
-  --accent: #244fe6;
-  --accent-hover: #1b41c7;
-  --accent-soft: rgba(36, 79, 230, 0.11);
+  --accent: #2f5bff;
+  --accent-hover: #1e46db;
+  --accent-soft: rgba(47, 91, 255, 0.11);
   --accent-ink: #ffffff;
 
-  --signal: #d6491a;
-  --signal-soft: rgba(214, 73, 26, 0.12);
+  --signal: #dc4c1e;
+  --signal-soft: rgba(220, 76, 30, 0.12);
 
-  --run: #17784b;
-  --run-hover: #13633e;
-  --run-soft: rgba(23, 120, 75, 0.12);
+  --run: #138a51;
+  --run-hover: #0e7242;
+  --run-soft: rgba(19, 138, 81, 0.12);
 
-  --warn: #b46209;
-  --warn-soft: rgba(180, 98, 9, 0.12);
+  --warn: #b8660a;
+  --warn-soft: rgba(184, 102, 10, 0.12);
 
-  --danger: #c6362b;
-  --danger-soft: rgba(198, 54, 43, 0.12);
+  --danger: #d13830;
+  --danger-soft: rgba(209, 56, 48, 0.12);
 
-  --shadow-lg: 0 18px 42px rgba(23, 23, 21, 0.14);
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.16);
 }

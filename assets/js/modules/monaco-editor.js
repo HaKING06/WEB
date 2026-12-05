@@ -650,14 +650,14 @@ function defineThemes(monaco) {
       { token: 'attribute.value', foreground: '6ee7b7' },
     ],
     colors: {
-      'editor.background': '#121211',
-      'editor.foreground': '#f5f3ec',
-      'editor.lineHighlightBackground': '#1c1c1a',
-      'editorLineNumber.foreground': '#605e56',
-      'editorLineNumber.activeForeground': '#446dff',
-      'editorCursor.foreground': '#e85d2a',
-      'editor.selectionBackground': '#3b63ff38',
-      'editorGutter.background': '#171715',
+      'editor.background': '#0e0f13',
+      'editor.foreground': '#f2f4f8',
+      'editor.lineHighlightBackground': '#171921',
+      'editorLineNumber.foreground': '#565c6e',
+      'editorLineNumber.activeForeground': '#6588ff',
+      'editorCursor.foreground': '#6588ff',
+      'editor.selectionBackground': '#4c74ff3d',
+      'editorGutter.background': '#111217',
     },
   });
 
@@ -672,12 +672,12 @@ function defineThemes(monaco) {
       { token: 'attribute.name', foreground: '9a5708' },
     ],
     colors: {
-      'editor.background': '#ffffff',
-      'editor.foreground': '#171715',
-      'editor.lineHighlightBackground': '#f5f3ec',
-      'editorLineNumber.activeForeground': '#244fe6',
-      'editorCursor.foreground': '#d6491a',
-      'editorGutter.background': '#f9f8f4',
+      'editor.background': '#fafbfc',
+      'editor.foreground': '#141720',
+      'editor.lineHighlightBackground': '#f0f3f8',
+      'editorLineNumber.activeForeground': '#2f5bff',
+      'editorCursor.foreground': '#2f5bff',
+      'editorGutter.background': '#f4f6fa',
     },
   });
 }

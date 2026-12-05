@@ -270,6 +270,47 @@ export function createVisualStudio({
   let mediaModalCtx = { mode: 'insert', targetComp: null };
   let mediaCatFilter = 'Tümü';
   let activeDropPlan = null;
+  let pendingInsertPlan = null;
+  let qiCatFilter = 'all';
+  let inlineHoveredSec = null;
+  let uidSeq = 1;
+
+  // Guarantee every component has a unique DOM id so resizing/styling NEVER bleeds to sibling images/cards sharing .tv-card-img or .tv-photo!
+  const ensureUniqueComponentId = (comp) => {
+    if (!comp || comp.get?.('type') === 'wrapper') return '';
+    try {
+      const doc = editor?.Canvas?.getDocument?.();
+      let curId = comp.getId?.() || comp.getAttributes?.()?.id || '';
+      const isDuplicate =
+        Boolean(curId && doc) &&
+        doc.querySelectorAll(`[id="${curId.replace(/"/g, '\\"')}"]`).length > 1;
+      if (!curId || isDuplicate) {
+        curId = `i${Date.now().toString(36).slice(-4)}${(uidSeq++).toString(36)}`;
+        comp.setId?.(curId);
+        comp.addAttributes?.({ id: curId });
+      }
+      return curId;
+    } catch {
+      return '';
+    }
+  };
+
+  const dedupeComponentTreeIds = (rootComp) => {
+    if (!rootComp) return;
+    const walk = (c) => {
+      if (!c || c.get?.('type') === 'textnode') return;
+      const newId = `i${Date.now().toString(36).slice(-4)}${(uidSeq++).toString(36)}`;
+      try {
+        c.setId?.(newId);
+        c.addAttributes?.({ id: newId });
+      } catch {}
+      const kids = c.components?.();
+      if (kids) {
+        for (let i = 0; i < kids.length; i++) walk(kids.at(i));
+      }
+    };
+    walk(rootComp);
+  };
 
   // Multi-Page Site State (Ana Sayfa + unlimited sub-pages, 2-way synced with Code IDE!)
   let pages = [{ id: 'index', title: 'Ana Sayfa', filename: 'index.html', html: VISUAL_TEMPLATES[0].html, css: '' }];
@@ -735,7 +776,9 @@ export function createVisualStudio({
       if (parent && parent.get('type') !== 'wrapper') ed.select(parent);
       else ed.select(null);
     } else if (act === 'insert-after') {
-      openQuickInsertModal();
+      openQuickInsertModal({ mode: 'after', target: comp });
+    } else if (act === 'insert-inside') {
+      openQuickInsertModal({ mode: 'inside', target: comp });
     } else if (act === 'copy-style') {
       copyStyleFrom(comp);
     } else if (act === 'paste-style') {
@@ -748,6 +791,7 @@ export function createVisualStudio({
     } else if (act === 'dup' && parent) {
       const idx = comp.index();
       const clone = comp.clone();
+      dedupeComponentTreeIds(clone);
       parent.components().add(clone, { at: idx + 1 });
       ed.select(clone);
       markDirty(false);
@@ -898,6 +942,17 @@ export function createVisualStudio({
     const curVideoVal = videoBoxComp ? videoBoxComp.getAttributes()?.['data-tv-video'] || '' : '';
     const curMapVal = mapBoxComp ? mapBoxComp.getAttributes()?.['data-tv-map'] || 'İstanbul, Türkiye' : '';
     const curProgVal = progressComp ? parseInt(progressComp.getAttributes()?.['data-tv-progress'] || '85', 10) || 85 : 85;
+    const parentW = el?.parentElement?.getBoundingClientRect?.().width || 0;
+    const elW = el?.getBoundingClientRect?.().width || 0;
+    const elH = el?.getBoundingClientRect?.().height || 0;
+    const imgWidthPct = (() => {
+      const sw = String(style.width || '');
+      if (sw.endsWith('%')) return Math.min(100, Math.max(15, Math.round(parseFloat(sw) || 100)));
+      if (parentW > 20 && elW > 10) return Math.min(100, Math.max(15, Math.round((elW / parentW) * 100)));
+      return 100;
+    })();
+    const imgHeightPx = Math.min(560, Math.max(80, Math.round(parsePx(style.height || cs?.height, elH || 220))));
+    const imgFit = String(style['object-fit'] || cs?.objectFit || 'cover');
 
     host.innerHTML = `
       <div class="ei-card">
@@ -907,6 +962,7 @@ export function createVisualStudio({
             <strong>${label}</strong>
           </div>
           <div class="ei-act-row">
+            ${isContainerLike ? `<button type="button" class="mini-icon-btn ei-add-inside-btn" data-ei-act="insert-inside" title="Bu kutunun içine doğrudan öğe/görsel ekle (ekstra div sarmalamadan)">+</button>` : ''}
             <button type="button" class="mini-icon-btn" data-ei-act="parent" title="Üst Kapsayıcıyı Seç (Esc)">↖</button>
             <button type="button" class="mini-icon-btn" data-ei-act="up" title="Yukarı Taşı">↑</button>
             <button type="button" class="mini-icon-btn" data-ei-act="down" title="Aşağı Taşı">↓</button>
@@ -980,7 +1036,10 @@ export function createVisualStudio({
         ${
           isImg
             ? `<div class="ei-field ei-field-highlight">
-                <span>Görsel / Fotoğraf</span>
+                <div class="ei-row-between">
+                  <span>Görsel / Fotoğraf</span>
+                  <span class="ei-iso-tag" title="Bu görselin boyut değişiklikleri diğer görselleri etkilemez">Tekil Boyut ✓</span>
+                </div>
                 <div class="ei-mini-grid-2">
                   <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-open-stock-btn" style="height:29px;">Stüdyo (12)</button>
                   <label class="tbtn tbtn-xs" style="cursor:pointer;height:29px;">
@@ -990,7 +1049,24 @@ export function createVisualStudio({
                 </div>
                 <input id="ei-img-src" type="text" value="${currentSrc.startsWith('data:') ? '(Yerel fotoğraf yüklendi)' : currentSrc.replace(/"/g, '&quot;')}" placeholder="https://... görsel adresi">
                 <input id="ei-img-alt" type="text" value="${(attrs.alt || '').replace(/"/g, '&quot;')}" placeholder="Google SEO görsel açıklaması (alt)">
-                <div class="ei-row-between" style="margin-top:2px;"><span>Kırpma / Oran</span></div>
+                <div class="ei-row-between" style="margin-top:4px;">
+                  <span>Sadece Bu Görselin Genişliği</span>
+                  <code id="ei-img-w-val">${imgWidthPct}%</code>
+                </div>
+                <input id="ei-img-w-range" type="range" min="15" max="100" step="1" value="${imgWidthPct}">
+                <div class="ei-row-between">
+                  <span>Sadece Bu Görselin Yüksekliği</span>
+                  <code id="ei-img-h-val">${style.height ? `${imgHeightPx}px` : 'Oto'}</code>
+                </div>
+                <input id="ei-img-h-range" type="range" min="80" max="560" step="4" value="${imgHeightPx}">
+                <div class="ei-row-between" style="margin-top:2px;">
+                  <span>Sığdırma &amp; Kırpma</span>
+                  <button type="button" class="ei-mini-link" id="ei-img-size-reset">Boyutu Sıfırla</button>
+                </div>
+                <div class="ei-mini-grid-2">
+                  <button type="button" class="ei-seg${imgFit === 'cover' ? ' is-active' : ''}" data-ei-img-fit="cover">Kapla (Cover)</button>
+                  <button type="button" class="ei-seg${imgFit === 'contain' ? ' is-active' : ''}" data-ei-img-fit="contain">Sığdır (Contain)</button>
+                </div>
                 <div class="ei-mini-grid-4">
                   <button type="button" class="ei-seg" data-ei-img-ratio="auto">Oto</button>
                   <button type="button" class="ei-seg" data-ei-img-ratio="16/9">16:9</button>
@@ -1332,9 +1408,44 @@ export function createVisualStudio({
     if (isSectionBlock) return htmlContent;
     try {
       const doc = new DOMParser().parseFromString(`<div>${htmlContent}</div>`, 'text/html');
-      const first = doc.body.firstElementChild?.firstElementChild;
-      if (first && first.classList?.contains('tv-wrap') && first.children.length === 1) {
-        return first.innerHTML;
+      let node = doc.body.firstElementChild?.firstElementChild;
+      // Unwrap redundant outer <section class="tv-sec"><div class="tv-wrap">...</div></section> when placing media/elements inside a container
+      if (node && node.tagName.toLowerCase() === 'section' && node.classList?.contains('tv-sec') && node.children.length === 1) {
+        const inner = node.firstElementChild;
+        if (inner && inner.classList?.contains('tv-wrap') && inner.children.length === 1) {
+          return inner.innerHTML;
+        }
+      }
+      // Unwrap redundant <div class="tv-wrap">...</div> so pure elements insert cleanly with zero wrapper div behind them!
+      if (node && node.classList?.contains('tv-wrap') && node.children.length >= 1) {
+        return node.innerHTML;
+      }
+    } catch {}
+    return htmlContent;
+  };
+
+  // Unwrap standalone elements even on top-level <body> so adding an image/heading/button NEVER dumps an ugly outer <div class="tv-wrap"> behind it!
+  const prepareCleanElementHtml = (htmlContent, { isSectionBlock = false, targetParent = null } = {}) => {
+    if (isSectionBlock) return htmlContent;
+    const isTopWrapper = !targetParent || targetParent.get?.('type') === 'wrapper';
+    const unwrapped = unwrapForNestedContainer(htmlContent, false);
+    if (!isTopWrapper) return unwrapped;
+    // At top-level body, only unwrap single clean block/media tags (img, h1-h4, p, blockquote, pre, hr, .tv-card, .tv-video-frame, .tv-map-frame) and center cleanly
+    try {
+      const doc = new DOMParser().parseFromString(`<div>${unwrapped}</div>`, 'text/html');
+      const wrapDiv = doc.body.firstElementChild;
+      if (wrapDiv && wrapDiv.children.length === 1) {
+        const only = wrapDiv.firstElementChild;
+        const tag = only.tagName.toLowerCase();
+        if (['img', 'h1', 'h2', 'h3', 'h4', 'p', 'blockquote', 'pre', 'hr'].includes(tag)) {
+          const prevStyle = only.getAttribute('style') || '';
+          const addCss =
+            tag === 'img'
+              ? 'display:block;width:min(680px,92%);margin:18px auto;'
+              : 'max-width:min(1100px,calc(100% - 48px));margin-left:auto;margin-right:auto;';
+          only.setAttribute('style', `${addCss}${prevStyle}`);
+          return only.outerHTML;
+        }
       }
     } catch {}
     return htmlContent;
@@ -1434,6 +1545,60 @@ export function createVisualStudio({
     };
   };
 
+  const ensureInlineSectionAdder = () => {
+    const stage = document.querySelector('.artboard-stage');
+    if (!stage) return null;
+    let bar = document.getElementById('tuval-inline-adder');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'tuval-inline-adder';
+      bar.className = 'tv-inline-adder';
+      bar.hidden = true;
+      bar.innerHTML = `<button type="button" class="tv-inline-adder-btn" id="tuval-inline-adder-btn" title="Bu bölümün hemen altına yeni bölüm, görsel veya öğe ekle">+ Buraya Ekle</button>`;
+      stage.appendChild(bar);
+      bar.querySelector('#tuval-inline-adder-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sec = inlineHoveredSec;
+        if (sec) openQuickInsertModal({ mode: 'after', target: sec });
+        else openQuickInsertModal();
+      });
+    }
+    return bar;
+  };
+
+  const hideInlineSectionAdder = () => {
+    const bar = document.getElementById('tuval-inline-adder');
+    if (bar) bar.hidden = true;
+    inlineHoveredSec = null;
+  };
+
+  const updateInlineSectionAdder = (secComp) => {
+    const bar = ensureInlineSectionAdder();
+    const stage = document.querySelector('.artboard-stage');
+    const frameEl = editor?.Canvas?.getFrameEl?.();
+    if (!bar || !stage || !frameEl || !secComp || secComp.get?.('type') === 'wrapper') {
+      hideInlineSectionAdder();
+      return;
+    }
+    const el = secComp.getEl?.();
+    if (!el) {
+      hideInlineSectionAdder();
+      return;
+    }
+    const sRect = stage.getBoundingClientRect();
+    const fRect = frameEl.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    const scaleY = fRect.height / Math.max(1, frameEl.offsetHeight || fRect.height);
+    const yPos = fRect.top - sRect.top + eRect.bottom * scaleY;
+    if (yPos < 26 || yPos > sRect.height - 14) {
+      bar.hidden = true;
+      return;
+    }
+    inlineHoveredSec = secComp;
+    bar.style.top = `${Math.round(yPos)}px`;
+    bar.hidden = false;
+  };
+
   const ensureInit = () => {
     if (initialized && editor) return editor;
     if (typeof window.grapesjs === 'undefined') {
@@ -1449,6 +1614,8 @@ export function createVisualStudio({
       plugins: touchPlugins,
       storageManager: false,
       noticeOnUnload: false,
+      // CRITICAL: Target each component's unique #id FIRST so resizing/styling ONE image NEVER mutates shared classes (.tv-card-img, .tv-photo, .tv-card)!
+      selectorManager: { componentFirst: true },
       canvas: {
         styles: [
           'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
@@ -1489,26 +1656,43 @@ export function createVisualStudio({
       return cls.some((c) => ['tv-card', 'tv-box', 'tv-spacer', 'tv-video-frame', 'tv-map-frame', 'tv-btn', 'tv-btn-ghost', 'tv-cta-box'].includes(c));
     };
 
+    const RESIZE_HANDLES_CONFIG = {
+      tl: 1,
+      tc: 0,
+      tr: 1,
+      cl: 1,
+      cr: 1,
+      bl: 1,
+      bc: 1,
+      br: 1,
+      autoHeight: false,
+    };
+
     editor.on('component:selected', (comp) => {
       hideContextMenu();
+      hideCanvasOverlayHud();
       if (comp && comp.get('type') !== 'wrapper') {
+        ensureUniqueComponentId(comp);
         if (freeDragOn) ensureTransformableDisplay(comp);
-        comp.set(
-          'resizable',
-          isDirectResizable(comp)
-            ? { tl: 0, tc: 0, tr: 0, cl: 1, cr: 1, bl: 0, bc: 1, br: 1 }
-            : false
-        );
+        comp.set('resizable', isDirectResizable(comp) ? RESIZE_HANDLES_CONFIG : false);
       }
       renderBreadcrumb(comp);
       renderEasyInspector(comp);
+      updateInlineSectionAdder(getTopLevelSectionComp(comp));
     });
     editor.on('component:deselected', () => {
       hideContextMenu();
+      hideCanvasOverlayHud();
       if (!editor.getSelected()) {
         renderBreadcrumb(null);
         renderEasyInspector(null);
+        hideInlineSectionAdder();
       }
+    });
+    editor.on('component:resize:start', (ev) => {
+      const target = ev?.target || editor.getSelected();
+      if (target) ensureUniqueComponentId(target);
+      hideInlineSectionAdder();
     });
     editor.on('component:update:components', () => {
       if (initialized) markDirty(false);
@@ -1519,6 +1703,18 @@ export function createVisualStudio({
     editor.on('component:update:content', () => {
       if (initialized) markDirty(false);
     });
+
+    let dimHudTimer = null;
+    const hideCanvasOverlayHud = () => {
+      clearTimeout(dimHudTimer);
+      try {
+        const frameDoc = editor.Canvas.getDocument();
+        const hud = frameDoc?.getElementById('tv-dim-hud');
+        const snapV = frameDoc?.getElementById('tv-snap-v');
+        if (hud) hud.style.display = 'none';
+        if (snapV) snapV.style.display = 'none';
+      } catch {}
+    };
 
     const updateCanvasOverlayHud = (comp, { showSnap = false } = {}) => {
       try {
@@ -1532,6 +1728,8 @@ export function createVisualStudio({
           hud.style.left = `${Math.max(8, rect.left + rect.width / 2)}px`;
           hud.style.top = `${Math.max(8, rect.top - 28)}px`;
           hud.style.display = 'block';
+          clearTimeout(dimHudTimer);
+          dimHudTimer = setTimeout(hideCanvasOverlayHud, 900);
         }
         const snapV = frameDoc.getElementById('tv-snap-v');
         if (snapV) {
@@ -1549,16 +1747,6 @@ export function createVisualStudio({
             snapV.style.display = 'none';
           }
         }
-      } catch {}
-    };
-
-    const hideCanvasOverlayHud = () => {
-      try {
-        const frameDoc = editor.Canvas.getDocument();
-        const hud = frameDoc?.getElementById('tv-dim-hud');
-        const snapV = frameDoc?.getElementById('tv-snap-v');
-        if (hud) hud.style.display = 'none';
-        if (snapV) snapV.style.display = 'none';
       } catch {}
     };
 
@@ -1592,20 +1780,42 @@ export function createVisualStudio({
       const frameDoc = editor.Canvas.getDocument();
       if (!frameDoc?.body) return;
 
-      // Inject studio-only visual drop/snap overlays directly on <html> (OUTSIDE <body> so exported HTML stays 100% pure!)
+      // Inject studio-only visual drop/snap overlays & Figma-grade selection outline directly on <html> (OUTSIDE <body> so exported HTML stays 100% pure!)
       if (!frameDoc.getElementById('tv-studio-guide-css')) {
         const st = frameDoc.createElement('style');
         st.id = 'tv-studio-guide-css';
         st.textContent = `
-          #tv-drop-line { position: fixed; left: 10px; right: 10px; height: 3px; background: #2f5bff; z-index: 99999; pointer-events: none; display: none; border-radius: 99px; box-shadow: 0 0 0 3px rgba(47,91,255,0.22); }
-          #tv-drop-line::after { content: attr(data-label); position: absolute; left: 50%; top: -12px; transform: translateX(-50%); background: #2f5bff; color: #ffffff; font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 10px; border-radius: 99px; white-space: nowrap; box-shadow: 0 4px 12px rgba(47,91,255,0.35); }
-          #tv-drop-box { position: fixed; border: 2px dashed #2f5bff; background: rgba(47,91,255,0.08); z-index: 99998; pointer-events: none; display: none; border-radius: 10px; }
-          #tv-drop-box::after { content: '+ Kutunun İçine Bırak'; position: absolute; top: 8px; right: 8px; background: #2f5bff; color: #ffffff; font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 9px; border-radius: 99px; }
+          .gjs-selected { outline: 1.5px solid #4c74ff !important; outline-offset: -1.5px !important; }
+          .gjs-hovered { outline: 1px solid rgba(76, 116, 255, 0.58) !important; outline-offset: -1px !important; }
+          #tv-drop-line { position: fixed; left: 10px; right: 10px; height: 2.5px; background: #4c74ff; z-index: 99999; pointer-events: none; display: none; border-radius: 99px; box-shadow: 0 0 0 4px rgba(76,116,255,0.22); }
+          #tv-drop-line::after { content: attr(data-label); position: absolute; left: 50%; top: -12px; transform: translateX(-50%); background: #4c74ff; color: #ffffff; font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 11px; border-radius: 99px; white-space: nowrap; box-shadow: 0 6px 18px rgba(76,116,255,0.42); }
+          #tv-drop-box { position: fixed; border: 2px dashed #4c74ff; background: rgba(76,116,255,0.09); z-index: 99998; pointer-events: none; display: none; border-radius: 12px; }
+          #tv-drop-box::after { content: '+ Kutunun İçine Bırak'; position: absolute; top: 8px; right: 8px; background: #4c74ff; color: #ffffff; font: 700 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 10px; border-radius: 99px; box-shadow: 0 4px 12px rgba(76,116,255,0.35); }
           #tv-snap-v { position: fixed; top: 0; bottom: 0; width: 1.5px; background: #ff2e63; z-index: 99997; pointer-events: none; display: none; }
-          #tv-dim-hud { position: fixed; transform: translateX(-50%); background: #141413; color: #ffffff; border: 1px solid rgba(255,255,255,0.2); font: 700 11px/1 'JetBrains Mono', monospace; padding: 4px 8px; border-radius: 6px; z-index: 99999; pointer-events: none; display: none; white-space: nowrap; }
+          #tv-dim-hud { position: fixed; transform: translateX(-50%); background: rgba(14, 15, 20, 0.94); color: #f8fafc; border: 1px solid rgba(76, 116, 255, 0.45); font: 700 11px/1 'JetBrains Mono', monospace; padding: 5px 9px; border-radius: 7px; z-index: 99999; pointer-events: none; display: none; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.38); }
         `;
         frameDoc.head.appendChild(st);
       }
+
+      // Framer / Webflow-style Inline Hover "+ Buraya Ekle" Floating Bar between sections (lives in parent overlay!)
+      let inlineHoverRaf = 0;
+      frameDoc.addEventListener('mousemove', (e) => {
+        if (e.buttons !== 0) return;
+        if (inlineHoverRaf) return;
+        inlineHoverRaf = requestAnimationFrame(() => {
+          inlineHoverRaf = 0;
+          const hit = findGjsComponentByDom(e.target);
+          const topSec = getTopLevelSectionComp(hit);
+          if (topSec && (topSec.get('tagName') || '').toLowerCase() !== 'header') {
+            updateInlineSectionAdder(topSec);
+          } else if (!editor.getSelected()) {
+            hideInlineSectionAdder();
+          }
+        });
+      });
+      frameDoc.defaultView?.addEventListener('scroll', () => {
+        if (inlineHoveredSec) updateInlineSectionAdder(inlineHoveredSec);
+      }, { passive: true });
       const ensureOverlayEl = (id) => {
         let el = frameDoc.getElementById(id);
         if (!el) {
@@ -1721,10 +1931,7 @@ export function createVisualStudio({
               markDirty(false);
               showToast(`Fotoğraf değiştirildi: ${file.name} ✓`);
             } else {
-              const imgHtml =
-                plan?.mode === 'inside'
-                  ? `<img class="tv-photo" src="${dataUrl}" alt="${file.name}" style="margin-top:10px;max-height:360px;">`
-                  : `<div class="tv-wrap" style="padding-top:12px;padding-bottom:12px;"><img class="tv-photo" src="${dataUrl}" alt="${file.name}" style="max-height:420px;"></div>`;
+              const imgHtml = `<img class="tv-photo" src="${dataUrl}" alt="${file.name.replace(/"/g, '&quot;')}" style="max-height:420px;">`;
               insertContentSmart(imgHtml, file.name, 'drop-image', plan);
             }
           });
@@ -1813,13 +2020,19 @@ export function createVisualStudio({
     if (dropPlan && dropPlan.target && dropPlan.mode !== 'append') {
       const tComp = dropPlan.target;
       if (dropPlan.mode === 'inside') {
-        const cleanHtml = unwrapForNestedContainer(htmlContent, isSectionBlock);
-        const added = tComp.components().add(cleanHtml);
+        // If user clicked "+ İçine Ekle" on a <section>, insert directly into its inner .tv-wrap so no extra wrapper div is created!
+        let dest = tComp;
+        if ((tComp.get('tagName') || '').toLowerCase() === 'section') {
+          const innerWrap = tComp.find?.('.tv-wrap')?.[0];
+          if (innerWrap) dest = innerWrap;
+        }
+        const cleanHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock, targetParent: dest });
+        const added = dest.components().add(cleanHtml);
         target = Array.isArray(added) ? added[0] : added;
       } else if (tComp.parent()) {
         const parent = tComp.parent();
         const at = dropPlan.mode === 'before' ? Math.max(0, tComp.index()) : tComp.index() + 1;
-        const cleanHtml = isDropContainerComp(parent) ? unwrapForNestedContainer(htmlContent, isSectionBlock) : htmlContent;
+        const cleanHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock, targetParent: parent });
         const added = parent.components().add(cleanHtml, { at });
         target = Array.isArray(added) ? added[0] : added;
       }
@@ -1834,16 +2047,35 @@ export function createVisualStudio({
           while (anchor.parent() && anchor.parent().get('type') !== 'wrapper') {
             anchor = anchor.parent();
           }
+          const parent = anchor.parent();
+          const idx = anchor.index();
+          const added = parent.components().add(htmlContent, { at: idx + 1 });
+          target = Array.isArray(added) ? added[0] : added;
+        } else if (isDropContainerComp(sel)) {
+          // Non-section element while a card/box/column is selected: insert pure unwrapped element cleanly INSIDE it (zero redundant div!)
+          const cleanHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock: false, targetParent: sel });
+          const added = sel.components().add(cleanHtml);
+          target = Array.isArray(added) ? added[0] : added;
+        } else if ((sel.get('tagName') || '').toLowerCase() === 'section') {
+          // Non-section element while a <section> is selected: insert cleanly inside its .tv-wrap (no nested wrapper div!)
+          const innerWrap = sel.find?.('.tv-wrap')?.[0] || sel;
+          const cleanHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock: false, targetParent: innerWrap });
+          const added = innerWrap.components().add(cleanHtml);
+          target = Array.isArray(added) ? added[0] : added;
+        } else {
+          // Leaf element selected: insert unwrapped pure element right AFTER it inside the same parent!
+          const parent = anchor.parent();
+          const idx = anchor.index();
+          const cleanHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock: false, targetParent: parent });
+          const added = parent.components().add(cleanHtml, { at: idx + 1 });
+          target = Array.isArray(added) ? added[0] : added;
         }
-        const parent = anchor.parent();
-        const idx = anchor.index();
-        const added = parent.components().add(htmlContent, { at: idx + 1 });
-        target = Array.isArray(added) ? added[0] : added;
       } else {
         // Nothing selected: insert right after the section currently visible in the center of viewport (NOT blindly at page bottom!)
         const wrapper = ed.getWrapper();
         const children = wrapper.components();
         let inserted = false;
+        const cleanTopHtml = prepareCleanElementHtml(htmlContent, { isSectionBlock, targetParent: wrapper });
         try {
           const frameDoc = ed.Canvas?.getDocument?.();
           const fEl = ed.Canvas?.getFrameEl?.();
@@ -1859,7 +2091,7 @@ export function createVisualStudio({
                 (visSec.get('tagName') || '').toLowerCase() === 'footer' ||
                 (visSec.getClasses?.() || []).includes('tv-footer');
               const at = isFoot ? Math.max(0, visSec.index()) : visSec.index() + 1;
-              const added = children.add(htmlContent, { at });
+              const added = children.add(cleanTopHtml, { at });
               target = Array.isArray(added) ? added[0] : added;
               inserted = true;
             }
@@ -1874,8 +2106,8 @@ export function createVisualStudio({
             ((lastChild.get('tagName') || '').toLowerCase() === 'footer' ||
               (lastChild.getClasses?.() || []).includes('tv-footer'));
           const added = lastIsFooter
-            ? children.add(htmlContent, { at: Math.max(0, children.length - 1) })
-            : wrapper.append(htmlContent);
+            ? children.add(cleanTopHtml, { at: Math.max(0, children.length - 1) })
+            : wrapper.append(cleanTopHtml);
           target = Array.isArray(added) ? added[0] : added;
         }
         if (blockTrackId) appendedBlocks.push(blockTrackId);
@@ -1883,13 +2115,26 @@ export function createVisualStudio({
     }
 
     if (target) {
+      // If a non-section element still landed inside a single-child .tv-wrap, auto-select the real inner element instead of the wrapper div!
+      if (!isSectionBlock && (target.getClasses?.() || []).includes('tv-wrap') && target.components?.().length === 1) {
+        target = target.components().at(0);
+      }
+      ensureUniqueComponentId(target);
       ed.select(target);
       try {
-        target.getEl()?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const el = target.getEl?.();
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const prevSh = el.style.boxShadow;
+          el.style.boxShadow = '0 0 0 3px rgba(76, 116, 255, 0.55)';
+          setTimeout(() => {
+            el.style.boxShadow = prevSh;
+          }, 750);
+        }
       } catch {}
     }
     markDirty(false);
-    showToast(`"${labelText}" sayfaya eklendi ✓`);
+    showToast(`"${labelText}" eklendi ✓`);
   };
 
   const insertBlockById = (blockId, dropPlan = null) => {
@@ -2358,15 +2603,21 @@ export function createVisualStudio({
     if (modal) modal.hidden = false;
   };
 
-  const renderQuickInsertGrid = (query = '') => {
+  const renderQuickInsertGrid = (query = '', cat = qiCatFilter) => {
     const grid = document.getElementById('qi-grid');
     if (!grid) return;
+    qiCatFilter = cat || 'all';
+    document.querySelectorAll('[data-qi-cat]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.qiCat === qiCatFilter);
+    });
     const q = String(query || '').toLocaleLowerCase('tr-TR').trim();
-    const list = VISUAL_BLOCKS.filter(
-      (b) => !q || `${b.label} ${b.shortDesc} ${b.category}`.toLocaleLowerCase('tr-TR').includes(q)
-    );
+    const list = VISUAL_BLOCKS.filter((b) => {
+      const catOk = qiCatFilter === 'all' || b.catKey === qiCatFilter;
+      const qOk = !q || `${b.label} ${b.shortDesc} ${b.category}`.toLocaleLowerCase('tr-TR').includes(q);
+      return catOk && qOk;
+    });
     if (!list.length) {
-      grid.innerHTML = '<small style="color:var(--ink-muted);padding:8px;">Eşleşen bölüm bulunamadı.</small>';
+      grid.innerHTML = '<small style="color:var(--ink-muted);padding:8px;">Eşleşen bölüm veya öğe bulunamadı.</small>';
       return;
     }
     grid.innerHTML = list
@@ -2380,11 +2631,13 @@ export function createVisualStudio({
       .join('');
   };
 
-  const openQuickInsertModal = () => {
+  const openQuickInsertModal = (plan = null) => {
+    pendingInsertPlan = plan && plan.target ? plan : null;
     const modal = document.getElementById('quick-insert-modal');
     const inp = document.getElementById('qi-search');
+    const defaultCat = pendingInsertPlan?.mode === 'inside' ? 'elements' : 'all';
     if (inp) inp.value = '';
-    renderQuickInsertGrid('');
+    renderQuickInsertGrid('', defaultCat);
     if (modal) modal.hidden = false;
     setTimeout(() => inp?.focus(), 40);
   };
@@ -2585,8 +2838,9 @@ export function createVisualStudio({
       ed.setDragMode(freeDragOn ? 'translate' : '');
       const sel = ed.getSelected();
       if (sel && sel.get('type') !== 'wrapper') {
+        ensureUniqueComponentId(sel);
         if (freeDragOn) ensureTransformableDisplay(sel);
-        sel.set('resizable', freeDragOn ? { tl: 0, tc: 0, tr: 0, cl: 1, cr: 1, bl: 0, bc: 1, br: 1 } : false);
+        sel.set('resizable', freeDragOn ? { tl: 1, tc: 0, tr: 1, cl: 1, cr: 1, bl: 1, bc: 1, br: 1, autoHeight: false } : false);
       }
       showToast(
         freeDragOn
@@ -3168,9 +3422,31 @@ export function createVisualStudio({
         return;
       }
 
+      // Isolated Per-Image Object-Fit & Size Reset
+      const fitBtn = e.target.closest('[data-ei-img-fit]');
+      if (fitBtn) {
+        ensureUniqueComponentId(comp);
+        comp.addStyle({ 'object-fit': fitBtn.dataset.eiImgFit });
+        renderEasyInspector(comp);
+        markDirty(false);
+        return;
+      }
+      if (e.target.closest('#ei-img-size-reset')) {
+        ensureUniqueComponentId(comp);
+        comp.removeStyle('width');
+        comp.removeStyle('height');
+        comp.removeStyle('aspect-ratio');
+        comp.removeStyle('object-fit');
+        renderEasyInspector(comp);
+        markDirty(false);
+        showToast('Sadece bu görselin boyutu sıfırlandı ✓');
+        return;
+      }
+
       // Image Aspect Ratio / Crop Presets
       const ratioBtn = e.target.closest('[data-ei-img-ratio]');
       if (ratioBtn) {
+        ensureUniqueComponentId(comp);
         const r = ratioBtn.dataset.eiImgRatio;
         if (r === 'auto') {
           comp.removeStyle('aspect-ratio');
@@ -3207,9 +3483,14 @@ export function createVisualStudio({
         if (gridTarget) {
           const children = gridTarget.components();
           const last = children.length ? children.at(children.length - 1) : null;
-          const added = last
-            ? gridTarget.components().add(last.clone())
-            : gridTarget.components().add('<div class="tv-card"><h3>Yeni Kart</h3><p>İçeriği düzenlemek için tıklayın.</p></div>');
+          let added;
+          if (last) {
+            const cloned = last.clone();
+            dedupeComponentTreeIds(cloned);
+            added = gridTarget.components().add(cloned);
+          } else {
+            added = gridTarget.components().add('<div class="tv-card"><h3>Yeni Kart</h3><p>İçeriği düzenlemek için tıklayın.</p></div>');
+          }
           const nextCard = Array.isArray(added) ? added[0] : added;
           if (nextCard) ed.select(nextCard);
           markDirty(false);
@@ -3323,6 +3604,20 @@ export function createVisualStudio({
         }
       } else if (t.id === 'ei-img-alt') {
         comp.addAttributes({ alt: t.value });
+        markDirty(false);
+      } else if (t.id === 'ei-img-w-range') {
+        ensureUniqueComponentId(comp);
+        const pct = Math.min(100, Math.max(15, Number(t.value) || 100));
+        comp.addStyle({ width: `${pct}%` });
+        const lbl = document.getElementById('ei-img-w-val');
+        if (lbl) lbl.textContent = `${pct}%`;
+        markDirty(false);
+      } else if (t.id === 'ei-img-h-range') {
+        ensureUniqueComponentId(comp);
+        const px = Math.min(560, Math.max(80, Number(t.value) || 220));
+        comp.addStyle({ height: `${px}px`, 'object-fit': comp.getStyle()?.['object-fit'] || 'cover' });
+        const lbl = document.getElementById('ei-img-h-val');
+        if (lbl) lbl.textContent = `${px}px`;
         markDirty(false);
       } else if (t.id === 'ei-prog-range') {
         const pct = Math.min(100, Math.max(5, Number(t.value) || 85));
@@ -3497,20 +3792,31 @@ export function createVisualStudio({
       e.target.value = '';
     });
 
-    // Modal 12: Quick Visual Section Inserter
+    // Modal 12: Quick Visual Section & Element Inserter (Category Tabs + Inline Slot Binding!)
     const qiModal = document.getElementById('quick-insert-modal');
     document.getElementById('quick-insert-close-btn')?.addEventListener('click', () => {
+      pendingInsertPlan = null;
       if (qiModal) qiModal.hidden = true;
     });
     qiModal?.addEventListener('click', (e) => {
-      if (e.target === qiModal) qiModal.hidden = true;
+      if (e.target === qiModal) {
+        pendingInsertPlan = null;
+        qiModal.hidden = true;
+      }
     });
-    document.getElementById('qi-search')?.addEventListener('input', (e) => renderQuickInsertGrid(e.target.value));
+    document.getElementById('qi-cat-bar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qi-cat]');
+      if (!btn) return;
+      renderQuickInsertGrid(document.getElementById('qi-search')?.value || '', btn.dataset.qiCat);
+    });
+    document.getElementById('qi-search')?.addEventListener('input', (e) => renderQuickInsertGrid(e.target.value, qiCatFilter));
     document.getElementById('qi-grid')?.addEventListener('click', (e) => {
       const card = e.target.closest('[data-qi-block]');
       if (!card) return;
       if (qiModal) qiModal.hidden = true;
-      insertBlockById(card.dataset.qiBlock);
+      const plan = pendingInsertPlan;
+      pendingInsertPlan = null;
+      insertBlockById(card.dataset.qiBlock, plan);
     });
 
     const devBtns = [...document.querySelectorAll('[data-vdev]')];
@@ -3557,11 +3863,11 @@ export function createVisualStudio({
           sel.addAttributes({ src: dataUrl, alt: file.name });
           renderEasyInspector(sel);
         } else {
-          const added = ed.getWrapper().append(
-            `<div class="tv-wrap" style="padding:12px 24px;"><img src="${dataUrl}" alt="${file.name}" style="max-width:100%;border-radius:var(--tv-radius);display:block;margin:0 auto;"></div>`
+          insertContentSmart(
+            `<img class="tv-photo" src="${dataUrl}" alt="${file.name.replace(/"/g, '&quot;')}" style="max-height:420px;">`,
+            file.name,
+            'upload-image'
           );
-          appendedBlocks.push('upload-image');
-          if (added?.[0]) ed.select(added[0]);
         }
         markDirty(false);
         showToast(`Görsel tuvale eklendi (WebP küçültüldü): ${file.name} ✓`);
