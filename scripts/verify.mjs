@@ -207,15 +207,32 @@ for (const js of ownJs) {
     }
   }
 
-  // Validate sitemap.xml coverage & disk existence for every listed URL
+  // Validate sitemap.xml coverage (100% bidirectional parity + strict XML integrity)
   const sitemapRaw = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  if (!sitemapRaw.startsWith('<?xml version="1.0" encoding="UTF-8"?>') || !sitemapRaw.includes('</urlset>')) {
+    errors.push('sitemap.xml has invalid XML envelope');
+  }
+  const urlOpenCount = (sitemapRaw.match(/<url>/g) || []).length;
+  const urlCloseCount = (sitemapRaw.match(/<\/url>/g) || []).length;
+  if (urlOpenCount !== urlCloseCount) {
+    errors.push(`sitemap.xml mismatched <url> tags: ${urlOpenCount} open vs ${urlCloseCount} close`);
+  }
   const sitemapLocs = [...sitemapRaw.matchAll(/<loc>https:\/\/web\.haking\.tr\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
-  if (sitemapLocs.length < 49) {
-    errors.push(`Expected >= 49 URLs in sitemap.xml, found ${sitemapLocs.length}`);
+  if (sitemapLocs.length < 52) {
+    errors.push(`Expected >= 52 URLs in sitemap.xml, found ${sitemapLocs.length}`);
+  }
+  const sitemapSet = new Set(sitemapLocs);
+  if (sitemapSet.size !== sitemapLocs.length) {
+    errors.push('sitemap.xml contains duplicate <loc> URLs');
   }
   for (const loc of sitemapLocs) {
     if (!fs.existsSync(path.join(ROOT, loc))) {
       errors.push(`sitemap.xml URL missing on disk: ${loc}`);
+    }
+  }
+  for (const htmlRel of indexableHtmls) {
+    if (!sitemapSet.has(htmlRel)) {
+      errors.push(`Indexable HTML page missing from sitemap.xml: ${htmlRel}`);
     }
   }
 
@@ -231,4 +248,4 @@ for (const js of ownJs) {
     errors.forEach((e) => console.error('  X', e));
     process.exit(1);
   }
-  console.log(`VERIFIED TUVAL v16.2 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);
+  console.log(`VERIFIED TUVAL v17.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);

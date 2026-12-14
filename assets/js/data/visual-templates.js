@@ -202,15 +202,17 @@ export function contrastInkForHex(hex) {
 
 export function resolveSiteTheme(remixId = 'swiss-paper', customPalette = null) {
   const base = BRAND_REMIX_THEMES.find((x) => x.id === remixId) || BRAND_REMIX_THEMES[0];
-  if (!customPalette || !customPalette.accent) return base;
+  if (!customPalette) return base;
 
+  const hasSurfaceOverride = Boolean(customPalette.surfaceMode);
   const mode = customPalette.surfaceMode || 'light';
-  const surfaces =
-    mode === 'dark'
+  const surfaces = hasSurfaceOverride
+    ? mode === 'dark'
       ? { bg: '#131416', surface: '#1c1e22', ink: '#f4f4f1', muted: '#9fa2a8', border: 'rgba(244, 244, 241, 0.14)' }
       : mode === 'warm'
         ? { bg: '#f8f4ec', surface: '#fffdf9', ink: '#1d1a16', muted: '#665e55', border: 'rgba(29, 26, 22, 0.13)' }
-        : { bg: '#f7f8fa', surface: '#ffffff', ink: '#14161a', muted: '#5a606c', border: 'rgba(20, 22, 26, 0.12)' };
+        : { bg: '#f7f8fa', surface: '#ffffff', ink: '#14161a', muted: '#5a606c', border: 'rgba(20, 22, 26, 0.12)' }
+    : { bg: base.vars.bg, surface: base.vars.surface, ink: base.vars.ink, muted: base.vars.muted, border: base.vars.border };
 
   const fonts = {
     sans: "'Plus Jakarta Sans', system-ui, sans-serif",
@@ -218,16 +220,20 @@ export function resolveSiteTheme(remixId = 'swiss-paper', customPalette = null) 
     mono: "'JetBrains Mono', ui-monospace, monospace",
   };
 
-  const accent = /^#[0-9a-f]{6}$/i.test(customPalette.accent) ? customPalette.accent : base.vars.accent;
+  const accent = customPalette.accent && /^#[0-9a-f]{6}$/i.test(customPalette.accent) ? customPalette.accent : base.vars.accent;
+  const resolvedFont = customPalette.fontStack || fonts[customPalette.fontStyle] || base.font;
   return {
     id: 'custom',
-    name: customPalette.name || 'Özel Marka Paleti',
-    font: fonts[customPalette.fontStyle] || base.font,
+    name: customPalette.name || base.name || 'Özel Marka Paleti',
+    font: resolvedFont,
+    spacingMode: customPalette.spacingMode || 'balanced',
+    bgPattern: customPalette.bgPattern || 'none',
+    buttonShape: customPalette.buttonShape || 'theme',
     vars: {
       ...surfaces,
       accent,
       accentInk: contrastInkForHex(accent),
-      radius: customPalette.radius || '12px',
+      radius: customPalette.radius || base.vars.radius || '12px',
     },
   };
 }
@@ -235,6 +241,24 @@ export function resolveSiteTheme(remixId = 'swiss-paper', customPalette = null) 
 export function buildBaseSiteCss(remixId = 'swiss-paper', customPalette = null) {
   const r = resolveSiteTheme(remixId, customPalette);
   const v = r.vars;
+  const secPad = r.spacingMode === 'compact' ? '26px' : r.spacingMode === 'airy' ? '68px' : '42px';
+  const heroPad = r.spacingMode === 'compact' ? '30px' : r.spacingMode === 'airy' ? '76px' : '48px';
+  const btnRadius =
+    r.buttonShape === 'pill'
+      ? '999px'
+      : r.buttonShape === 'sharp'
+        ? '3px'
+        : r.buttonShape === 'rounded'
+          ? '12px'
+          : v.radius;
+  const bodyPatternCss =
+    r.bgPattern === 'dots'
+      ? `background-image: radial-gradient(${v.border} 1.25px, transparent 1.25px); background-size: 22px 22px;`
+      : r.bgPattern === 'grid'
+        ? `background-image: linear-gradient(to right, ${v.border} 1px, transparent 1px), linear-gradient(to bottom, ${v.border} 1px, transparent 1px); background-size: 36px 36px;`
+        : r.bgPattern === 'mesh'
+          ? `background-image: radial-gradient(circle at 14% 12%, ${v.accent}22 0%, transparent 42%), radial-gradient(circle at 88% 20%, ${v.accent}18 0%, transparent 38%);`
+          : '';
   return `/* TUVAL Marka Stil Sistemi: ${r.name} */
 :root {
   --tv-bg: ${v.bg};
@@ -248,7 +272,7 @@ export function buildBaseSiteCss(remixId = 'swiss-paper', customPalette = null) 
   --tv-font: ${r.font};
 }
 * { box-sizing: border-box; }
-body { margin: 0; background-color: ${v.bg}; color: ${v.ink}; font-family: ${r.font}; line-height: 1.62; }
+body { margin: 0; background-color: ${v.bg}; ${bodyPatternCss} color: ${v.ink}; font-family: ${r.font}; line-height: 1.62; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; }
 .tv-wrap { max-width: 1060px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
@@ -256,12 +280,12 @@ img { max-width: 100%; }
 .tv-nav-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .tv-logo { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; color: ${v.ink}; }
 .tv-links { display: flex; gap: 20px; align-items: center; font-size: 0.9rem; color: ${v.muted}; flex-wrap: wrap; }
-.tv-btn { display: inline-block; padding-top: 11px; padding-bottom: 11px; padding-left: 22px; padding-right: 22px; border-radius: ${v.radius}; background-color: ${v.accent}; color: ${v.accentInk}; font-weight: 700; font-size: 0.92rem; border-width: 0; cursor: pointer; transition: opacity 160ms ease, transform 160ms ease; }
+.tv-btn { display: inline-block; padding-top: 11px; padding-bottom: 11px; padding-left: 22px; padding-right: 22px; border-radius: ${btnRadius}; background-color: ${v.accent}; color: ${v.accentInk}; font-weight: 700; font-size: 0.92rem; border-width: 0; cursor: pointer; transition: opacity 160ms ease, transform 160ms ease, box-shadow 160ms ease; }
 .tv-btn:hover { opacity: 0.92; transform: translateY(-1px); }
-.tv-btn-ghost { display: inline-block; padding-top: 10px; padding-bottom: 10px; padding-left: 21px; padding-right: 21px; border-radius: ${v.radius}; background-color: ${v.surface}; color: ${v.ink}; font-weight: 700; font-size: 0.92rem; border-width: 1px; border-style: solid; border-color: ${v.border}; cursor: pointer; }
+.tv-btn-ghost { display: inline-block; padding-top: 10px; padding-bottom: 10px; padding-left: 21px; padding-right: 21px; border-radius: ${btnRadius}; background-color: ${v.surface}; color: ${v.ink}; font-weight: 700; font-size: 0.92rem; border-width: 1px; border-style: solid; border-color: ${v.border}; cursor: pointer; }
 .tv-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.tv-sec { padding-top: 42px; padding-bottom: 44px; }
-.tv-hero { padding-top: 48px; padding-bottom: 42px; }
+.tv-sec { padding-top: ${secPad}; padding-bottom: ${secPad}; }
+.tv-hero { padding-top: ${heroPad}; padding-bottom: ${secPad}; }
 .tv-hero-split { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 32px; align-items: center; }
 .tv-eyebrow { display: inline-block; padding-top: 4px; padding-bottom: 4px; padding-left: 12px; padding-right: 12px; border-radius: 99px; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: ${v.surface}; font-size: 0.74rem; font-weight: 700; color: ${v.accent}; margin-bottom: 14px; }
 .tv-h1 { margin-top: 0; margin-bottom: 14px; font-size: 2.55rem; line-height: 1.12; letter-spacing: -0.03em; color: ${v.ink}; }
@@ -2582,7 +2606,7 @@ export const BLANK_PROJECT_TEMPLATE = {
   <div class="tv-wrap">
     <span class="tv-eyebrow">SIFIRDAN ÖZGÜR TUVAL</span>
     <h1 class="tv-h1">Kendi web sitenizi sürükle-bırak ile inşa edin.</h1>
-    <p class="tv-lead">Sol panelden 43 hazır bölüm, canlı YouTube/Harita veya 64+ ikonu tuvalde istediğiniz çizgiye bırakın; masaüstünden fotoğraf sürükleyin veya sağ tık menüsüyle anında düzenleyin.</p>
+    <p class="tv-lead">Alttaki Figma araç çubuğundan veya soldaki 74+ bloktan tek tıkla ekleyin; <strong>Ctrl+V</strong> ile doğrudan fotoğraf yapıştırın, sağ panelden dilediğiniz gibi özelleştirin.</p>
     <div class="tv-actions">
       <a href="#iletisim" class="tv-btn">Hemen Başla →</a>
       <a href="mailto:merhaba@sitem.com" class="tv-btn-ghost">İletişime Geç</a>

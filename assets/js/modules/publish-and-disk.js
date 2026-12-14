@@ -1,9 +1,10 @@
-// TUVAL v9.3 Production Multi-Page SEO Site Packager
-// Generates root-ready .ZIP (index.html + subpages, styles.css, app.js, robots.txt,
-// multi-page sitemap.xml, manifest.webmanifest, clean README.md & BASLANGIC-REHBERI.html)
+// TUVAL v17.0 Production Multi-Page SEO Site Packager
+// Generates root-ready .ZIP (index.html + subpages, 404.html, styles.css, app.js, _headers,
+// robots.txt, Google Image sitemap.xml, manifest.webmanifest, README.md & BASLANGIC-REHBERI.html)
 // + Native PC Local Folder Sync (File System Access API)
 
 import { CURATED_PACKAGES } from '../data/packages.js';
+import { GOOGLE_FONT_PRESETS } from '../data/visual-blocks.js';
 import { buildInteractiveRuntimeScript } from './site-runtime.js';
 
 function slugify(name) {
@@ -36,7 +37,33 @@ function absolutizeTemplateAssets(html = '') {
   );
 }
 
-function buildHtmlShell({ pageTitle, desc, author, canonicalUrl, bodyHtml, headStyles, headScripts, hasAppJs }) {
+function buildGoogleFontsHeadTags(cssText = '') {
+  const used = new Set(['Plus Jakarta Sans']);
+  GOOGLE_FONT_PRESETS.forEach((f) => {
+    if (cssText.includes(f.id)) used.add(f.id);
+  });
+  const families = GOOGLE_FONT_PRESETS.filter((f) => used.has(f.id))
+    .map((f) => `family=${f.importName}`)
+    .join('&');
+  return `  <link href="https://fonts.googleapis.com/css2?${families}&display=swap" rel="stylesheet">`;
+}
+
+function extractPublicImages(html = '') {
+  const safe = absolutizeTemplateAssets(html);
+  const found = [];
+  const seen = new Set();
+  for (const m of safe.matchAll(/<img\b[^>]*\bsrc=["'](https?:\/\/[^"']+)["'][^>]*>/gi)) {
+    const url = m[1];
+    if (!seen.has(url)) {
+      seen.add(url);
+      const altM = m[0].match(/\balt=["']([^"']*)["']/i);
+      found.push({ url, title: (altM?.[1] || '').trim() });
+    }
+  }
+  return found.slice(0, 8);
+}
+
+function buildHtmlShell({ pageTitle, siteName, desc, author, canonicalUrl, ogImage, bodyHtml, headStyles, headScripts, hasAppJs, fontLinkTag }) {
   const safeBody = absolutizeTemplateAssets(bodyHtml).trim();
   // If user already supplied a complete <!doctype html> document, keep it clean & intact
   if (/^\s*<!doctype\s+html/i.test(safeBody)) return `${safeBody}\n`;
@@ -46,6 +73,7 @@ function buildHtmlShell({ pageTitle, desc, author, canonicalUrl, bodyHtml, headS
   const svgFavicon = `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#161614"/><text x="32" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="32" fill="#f7f6f1">${firstLetter}</text></svg>`
   )}`;
+  const resolvedOgImg = ogImage || 'https://web.haking.tr/assets/images/brand/og-web.png';
 
   return [
     '<!doctype html>',
@@ -56,28 +84,46 @@ function buildHtmlShell({ pageTitle, desc, author, canonicalUrl, bodyHtml, headS
     `  <title>${escapeHtml(pageTitle)}</title>`,
     `  <meta name="description" content="${escapeHtml(desc)}">`,
     `  <meta name="author" content="${escapeHtml(author)}">`,
-    '  <meta name="robots" content="index, follow">',
+    '  <meta name="robots" content="index, follow, max-image-preview:large">',
     `  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">`,
     `  <link rel="icon" type="image/svg+xml" href="${svgFavicon}">`,
     '  <link rel="manifest" href="manifest.webmanifest">',
     '  <meta property="og:type" content="website">',
+    '  <meta property="og:locale" content="tr_TR">',
+    `  <meta property="og:site_name" content="${escapeHtml(siteName || pageTitle)}">`,
     `  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">`,
     `  <meta property="og:title" content="${escapeHtml(pageTitle)}">`,
     `  <meta property="og:description" content="${escapeHtml(desc)}">`,
+    `  <meta property="og:image" content="${escapeHtml(resolvedOgImg)}">`,
     '  <meta name="twitter:card" content="summary_large_image">',
+    `  <meta name="twitter:title" content="${escapeHtml(pageTitle)}">`,
+    `  <meta name="twitter:description" content="${escapeHtml(desc)}">`,
+    `  <meta name="twitter:image" content="${escapeHtml(resolvedOgImg)}">`,
     '  <link rel="preconnect" href="https://fonts.googleapis.com">',
     '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-    '  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
+    fontLinkTag || '  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
     '  <link rel="stylesheet" href="styles.css">',
     extraHead ? `  ${extraHead}` : '',
     '  <script type="application/ld+json">',
     JSON.stringify(
       {
         '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: pageTitle,
-        url: canonicalUrl,
-        description: desc,
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            name: siteName || pageTitle,
+            url: canonicalUrl,
+            description: desc,
+            inLanguage: 'tr-TR',
+          },
+          {
+            '@type': 'WebPage',
+            name: pageTitle,
+            url: canonicalUrl,
+            description: desc,
+            inLanguage: 'tr-TR',
+          },
+        ],
       },
       null,
       2
@@ -94,6 +140,35 @@ function buildHtmlShell({ pageTitle, desc, author, canonicalUrl, bodyHtml, headS
   ]
     .filter((line, idx, arr) => line !== '' || idx === arr.length - 1)
     .join('\n');
+}
+
+function buildBranded404Html({ cleanTitle, fontLinkTag }) {
+  return `<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sayfa Bulunamadı (404) — ${escapeHtml(cleanTitle)}</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${fontLinkTag || '  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">'}
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="tv-sec" style="min-height:80vh;display:flex;align-items:center;">
+    <div class="tv-wrap" style="text-align:center;max-width:560px;">
+      <span class="tv-eyebrow">HATA 404</span>
+      <h1 class="tv-h1" style="margin-top:10px;">Aradığınız sayfa bulunamadı.</h1>
+      <p class="tv-lead" style="margin-left:auto;margin-right:auto;">Bağlantı değişmiş veya taşınmış olabilir. Ana sayfaya dönerek devam edebilirsiniz.</p>
+      <div class="tv-actions" style="justify-content:center;margin-top:20px;">
+        <a href="index.html" class="tv-btn">← Ana Sayfaya Dön</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+`;
 }
 
 function buildReadmeMd({ cleanTitle, slug, htmlEntries, hasAppJs, extraFileNames }) {
@@ -277,25 +352,31 @@ export async function exportProductionSeoZip({
   // Keep index.html at ZIP root so Cloudflare Pages Direct Upload works at '/' with zero nesting!
   const folder = zip;
 
+  const fontLinkTag = buildGoogleFontsHeadTags(cssCode);
   const htmlEntries = [];
   if (Array.isArray(pages) && pages.length) {
     pages.forEach((pg) => {
       const fname = pg.filename || 'index.html';
       const pgTitle = fname === 'index.html' ? cleanTitle : `${pg.title} — ${cleanTitle}`;
       const pgUrl = fname === 'index.html' ? canonicalBase : `${canonicalBase}${fname}`;
+      const imgs = extractPublicImages(pg.html || '');
       htmlEntries.push({
         filename: fname,
         title: pg.title || cleanTitle,
         url: pgUrl,
+        images: imgs,
         content: buildHtmlShell({
           pageTitle: pgTitle,
+          siteName: cleanTitle,
           desc: cleanDesc,
           author: cleanAuthor,
           canonicalUrl: pgUrl,
+          ogImage: imgs[0]?.url || '',
           bodyHtml: pg.html || '',
           headStyles,
           headScripts,
           hasAppJs,
+          fontLinkTag,
         }),
       });
     });
@@ -304,25 +385,33 @@ export async function exportProductionSeoZip({
     if (!htmlKeys.length) htmlKeys.push('index.html');
     htmlKeys.forEach((fname) => {
       const pgUrl = fname === 'index.html' ? canonicalBase : `${canonicalBase}${fname}`;
+      const imgs = extractPublicImages(files?.[fname] || '');
       htmlEntries.push({
         filename: fname,
         title: fname === 'index.html' ? cleanTitle : fname.replace(/\.html$/i, ''),
         url: pgUrl,
+        images: imgs,
         content: buildHtmlShell({
           pageTitle: fname === 'index.html' ? cleanTitle : `${fname.replace(/\.html$/i, '')} — ${cleanTitle}`,
+          siteName: cleanTitle,
           desc: cleanDesc,
           author: cleanAuthor,
           canonicalUrl: pgUrl,
+          ogImage: imgs[0]?.url || '',
           bodyHtml: files?.[fname] || '',
           headStyles,
           headScripts,
           hasAppJs,
+          fontLinkTag,
         }),
       });
     });
   }
 
   htmlEntries.forEach((p) => folder.file(p.filename, p.content));
+  if (!htmlEntries.some((p) => p.filename === '404.html')) {
+    folder.file('404.html', buildBranded404Html({ cleanTitle, fontLinkTag }));
+  }
   folder.file('styles.css', cssCode || '/* Özel stiller */\n');
   if (hasAppJs) folder.file('app.js', jsCode);
 
@@ -334,19 +423,33 @@ export async function exportProductionSeoZip({
     }
   });
 
-  folder.file('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${canonicalBase}sitemap.xml\n`);
+  folder.file(
+    '_headers',
+    '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n\n/styles.css\n  Cache-Control: public, max-age=3600\n'
+  );
+  folder.file('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${canonicalBase}sitemap.xml\n`);
 
+  const hasAnyImgs = htmlEntries.some((p) => p.images?.length);
   const sitemapUrls = htmlEntries
-    .map(
-      (p) =>
-        `  <url>\n    <loc>${escapeHtml(p.url)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${
-          p.filename === 'index.html' ? '1.0' : '0.8'
-        }</priority>\n  </url>`
-    )
+    .map((p) => {
+      const imgXml = (p.images || [])
+        .map(
+          (im) =>
+            `\n    <image:image>\n      <image:loc>${escapeHtml(im.url)}</image:loc>${
+              im.title ? `\n      <image:title>${escapeHtml(im.title)}</image:title>` : ''
+            }\n    </image:image>`
+        )
+        .join('');
+      return `  <url>\n    <loc>${escapeHtml(p.url)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${
+        p.filename === 'index.html' ? 'weekly' : 'monthly'
+      }</changefreq>\n    <priority>${p.filename === 'index.html' ? '1.0' : '0.8'}</priority>${imgXml}\n  </url>`;
+    })
     .join('\n');
   folder.file(
     'sitemap.xml',
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${
+      hasAnyImgs ? '\n        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : ''
+    }>\n${sitemapUrls}\n</urlset>\n`
   );
 
   folder.file(
@@ -354,9 +457,12 @@ export async function exportProductionSeoZip({
     JSON.stringify(
       {
         name: cleanTitle,
-        short_name: cleanTitle.slice(0, 14),
+        short_name: cleanTitle.slice(0, 16),
+        description: cleanDesc,
         start_url: '/',
         display: 'standalone',
+        theme_color: '#141413',
+        background_color: '#ffffff',
         lang: 'tr',
       },
       null,

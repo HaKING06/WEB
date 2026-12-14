@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Figma Gibi Sıfırdan Kodsuz Web Sitesi Nasıl Yapılır? (Alt Araç Çubuğu, Ctrl+V &amp; Auto-Layout) | TUVAL</title>
+  <meta name="description" content="Hiç kod bilmeden Figma rahatlığında sıfırdan web sitesi tasarlayın: Alt Figma Araç Çubuğu, Ctrl+V panodan fotoğraf yapıştırma, çift tıkla görsel değiştirme, Auto-Layout, Site Geneli Tasarım Sistemi ve 1:1 canlı önizleme.">
+  <meta name="keywords" content="figma gibi web sitesi yapma, sıfırdan kodsuz web sitesi, sürükle bırak web sitesi oluşturucu, ücretsiz figma sites alternatifi, ctrl+v fotoğraf ekleme, auto layout web tasarım, TUVAL v17">
+  <meta name="author" content="Halit Güneş">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#141413">
+  <link rel="canonical" href="https://web.haking.tr/makale/figma-gibi-kodsuz-web-sitesi-yapma.html">
+  <link rel="icon" href="../favicon.ico?v=20261214-1" sizes="any">
+  <link rel="apple-touch-icon" href="../assets/images/brand/apple-touch-icon.png?v=20261214-1">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="TUVAL — web.haking.tr">
+  <meta property="og:url" content="https://web.haking.tr/makale/figma-gibi-kodsuz-web-sitesi-yapma.html">
+  <meta property="og:title" content="Figma Gibi Sıfırdan Kodsuz Web Sitesi Nasıl Yapılır? (TUVAL v17.0)">
+  <meta property="og:description" content="Alt Figma Araç Çubuğu, Ctrl+V fotoğraf yapıştırma, 1-Tık stil önayarları, Auto-Layout, canlı fotoğraf filtreleri ve otomatik Google Image sitemap.xml ile sıfırdan kusursuz site kurun.">
+  <meta property="og:image" content="https://web.haking.tr/assets/images/brand/poster-web.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Figma Gibi Sıfırdan Kodsuz Web Sitesi Nasıl Yapılır? | TUVAL">
+  <meta name="twitter:description" content="Hiç kod bilmeden Figma akıcılığında sıfırdan web sitesi tasarlama, görsel ekleme ve 0 TL yayınlama rehberi.">
+  <meta name="twitter:image" content="https://web.haking.tr/assets/images/brand/poster-web.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&subset=latin,latin-ext" rel="stylesheet">
+  <script src="../assets/js/theme-init.js?v=20261214-1"></script>
+  <link rel="stylesheet" href="../assets/css/tokens.css?v=20261214-1">
+  <link rel="stylesheet" href="../assets/css/about.css?v=20261214-1">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Figma Gibi Sıfırdan Kodsuz Web Sitesi Nasıl Yapılır? (Alt Araç Çubuğu, Ctrl+V & Auto-Layout)",
+      "description": "Hiç kod bilmeden Figma rahatlığında sıfırdan web sitesi tasarlayın: Alt Figma Araç Çubuğu, Ctrl+V fotoğraf yapıştırma, Auto-Layout, Site Geneli Tasarım Sistemi ve 1:1 canlı önizleme.",
+      "image": "https://web.haking.tr/assets/images/brand/poster-web.webp",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "tr-TR",
+      "mainEntityOfPage": "https://web.haking.tr/makale/figma-gibi-kodsuz-web-sitesi-yapma.html",
+      "author": {
+        "@type": "Person",
+        "name": "Halit Güneş",
+        "url": "https://haking.tr/hakkimda.html"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "TUVAL by HaKING",
+        "url": "https://web.haking.tr/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://web.haking.tr/assets/images/brand/logo-192.png"
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "TUVAL Stüdyo", "item": "https://web.haking.tr/" },
+        { "@type": "ListItem", "position": 2, "name": "Makaleler & Güncellemeler", "item": "https://web.haking.tr/makaleler.html" },
+        { "@type": "ListItem", "position": 3, "name": "Figma Gibi Sıfırdan Kodsuz Web Sitesi Yapma", "item": "https://web.haking.tr/makale/figma-gibi-kodsuz-web-sitesi-yapma.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Ekran görüntüsünü veya kopyaladığım bir fotoğrafı doğrudan siteye yapıştırabilir miyim?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Evet. Herhangi bir görseli kopyalayıp TUVAL tuvalinde Ctrl+V yaptığınızda otomatik WebP sıkıştırma uygulanır ve fotoğraf doğrudan sayfanıza veya seçili görselin yerine yerleşir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Tuvalde ortaladığım video veya görsel büyük monitörde kayar mı?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hayır. TUVAL v17.0 yüzde bazlı boyutlandırma, mıknatıslı orta hizalama ve 1280px gerçek masaüstü modu sayesinde tuvalde ne görüyorsanız 1440px ve 1920px ekranlarda da 0px sapma ile birebir aynı sonucu verir."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="about-nav">
+    <div class="about-nav-inner">
+      <a class="about-brand" href="../index.html">
+        <img src="../assets/images/brand/logo-64.png?v=20261214-1" alt="TUVAL logosu" width="34" height="34">
+        <div>TUVAL <small>Makaleler &amp; Rehber</small></div>
+      </a>
+      <nav class="about-nav-links" aria-label="Ana menü">
+        <a class="abtn hide-mob" href="../makaleler.html">Tüm Makaleler</a>
+        <a class="abtn hide-mob" href="../sablonlar.html">36 Şablon</a>
+        <a class="abtn hide-mob" href="../kodsuz-site-yap.html">Kodsuz Site</a>
+        <a class="abtn hide-mob" href="../ucretsiz-kod-editoru.html">Kod IDE</a>
+        <a class="abtn hide-mob" href="../hakkinda.html">Hakkında</a>
+        <button type="button" class="abtn" id="about-theme-btn">Tema</button>
+        <a class="abtn abtn-primary" href="../index.html">Stüdyoyu Aç →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="about-hero" style="padding-bottom:32px;">
+      <div class="wrap">
+        <nav class="tpl-detail-bc" aria-label="Sayfa konumu">
+          <a href="../index.html">TUVAL Stüdyo</a><span>›</span>
+          <a href="../makaleler.html">Makaleler &amp; Güncellemeler</a><span>›</span>
+          <strong>Figma Gibi Sıfırdan Site Yapma</strong>
+        </nav>
+        <span class="eyebrow">TUVAL v17.0 · SIFIR KOD REHBERİ</span>
+        <h1 style="max-width:25ch;">Figma Gibi Sıfırdan Kodsuz Web Sitesi Nasıl Yapılır?</h1>
+        <div class="art-meta-row">
+          <span>Yazar: <strong>Halit Güneş (HaKING)</strong></span>
+          <span>·</span>
+          <time datetime="2026-12-14">14 Aralık 2026</time>
+          <span>·</span>
+          <span>5 dk okuma</span>
+        </div>
+        <div class="hero-ctas">
+          <a class="abtn abtn-primary" href="../index.html?mode=visual&amp;tpl=bos-proje">Boş Tuvalde Hemen Tasarla →</a>
+          <a class="abtn" href="../sablonlar.html">30 Hazır Şablona Göz At</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:34px;">
+      <div class="wrap art-shell">
+        <article class="art-prose">
+          <div class="art-feature-media" style="max-height:380px;">
+            <img src="../assets/images/brand/poster-web.webp" alt="TUVAL v17.0 Figma tarzı kodsuz web sitesi tasarım tuvali" width="1200" height="750">
+          </div>
+
+          <div class="art-callout">
+            <strong>Kısa Özet:</strong> TUVAL v17.0 ile artık Figma'da arayüz çizer gibi sıfırdan kendi web sitenizi kurabilirsiniz — üstelik tasarımınız anında canlı çalışan <strong>HTML, CSS, React, Tailwind veya Vue 3</strong> koduna ve <strong>Google Image sitemap.xml</strong> dâhil yayına hazır .ZIP paketine dönüşür.
+          </div>
+
+          <h2>1. Tuval Altındaki Figma Araç Çubuğu ile Hızlı Kurulum</h2>
+          <p>Sol menüde kaybolmadan doğrudan tuvalin altındaki yüzen araç çubuğundan tek tıkla <strong>Başlık, Metin, Buton, Auto-Layout Çerçeve, Fotoğraf, Canlı Video</strong> ve <strong>Hazır Bölüm</strong> ekleyebilirsiniz. <strong>Serbest</strong> modunu açtığınızda tuvalde tıkladığınız tam <code>(X, Y)</code> koordinatına öğe anında yerleşir.</p>
+
+          <h2>2. Fotoğraf Eklemenin En Kolay Hali: Çift Tık + Ctrl+V + Sürükle</h2>
+          <ul>
+            <li><strong>Ctrl+V ile Panodan Yapıştır:</strong> Ekran görüntüsü (<code>Win+Shift+S</code>) veya tarayıcıdan kopyaladığınız herhangi bir görseli doğrudan tuvalde <code>Ctrl+V</code> yaparak ekleyin — otomatik WebP sıkıştırma sitenizi hızlı tutar.</li>
+            <li><strong>Çift Tıkla Değiştir:</strong> Sayfadaki herhangi bir fotoğrafa çift tıkladığınızda <em>Kolay Fotoğraf Merkezi</em> (18 hazır görsel + PC yükle + sürükle bırak + doğrudan link) anında açılır.</li>
+            <li><strong>Canlı Fotoğraf Filtreleri &amp; Çerçeveler:</strong> Photoshop açmadan <em>16:9 Sinema, 1:1 Kare, Daire, Kemer, Polaroid</em> çerçeveleri ile <em>Parlaklık, Kontrast, Doygunluk, Siyah-Beyaz</em> efektlerini canlı uygulayın.</li>
+          </ul>
+
+          <h2>3. Aşırı Özelleştirilebilir "Site Geneli" ve "Kolay" Panel</h2>
+          <p>Hiçbir öğe seçili değilken (veya alt çubuktan <strong>Site</strong> düğmesine tıkladığınızda) sağda <strong>Site Geneli Tasarım Sistemi</strong> açılır: tek tıkla 14 Google yazı tipinden birini seçin, marka renginizi, buton şeklini (<em>Keskin / Dengeli / Hap</em>), sayfa arka plan dokusunu (<em>Nokta / Izgara / Mesh</em>) ve bölüm ferahlığını tüm sayfalara anında uygulayın.</p>
+          <p>Bir öğeyi seçtiğinizde ise hemen üstünde beliren <strong>Hızlı Çubuk</strong> (<code>⇤ Sol · ≡ Orta · ⇥ Sağ · ↔ %100 · − % +</code>), 8 köşeden yüzde bazlı boyutlandırma, <strong>1-Tık Buton/Kart/Başlık Stil Paketleri</strong>, <strong>Özel 2 Renkli Gradyan Oluşturucu</strong> ve <strong>Figma Auto-Layout</strong> (Dikey/Yatay/Sütun + Gap) elinizin altındadır.</p>
+
+          <h2>4. Otomatik Google Image Sitemap, 404 ve 0 TL Yayın</h2>
+          <p>Tasarımınız bittiğinde <strong>.ZIP İndir</strong> dediğinizde tüm sayfalarınız, özel Google yazı tipleriniz, görselleri tanıyan <code>sitemap.xml</code>, <code>robots.txt</code>, <code>404.html</code>, güvenlik <code>_headers</code> dosyası ve yayınlama rehberiyle birlikte paketlenir. Cloudflare Pages veya Netlify Drop'a sürükleyip 30 saniyede canlıya alabilirsiniz.</p>
+
+          <div class="art-cta-box">
+            <strong>Kendi siteni sıfırdan 2 dakikada kurmaya başla</strong>
+            <p>Üyelik yok, bulut zorunluluğu yok, filigran yok — %100 tarayıcı içi ve ücretsiz.</p>
+            <a class="abtn abtn-primary" href="../index.html?mode=visual&amp;tpl=bos-proje">Boş Tuvali Şimdi Aç →</a>
+          </div>
+        </article>
+
+        <aside class="art-toc">
+          <strong>Bu Rehberde</strong>
+          <ul>
+            <li><a href="../index.html?mode=visual&amp;tpl=bos-proje">Boş Tuvalde Başla →</a></li>
+            <li><a href="tuval-guncelleme-notlari.html">TUVAL v17.0 Güncelleme Notları</a></li>
+            <li><a href="sifir-kodla-ucretsiz-web-sitesi-nasil-yapilir.html">Sıfır Kodla Site Kurma</a></li>
+            <li><a href="google-seo-100-puan-web-sitesi-nasil-hazirlanir.html">100/100 Teknik SEO Rehberi</a></li>
+            <li><a href="../rehber.html">5 Dakikada Ücretsiz Yayınla</a></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer">
+    <div class="wrap about-footer-inner">
+      <div><strong>TUVAL</strong> · by HaKING · <a href="mailto:web@haking.tr">web@haking.tr</a></div>
+      <div class="about-footer-links">
+        <a href="../index.html">Stüdyo</a>
+        <a href="../sablonlar.html">36 Şablon</a>
+        <a href="../makaleler.html">Makaleler</a>
+        <a href="../rehber.html">Yayın Rehberi</a>
+        <a href="../hakkinda.html">Hakkında</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/js/about-theme.js?v=20261214-1"></script>
+  <script src="../assets/js/apple-motion.js?v=20261214-1"></script>
+</body>
+</html>

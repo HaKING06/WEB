@@ -3,6 +3,8 @@
 const wf = (inner) =>
   `<svg viewBox="0 0 88 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 
+const svgCover = (svg) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+
 export const STOCK_MEDIA_LIBRARY = [
   { id: 'agency-studio', src: 'assets/images/templates/agency-studio.webp', title: 'Minimalist Çalışma Stüdyosu', cat: 'Ofis & Tasarım', alt: 'Minimalist ahşap tasarım stüdyosu masası' },
   { id: 'team-creative', src: 'assets/images/templates/team-creative.webp', title: 'Kreatif Ekip & Toplantı', cat: 'Ofis & Tasarım', alt: 'Modern ofiste dizüstü bilgisayarlarla çalışan ekip' },
@@ -16,16 +18,26 @@ export const STOCK_MEDIA_LIBRARY = [
   { id: 'clinic-wellness', src: 'assets/images/templates/clinic-wellness.webp', title: 'Modern Klinik & Diş Odası', cat: 'Sağlık & Klinik', alt: 'Aydınlık modern diş ve sağlık kliniği muayene odası' },
   { id: 'fitness-studio', src: 'assets/images/templates/fitness-studio.webp', title: 'Spor & Fitness Stüdyosu', cat: 'Spor & Yaşam', alt: 'Modern aydınlık spor ve ağırlık antrenman salonu' },
   { id: 'auto-detailing', src: 'assets/images/templates/auto-detailing.webp', title: 'Otomotiv & Spor Araç', cat: 'Otomotiv', alt: 'Parlak seramik kaplamalı siyah spor otomobil' },
+  { id: 'mesh-aurora', src: svgCover('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720"><defs><radialGradient id="a" cx="20%" cy="20%" r="70%"><stop offset="0%" stop-color="#4c74ff"/><stop offset="100%" stop-color="#0b1020"/></radialGradient><radialGradient id="b" cx="85%" cy="75%" r="65%"><stop offset="0%" stop-color="#9333ea" stop-opacity=".85"/><stop offset="100%" stop-color="transparent"/></radialGradient><radialGradient id="c" cx="55%" cy="35%" r="55%"><stop offset="0%" stop-color="#06b6d4" stop-opacity=".55"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs><rect width="1200" height="720" fill="url(#a)"/><rect width="1200" height="720" fill="url(#b)"/><rect width="1200" height="720" fill="url(#c)"/></svg>'), title: 'Aurora Mesh Arka Plan', cat: 'Soyut & Kapak', alt: 'Modern mavi ve mor aurora mesh kapak görseli' },
+  { id: 'mesh-sunset', src: svgCover('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="48%" stop-color="#be185d"/><stop offset="100%" stop-color="#f97316"/></linearGradient><radialGradient id="r" cx="72%" cy="28%" r="50%"><stop offset="0%" stop-color="#fde047" stop-opacity=".65"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs><rect width="1200" height="720" fill="url(#g)"/><rect width="1200" height="720" fill="url(#r)"/></svg>'), title: 'Gün Batımı Enerji', cat: 'Soyut & Kapak', alt: 'Canlı gün batımı tonlarında soyut kapak görseli' },
+  { id: 'mesh-emerald', src: svgCover('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#041512"/><stop offset="55%" stop-color="#065f46"/><stop offset="100%" stop-color="#10b981"/></linearGradient><radialGradient id="r" cx="25%" cy="75%" r="55%"><stop offset="0%" stop-color="#34d399" stop-opacity=".5"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs><rect width="1200" height="720" fill="url(#g)"/><rect width="1200" height="720" fill="url(#r)"/></svg>'), title: 'Zümrüt Dijital Akış', cat: 'Soyut & Kapak', alt: 'Koyu zümrüt yeşili modern kapak görseli' },
+  { id: 'mesh-apple-silver', src: svgCover('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient><radialGradient id="r" cx="78%" cy="22%" r="52%"><stop offset="0%" stop-color="#93c5fd" stop-opacity=".55"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs><rect width="1200" height="720" fill="url(#g)"/><rect width="1200" height="720" fill="url(#r)"/></svg>'), title: 'Apple Gümüş & Buz', cat: 'Soyut & Kapak', alt: 'Minimalist açık gümüş ve buz mavisi kapak görseli' },
+  { id: 'mesh-obsidian-gold', src: svgCover('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0c0c0e"/><stop offset="60%" stop-color="#1c1917"/><stop offset="100%" stop-color="#451a03"/></linearGradient><radialGradient id="r" cx="70%" cy="35%" r="55%"><stop offset="0%" stop-color="#f59e0b" stop-opacity=".42"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs><rect width="1200" height="720" fill="url(#g)"/><rect width="1200" height="720" fill="url(#r)"/></svg>'), title: 'Obsidyen & Altın Lüks', cat: 'Soyut & Kapak', alt: 'Lüks siyah ve altın ışıklı soyut arka plan' },
+  { id: 'mesh-cyber-grid', src: svgCover('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#090d16"/><stop offset="100%" stop-color="#172554"/></linearGradient><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0v48" fill="none" stroke="rgba(96,165,250,0.18)" stroke-width="1"/></pattern></defs><rect width="1200" height="720" fill="url(#g)"/><rect width="1200" height="720" fill="url(#p)"/><circle cx="600" cy="340" r="240" fill="#3b82f6" fill-opacity=".22"/></svg>'), title: 'Siber Teknoloji Izgara', cat: 'Soyut & Kapak', alt: 'Koyu mavi geometrik ızgara teknoloji görseli' },
 ];
 
 export const GOOGLE_FONT_PRESETS = [
   { id: 'Plus Jakarta Sans', label: 'Plus Jakarta Sans (Modern)', stack: "'Plus Jakarta Sans', system-ui, sans-serif", importName: 'Plus+Jakarta+Sans:wght@400;500;600;700;800' },
-  { id: 'Inter', label: 'Inter (Temiz UI)', stack: "'Inter', system-ui, sans-serif", importName: 'Inter:wght@400;500;600;700;800' },
+  { id: 'Inter', label: 'Inter (Temiz UI)', stack: "'Inter', system-ui, sans-serif", importName: 'Inter:wght@300;400;500;600;700;800' },
+  { id: 'Poppins', label: 'Poppins (Yumuşak Popüler)', stack: "'Poppins', system-ui, sans-serif", importName: 'Poppins:wght@300;400;500;600;700;800' },
+  { id: 'Manrope', label: 'Manrope (Apple & SaaS)', stack: "'Manrope', system-ui, sans-serif", importName: 'Manrope:wght@400;500;600;700;800' },
   { id: 'Space Grotesk', label: 'Space Grotesk (Teknoloji)', stack: "'Space Grotesk', system-ui, sans-serif", importName: 'Space+Grotesk:wght@400;500;600;700' },
-  { id: 'Outfit', label: 'Outfit (Geometrik)', stack: "'Outfit', system-ui, sans-serif", importName: 'Outfit:wght@400;500;600;700;800' },
-  { id: 'DM Sans', label: 'DM Sans (Sade)', stack: "'DM Sans', system-ui, sans-serif", importName: 'DM+Sans:wght@400;500;700' },
+  { id: 'Bricolage Grotesque', label: 'Bricolage Grotesque (Yaratıcı)', stack: "'Bricolage Grotesque', system-ui, sans-serif", importName: 'Bricolage+Grotesque:wght@400;600;700;800' },
+  { id: 'Outfit', label: 'Outfit (Geometrik)', stack: "'Outfit', system-ui, sans-serif", importName: 'Outfit:wght@300;400;500;600;700;800' },
+  { id: 'DM Sans', label: 'DM Sans (Sade Kurumsal)', stack: "'DM Sans', system-ui, sans-serif", importName: 'DM+Sans:wght@400;500;700' },
   { id: 'Montserrat', label: 'Montserrat (Güçlü Başlık)', stack: "'Montserrat', system-ui, sans-serif", importName: 'Montserrat:wght@400;500;600;700;800' },
   { id: 'Playfair Display', label: 'Playfair Display (Lüks Serif)', stack: "'Playfair Display', Georgia, serif", importName: 'Playfair+Display:wght@500;600;700;800' },
+  { id: 'Cormorant Garamond', label: 'Cormorant (Butik & Moda)', stack: "'Cormorant Garamond', Georgia, serif", importName: 'Cormorant+Garamond:wght@500;600;700' },
   { id: 'Lora', label: 'Lora (Editoryal Serif)', stack: "'Lora', Georgia, serif", importName: 'Lora:wght@400;500;600;700' },
   { id: 'Syne', label: 'Syne (Sanat & Ajans)', stack: "'Syne', system-ui, sans-serif", importName: 'Syne:wght@500;600;700;800' },
   { id: 'JetBrains Mono', label: 'JetBrains Mono (Kod / Teknik)', stack: "'JetBrains Mono', ui-monospace, monospace", importName: 'JetBrains+Mono:wght@400;500;700' },
@@ -34,10 +46,14 @@ export const GOOGLE_FONT_PRESETS = [
 export const GRADIENT_PRESETS = [
   { id: 'none', label: 'Düz', css: 'none' },
   { id: 'cobalt-night', label: 'Kobalt Gece', css: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%)' },
-  { id: 'warm-paper', label: 'Sıcak Keten', css: 'linear-gradient(135deg, #faf6f0 0%, #f1e6d8 100%)' },
+  { id: 'aurora-purple', label: 'Aurora Mor', css: 'linear-gradient(135deg, #312e81 0%, #6d28d9 52%, #ec4899 100%)' },
+  { id: 'cyber-blue', label: 'Siber Mavi', css: 'linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #4f46e5 100%)' },
   { id: 'emerald-mist', label: 'Orman Sisi', css: 'linear-gradient(135deg, #0d281f 0%, #1b6e4c 100%)' },
   { id: 'sunset-coral', label: 'Gün Batımı', css: 'linear-gradient(135deg, #c84b24 0%, #e07a38 55%, #f4b266 100%)' },
   { id: 'obsidian-gold', label: 'Obsidyen', css: 'linear-gradient(135deg, #141413 0%, #272520 65%, #3d3324 100%)' },
+  { id: 'gold-bronze', label: 'Altın Bronz', css: 'linear-gradient(135deg, #78350f 0%, #d97706 55%, #fbbf24 100%)' },
+  { id: 'apple-snow', label: 'Apple Kar', css: 'linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)' },
+  { id: 'warm-paper', label: 'Sıcak Keten', css: 'linear-gradient(135deg, #faf6f0 0%, #f1e6d8 100%)' },
   { id: 'nordic-sky', label: 'Kuzey Gökyüzü', css: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #f0f9ff 100%)' },
   { id: 'rose-quartz', label: 'Kil Gülü', css: 'linear-gradient(135deg, #fdf2f4 0%, #f7dce2 100%)' },
 ];
@@ -46,8 +62,9 @@ export const SHADOW_PRESETS = [
   { id: 'none', label: 'Yok', css: 'none' },
   { id: 'sm', label: 'Hafif', css: '0 4px 14px rgba(15, 23, 42, 0.08)' },
   { id: 'md', label: 'Orta', css: '0 12px 30px rgba(15, 23, 42, 0.14)' },
-  { id: 'lg', label: 'Derin', css: '0 22px 54px rgba(15, 23, 42, 0.22)' },
-  { id: 'glow', label: 'Parıltı', css: '0 10px 32px rgba(47, 91, 255, 0.30)' },
+  { id: 'lg', label: 'Derin', css: '0 24px 56px rgba(15, 23, 42, 0.24)' },
+  { id: 'glow', label: 'Parıltı', css: '0 10px 32px rgba(47, 91, 255, 0.34)' },
+  { id: 'neon', label: 'Neon', css: '0 0 0 1px rgba(99,102,241,0.45), 0 12px 36px rgba(99,102,241,0.42)' },
 ];
 
 export const VISUAL_BLOCKS = [

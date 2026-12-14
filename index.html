@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TUVAL — Ücretsiz Kodsuz Web Sitesi Oluşturucu &amp; Online Kod Editörü | web.haking.tr</title>
-  <meta name="description" content="Hiç HTML bilmeden serbest X/Y sürükle-bırak 74 bloklu çok sayfalı web sitesi, AES-256-GCM şifreli URL paylaşımı, kendi web.haking.tr/s mini QR altyapısı, Figma-to-Code (React/Tailwind/Vue), 30 hazır şablon ve Emmet'li VS Code Monaco Web IDE — %100 ücretsiz, sıfır bulut.">
+  <meta name="description" content="Figma gibi sıfırdan sürükle-bırak 74+ bloklu kodsuz web sitesi tuvali: Alt Figma Araç Çubuğu, Ctrl+V fotoğraf yapıştırma, Auto-Layout, Site Geneli Tasarım Sistemi, 1:1 canlı önizleme, AES-256-GCM şifreli URL, kendi web.haking.tr/s mini QR altyapısı, 30 hazır şablon ve Emmet'li VS Code Monaco IDE — %100 ücretsiz, sıfır bulut.">
   <meta name="keywords" content="webde ücretsiz kod yazma sitesi, kod bilmeden ücretsiz web sitesi yapma, figma kod aktarma alternatifi, tarayıcıda vscode alternatifi, ücretsiz cv sitesi yapma, sürükle bırak web sitesi oluşturucu, online html css js editör, ücretsiz webflow alternatifi, TUVAL, web.haking.tr">
   <meta name="author" content="Halit Güneş">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -35,10 +35,10 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="assets/vendor/grapes.min.css">
-  <link rel="stylesheet" href="assets/css/tokens.css?v=20261205-6">
-  <link rel="stylesheet" href="assets/css/workbench.css?v=20261205-6">
-  <link rel="stylesheet" href="assets/css/drawers.css?v=20261205-6">
-  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261205-6">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=20261214-1">
+  <link rel="stylesheet" href="assets/css/workbench.css?v=20261214-1">
+  <link rel="stylesheet" href="assets/css/drawers.css?v=20261214-1">
+  <link rel="stylesheet" href="assets/css/visual-studio.css?v=20261214-1">
 
   <script src="assets/js/theme-init.js"></script>
 
@@ -54,7 +54,7 @@
   <script src="assets/vendor/prettier-postcss.js" defer></script>
   <script src="assets/vendor/prettier-babel.js" defer></script>
   <script src="assets/vendor/prettier-estree.js" defer></script>
-  <script type="module" src="assets/js/main.js?v=20261205-6"></script>
+  <script type="module" src="assets/js/main.js?v=20261214-1"></script>
 
   <script type="application/ld+json">
   {
@@ -66,7 +66,7 @@
     "applicationCategory": "DesignApplication",
     "operatingSystem": "Web",
     "inLanguage": "tr-TR",
-    "description": "Hiç kod bilmeden otonom çok sayfalı web sitesi oluşturucu (30 fotoğraflı şablon, 66 blok, Fotoğraftan Marka Paleti, Apple Scroll-Reveal Cilası, Figma-to-Code React/Tailwind/Vue, mini QR köprüsü, README + SEO .ZIP) ve geliştiriciler için Emmet destekli VS Code Monaco IDE, 16 CDN kütüphanesi, 3 Cihaz Matrisi ve Sanal Mock REST API.",
+    "description": "Figma gibi sıfırdan sürükle-bırak kodsuz çok sayfalı web sitesi oluşturucu (Alt Figma Araç Çubuğu, Ctrl+V panodan fotoğraf yapıştırma, Auto-Layout, Site Geneli Tasarım Sistemi, 30 fotoğraflı şablon, 74+ blok, Fotoğraftan Marka Paleti, Apple Scroll-Reveal Cilası, Figma-to-Code React/Tailwind/Vue, kendi web.haking.tr/s mini QR köprüsü, sitemap.xml + SEO .ZIP) ve geliştiriciler için Emmet destekli VS Code Monaco IDE.",
     "author": { "@type": "Person", "name": "Halit Güneş", "url": "https://haking.tr/hakkimda.html" },
     "contactPoint": { "@type": "ContactPoint", "email": "web@haking.tr", "contactType": "customer support" },
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
@@ -398,6 +398,41 @@
           </div>
           <div class="artboard-stage">
             <div id="gjs-canvas"></div>
+            <!-- TUVAL v17.0: Figma-Grade Bottom Floating Canvas Tool Dock (Zero-Friction Creation!) -->
+            <div class="tv-figma-dock" id="tuval-figma-dock" role="toolbar" aria-label="Tuval hızlı çizim ve öğe ekleme çubuğu">
+              <button type="button" class="tv-dock-btn is-active" data-dock-tool="select" title="Seçim Aracı (V) — Öğelere tıkla, düzenle ve boyutlandır">
+                <i data-lucide="mouse-pointer-2"></i><span>Seç</span>
+              </button>
+              <span class="tv-dock-sep"></span>
+              <button type="button" class="tv-dock-btn" data-dock-tool="heading" title="Başlık (H2) Ekle — Serbest modda tuvalde tıkladığın noktaya koyar">
+                <i data-lucide="heading"></i><span>Başlık</span>
+              </button>
+              <button type="button" class="tv-dock-btn" data-dock-tool="text" title="Paragraf Metni Ekle">
+                <i data-lucide="type"></i><span>Metin</span>
+              </button>
+              <button type="button" class="tv-dock-btn" data-dock-tool="button" title="Buton (CTA) Ekle">
+                <i data-lucide="rectangle-horizontal"></i><span>Buton</span>
+              </button>
+              <button type="button" class="tv-dock-btn" data-dock-tool="frame" title="Auto-Layout Çerçeve / Kart Kutusu Ekle">
+                <i data-lucide="square"></i><span>Çerçeve</span>
+              </button>
+              <button type="button" class="tv-dock-btn is-accent" data-dock-tool="image" title="Kolay Fotoğraf Ekle (18 Stüdyo + PC Yükle + Ctrl+V Yapıştır + URL)">
+                <i data-lucide="image-plus"></i><span>Fotoğraf</span>
+              </button>
+              <button type="button" class="tv-dock-btn" data-dock-tool="video" title="Canlı YouTube / Vimeo Video Ekle">
+                <i data-lucide="play-circle"></i><span>Video</span>
+              </button>
+              <button type="button" class="tv-dock-btn" data-dock-tool="section" title="74 Hazır Bölümden Tek Tıkla Ekle">
+                <i data-lucide="layout-grid"></i><span>+ Bölüm</span>
+              </button>
+              <span class="tv-dock-sep"></span>
+              <button type="button" class="tv-dock-btn" id="dock-freedrag-toggle" data-dock-tool="freedrag" title="Figma Serbest X/Y Modu: İstediğin noktaya tıkla veya serbest sürükle">
+                <i data-lucide="move"></i><span>Serbest</span>
+              </button>
+              <button type="button" class="tv-dock-btn" data-dock-tool="site-settings" title="Site Geneli Tasarım Sistemi (Yazı Tipi, Renk, Köşe, Arka Plan Dokusu)">
+                <i data-lucide="sliders-horizontal"></i><span>Site</span>
+              </button>
+            </div>
           </div>
           <div class="v-breadcrumb-bar" id="v-breadcrumb-bar" aria-label="Seçili öğe katman yolu">
             <div class="v-bc-trail" id="v-bc-trail">
@@ -1034,20 +1069,31 @@ console.log('Gelen ürünler:', urunler);</pre>
     <button type="button" class="ctx-item is-danger" data-ctx-act="del"><span>Öğe Sil</span><kbd>Del</kbd></button>
   </div>
 
-  <!-- Modal 11: Built-In Studio Stock Photo & Media Picker -->
+  <!-- Modal 11: Built-In Studio Stock Photo & Media Picker (v17.0 Instant Drop / Paste / URL / 18 Visuals) -->
   <div class="modal-center" id="media-modal" hidden>
     <div class="cmd-modal-card media-modal-card" role="dialog" aria-modal="true" aria-label="Stüdyo Medya ve Hazır Fotoğraf Galerisi">
       <div class="sidebar-head" style="height:44px;">
-        <span id="media-modal-title">Stüdyo Medya &amp; 12 Hazır Fotoğraf Kütüphanesi</span>
+        <span id="media-modal-title">Kolay Fotoğraf Merkezi · 18 Hazır Görsel + PC + Ctrl+V</span>
         <button type="button" class="mini-icon-btn" id="media-close-btn" aria-label="Kapat">✕</button>
       </div>
       <div class="media-modal-body">
         <div class="media-top-bar">
           <div class="media-mode-pill" id="media-mode-hint">Seçilen görsel sayfaya yeni fotoğraf olarak eklenecek.</div>
           <label class="tbtn tbtn-cyan tbtn-xs" style="cursor:pointer;height:30px;">
-            <i data-lucide="upload"></i><span>Bilgisayardan Yükle</span>
+            <i data-lucide="upload"></i><span>Bilgisayardan Seç</span>
             <input id="media-pc-upload" type="file" accept="image/*" hidden>
           </label>
+        </div>
+        <label class="media-dropzone" id="media-dropzone" for="media-pc-upload">
+          <i data-lucide="image-plus"></i>
+          <div>
+            <strong>Fotoğrafı buraya sürükle, tıklayıp seç veya doğrudan <kbd>Ctrl+V</kbd> ile yapıştır</strong>
+            <small>Otomatik WebP sıkıştırma ile siten yıldırım hızında kalır · PNG, JPG, WEBP, SVG</small>
+          </div>
+        </label>
+        <div class="media-url-row">
+          <input id="media-url-input" class="panel-search" type="url" placeholder="Veya herhangi bir fotoğraf linki yapıştır (https://...)">
+          <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="media-url-apply" style="height:32px;flex-shrink:0;">Linki Kullan ✓</button>
         </div>
         <div class="media-cat-bar" id="media-cat-bar" role="tablist"></div>
         <div class="media-grid" id="media-grid"></div>

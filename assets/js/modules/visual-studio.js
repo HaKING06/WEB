@@ -264,6 +264,7 @@ export function createVisualStudio({
   let dirty = false;
   let selectedComp = null;
   let freeDragOn = false;
+  let activeDockPlaceTool = '';
   let auditTimer = null;
   let suppressMutation = false;
   let copiedStyleObj = null;
@@ -1004,6 +1005,105 @@ export function createVisualStudio({
     }
   };
 
+  const updateGlobalSiteDesign = (patch = {}, toastMsg = '') => {
+    const ed = ensureInit();
+    if (!ed) return;
+    const cur = resolveSiteTheme(currentRemixId, customPalette);
+    const prevPal = customPalette || {};
+    customPalette = {
+      name: prevPal.name || `${cur.name} (Özel)`,
+      accent: patch.accent || prevPal.accent || cur.vars.accent,
+      surfaceMode: patch.surfaceMode !== undefined ? patch.surfaceMode : prevPal.surfaceMode || '',
+      radius: patch.radius !== undefined ? patch.radius : prevPal.radius || cur.vars.radius || '12px',
+      fontStyle: patch.fontStyle !== undefined ? patch.fontStyle : prevPal.fontStyle || 'sans',
+      fontId: patch.fontId !== undefined ? patch.fontId : prevPal.fontId || '',
+      fontStack: patch.fontStack !== undefined ? patch.fontStack : prevPal.fontStack || '',
+      spacingMode: patch.spacingMode !== undefined ? patch.spacingMode : prevPal.spacingMode || 'balanced',
+      bgPattern: patch.bgPattern !== undefined ? patch.bgPattern : prevPal.bgPattern || 'none',
+      buttonShape: patch.buttonShape !== undefined ? patch.buttonShape : prevPal.buttonShape || 'theme',
+    };
+    if (customPalette.fontId) {
+      ensureCanvasGoogleFont(ed.Canvas?.getDocument?.(), customPalette.fontId);
+    }
+    saveCurrentCanvasToActivePage();
+    loadCanvasFromPage(ed, pages[activePageIdx]);
+    if (customPalette.fontId) {
+      ensureCanvasGoogleFont(ed.Canvas?.getDocument?.(), customPalette.fontId);
+    }
+    syncPaletteUIHighlights();
+    renderEasyInspector(ed.getSelected());
+    markDirty(false);
+    if (toastMsg) showToast(toastMsg);
+  };
+
+  const applyElementPreset = (comp, presetId) => {
+    if (!comp || comp.get?.('type') === 'wrapper') return;
+    ensureUniqueComponentId(comp);
+    const theme = resolveSiteTheme(currentRemixId, customPalette);
+    const accent = theme.vars.accent || '#4c74ff';
+    const accentInk = theme.vars.accentInk || '#ffffff';
+    const map = {
+      'btn-solid': { 'background-color': accent, 'background-image': 'none', color: accentInk, 'border-width': '0px', 'border-radius': theme.vars.radius || '12px', 'box-shadow': '0 8px 22px rgba(47,91,255,0.28)' },
+      'btn-pill': { 'background-color': accent, 'background-image': 'none', color: accentInk, 'border-width': '0px', 'border-radius': '999px', 'padding-left': '26px', 'padding-right': '26px', 'box-shadow': '0 8px 20px rgba(15,23,42,0.18)' },
+      'btn-glass': { 'background-color': 'rgba(255,255,255,0.16)', 'background-image': 'none', 'backdrop-filter': 'blur(14px)', color: theme.vars.ink, 'border-width': '1px', 'border-style': 'solid', 'border-color': 'rgba(148,163,184,0.4)', 'border-radius': '12px' },
+      'btn-grad': { 'background-image': 'linear-gradient(135deg, #4c74ff 0%, #8b5cf6 55%, #ec4899 100%)', color: '#ffffff', 'border-width': '0px', 'border-radius': '999px', 'box-shadow': '0 10px 26px rgba(139,92,246,0.38)' },
+      'btn-outline': { 'background-color': 'transparent', 'background-image': 'none', color: accent, 'border-width': '2px', 'border-style': 'solid', 'border-color': accent, 'border-radius': '12px', 'box-shadow': 'none' },
+      'btn-neon': { 'background-color': '#0f172a', 'background-image': 'none', color: '#93c5fd', 'border-width': '1.5px', 'border-style': 'solid', 'border-color': '#4c74ff', 'border-radius': '12px', 'box-shadow': '0 0 24px rgba(76,116,255,0.52)' },
+      'card-clean': { 'background-color': theme.vars.surface, 'background-image': 'none', color: theme.vars.ink, 'border-width': '1px', 'border-style': 'solid', 'border-color': theme.vars.border, 'border-radius': '16px', 'box-shadow': '0 4px 14px rgba(15,23,42,0.06)' },
+      'card-glass': { 'background-color': 'rgba(255,255,255,0.14)', 'background-image': 'none', 'backdrop-filter': 'blur(18px)', 'border-width': '1px', 'border-style': 'solid', 'border-color': 'rgba(255,255,255,0.28)', 'border-radius': '20px', 'box-shadow': '0 14px 36px rgba(15,23,42,0.14)' },
+      'card-dark': { 'background-color': '#11131a', 'background-image': 'linear-gradient(160deg,#181b25,#0f1117)', color: '#f8fafc', 'border-width': '1px', 'border-style': 'solid', 'border-color': 'rgba(255,255,255,0.12)', 'border-radius': '20px', 'box-shadow': '0 20px 44px rgba(0,0,0,0.34)' },
+      'card-grad': { 'background-image': 'linear-gradient(135deg,#1e3a8a 0%,#4f46e5 55%,#7c3aed 100%)', color: '#ffffff', 'border-width': '0px', 'border-radius': '20px', 'box-shadow': '0 18px 42px rgba(79,70,229,0.32)' },
+      'card-accent': { 'background-color': theme.vars.surface, 'background-image': 'none', 'border-width': '2px', 'border-style': 'solid', 'border-color': accent, 'border-radius': '16px', 'box-shadow': '0 10px 28px rgba(47,91,255,0.14)' },
+      'card-elev': { 'background-color': theme.vars.surface, 'background-image': 'none', 'border-width': '0px', 'border-radius': '22px', 'box-shadow': '0 24px 56px rgba(15,23,42,0.18)' },
+      'h-clean': { 'background-image': 'none', color: theme.vars.ink, 'text-shadow': 'none', 'letter-spacing': '-0.03em' },
+      'h-grad': { 'background-image': `linear-gradient(135deg, ${accent}, #a855f7, #ec4899)`, '-webkit-background-clip': 'text', 'background-clip': 'text', color: 'transparent' },
+      'h-apple': { 'font-size': '52px', 'font-weight': '800', 'line-height': '1.06', 'letter-spacing': '-0.04em' },
+      'h-shadow': { 'text-shadow': '0 8px 26px rgba(15,23,42,0.28)' },
+      'h-wide': { 'letter-spacing': '0.14em', 'text-transform': 'uppercase', 'font-weight': '800' },
+      'h-glow': { color: accent, 'text-shadow': `0 0 24px ${accent}66` },
+      'img-arch': { 'border-radius': '999px 999px 18px 18px', 'object-fit': 'cover', 'aspect-ratio': '3 / 4' },
+      'img-polaroid': { padding: '10px 10px 32px 10px', 'background-color': '#ffffff', 'border-radius': '8px', 'box-shadow': '0 18px 40px rgba(15,23,42,0.22)' },
+      'flt-none': { filter: 'none' },
+      'flt-vivid': { filter: 'brightness(106%) contrast(114%) saturate(135%)' },
+      'flt-cinema': { filter: 'contrast(118%) saturate(82%) brightness(95%)' },
+      'flt-bw': { filter: 'grayscale(100%) contrast(112%)' },
+      'flt-warm': { filter: 'sepia(28%) saturate(122%) brightness(104%)' },
+      'flt-soft': { filter: 'brightness(108%) contrast(92%) saturate(90%)' },
+    };
+    const styleObj = map[presetId];
+    if (!styleObj) return;
+    if (presetId === 'h-clean') comp.removeClass('tv-grad-text');
+    comp.addStyle(styleObj);
+    renderEasyInspector(comp);
+    updateSelectionQuickbar(comp);
+    markDirty(false);
+    showToast('Hazır stil uygulandı ✓');
+  };
+
+  const applyImageFilterValues = (comp) => {
+    if (!comp) return;
+    ensureUniqueComponentId(comp);
+    const br = Number(document.getElementById('ei-flt-br')?.value ?? 100);
+    const co = Number(document.getElementById('ei-flt-co')?.value ?? 100);
+    const sa = Number(document.getElementById('ei-flt-sa')?.value ?? 100);
+    const bl = Number(document.getElementById('ei-flt-bl')?.value ?? 0);
+    const parts = [];
+    if (br !== 100) parts.push(`brightness(${br}%)`);
+    if (co !== 100) parts.push(`contrast(${co}%)`);
+    if (sa !== 100) parts.push(`saturate(${sa}%)`);
+    if (bl > 0) parts.push(`blur(${bl}px)`);
+    comp.addStyle({ filter: parts.length ? parts.join(' ') : 'none' });
+    const lBr = document.getElementById('ei-flt-br-val');
+    const lCo = document.getElementById('ei-flt-co-val');
+    const lSa = document.getElementById('ei-flt-sa-val');
+    const lBl = document.getElementById('ei-flt-bl-val');
+    if (lBr) lBr.textContent = `${br}%`;
+    if (lCo) lCo.textContent = `${co}%`;
+    if (lSa) lSa.textContent = `${sa}%`;
+    if (lBl) lBl.textContent = `${bl}px`;
+    markDirty(false);
+  };
+
   const renderEasyInspector = (comp) => {
     selectedComp = comp || null;
     const host = document.getElementById('easy-inspector');
@@ -1011,37 +1111,93 @@ export function createVisualStudio({
 
     if (!comp || comp.get('type') === 'wrapper') {
       const theme = resolveSiteTheme(currentRemixId, customPalette);
+      const activeGlobalFont = customPalette?.fontId || GOOGLE_FONT_PRESETS.find((f) => theme.font.includes(f.id))?.id || 'Plus Jakarta Sans';
+      const activeSurf = customPalette?.surfaceMode || (theme.vars.bg.startsWith('#1') || theme.vars.bg.startsWith('#0') ? 'dark' : 'light');
+      const activeRad = theme.vars.radius || '12px';
+      const activeBtnShape = theme.buttonShape || 'theme';
+      const activePattern = theme.bgPattern || 'none';
+      const activeSpacing = theme.spacingMode || 'balanced';
+      const quickColors = ['#4c74ff', '#2563eb', '#7c3aed', '#ec4899', '#e11d48', '#ea580c', '#059669', '#0f172a'];
       host.innerHTML = `
-        <div class="ei-empty">
-          <div class="ei-empty-badge">KOLAY DÜZENLEME MODU</div>
-          <h4>Herhangi bir öğeye tıkla</h4>
-          <p>Bir başlığa, butona, fotoğrafa veya karta tıkladığında <strong>link atama, sağa/sola oynatma, renk, boyut ve animasyon</strong> kontrolleri burada açılır.</p>
-          <ol class="ei-steps">
-            <li><strong>1.</strong> Değiştirmek istediğin butona, yazıya veya fotoğrafa tıkla.</li>
-            <li><strong>2.</strong> Sağdan <strong>Link Ata</strong>, <strong>← → X/Y Oynat</strong> veya <strong>Fotoğraf Değiştir</strong>.</li>
-            <li><strong>3.</strong> Üstten <strong>Serbest Sürükle</strong> açarak öğeleri sayfada istediğin konuma taşı.</li>
-          </ol>
-          <div class="ei-active-palette">
-            <span>Aktif Renk Kimliği:</span>
-            <strong>${theme.name}</strong>
+        <div class="ei-site-panel">
+          <div class="ei-site-head">
+            <strong>Site Geneli Tasarım Sistemi</strong>
+            <small>Değişiklikler tüm sayfalara anında yansır. Herhangi bir öğeye tıklayarak onu tekil düzenleyebilirsin.</small>
           </div>
-          <div class="ei-empty-actions">
-            <button type="button" class="tbtn tbtn-cyan tbtn-xs" data-ei-goto-left="wizard">Otonom Site Kurucu</button>
-            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">30 Hazır Şablonu Gör</button>
-            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="remix">12 Palet &amp; Özel Marka Rengi</button>
+
+          <div class="ei-field ei-field-highlight">
+            <div class="ei-row-between">
+              <span>Marka Ana Rengi</span>
+              <input id="ei-site-accent" type="color" value="${rgbToHex(theme.vars.accent)}" class="ei-color-input">
+            </div>
+            <div class="ei-swatches">
+              ${quickColors.map((c) => `<button type="button" class="ei-swatch" data-ei-site-accent="${c}" style="background:${c};" title="${c}"></button>`).join('')}
+            </div>
+            <div class="ei-row-between" style="margin-top:4px;"><span>Yüzey Teması</span></div>
+            <div class="ei-seg-row">
+              <button type="button" class="ei-seg${activeSurf === 'light' ? ' is-active' : ''}" data-ei-site-surface="light">Açık</button>
+              <button type="button" class="ei-seg${activeSurf === 'warm' ? ' is-active' : ''}" data-ei-site-surface="warm">Krem</button>
+              <button type="button" class="ei-seg${activeSurf === 'dark' ? ' is-active' : ''}" data-ei-site-surface="dark">Koyu</button>
+            </div>
           </div>
-          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
-            <div style="font-size:0.7rem;font-weight:700;color:var(--ink-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em;">Tek Tıkla Hızlı Bölüm Ekle (0 Kod)</div>
+
+          <div class="ei-field">
+            <span>Site Yazı Tipi (14 Google Font)</span>
+            <select id="ei-site-font" class="zoom-select" style="width:100%;height:30px;">
+              ${GOOGLE_FONT_PRESETS.map((f) => `<option value="${f.id}"${activeGlobalFont === f.id ? ' selected' : ''}>${f.label}</option>`).join('')}
+            </select>
+            <div class="ei-row-between" style="margin-top:4px;"><span>Köşe Yuvarlaklığı</span></div>
+            <div class="ei-mini-grid-5">
+              <button type="button" class="ei-seg${activeRad === '2px' ? ' is-active' : ''}" data-ei-site-radius="2px">Keskin</button>
+              <button type="button" class="ei-seg${activeRad === '10px' ? ' is-active' : ''}" data-ei-site-radius="10px">10px</button>
+              <button type="button" class="ei-seg${activeRad === '14px' || activeRad === '12px' ? ' is-active' : ''}" data-ei-site-radius="14px">14px</button>
+              <button type="button" class="ei-seg${activeRad === '22px' ? ' is-active' : ''}" data-ei-site-radius="22px">22px</button>
+              <button type="button" class="ei-seg${activeRad === '32px' ? ' is-active' : ''}" data-ei-site-radius="32px">Hap</button>
+            </div>
+            <div class="ei-row-between" style="margin-top:4px;"><span>Buton Şekli</span></div>
+            <div class="ei-seg-row">
+              <button type="button" class="ei-seg${activeBtnShape === 'sharp' ? ' is-active' : ''}" data-ei-site-btn="sharp">Keskin</button>
+              <button type="button" class="ei-seg${activeBtnShape === 'rounded' || activeBtnShape === 'theme' ? ' is-active' : ''}" data-ei-site-btn="rounded">Dengeli</button>
+              <button type="button" class="ei-seg${activeBtnShape === 'pill' ? ' is-active' : ''}" data-ei-site-btn="pill">Hap (Pill)</button>
+            </div>
+          </div>
+
+          <div class="ei-field">
+            <span>Sayfa Arka Plan Dokusu</span>
+            <div class="ei-mini-grid-4">
+              <button type="button" class="ei-seg${activePattern === 'none' ? ' is-active' : ''}" data-ei-site-pattern="none">Düz</button>
+              <button type="button" class="ei-seg${activePattern === 'dots' ? ' is-active' : ''}" data-ei-site-pattern="dots">Nokta</button>
+              <button type="button" class="ei-seg${activePattern === 'grid' ? ' is-active' : ''}" data-ei-site-pattern="grid">Izgara</button>
+              <button type="button" class="ei-seg${activePattern === 'mesh' ? ' is-active' : ''}" data-ei-site-pattern="mesh">Mesh</button>
+            </div>
+            <div class="ei-row-between" style="margin-top:4px;"><span>Bölüm Ferahlığı</span></div>
+            <div class="ei-seg-row">
+              <button type="button" class="ei-seg${activeSpacing === 'compact' ? ' is-active' : ''}" data-ei-site-space="compact">Sıkı</button>
+              <button type="button" class="ei-seg${activeSpacing === 'balanced' ? ' is-active' : ''}" data-ei-site-space="balanced">Dengeli</button>
+              <button type="button" class="ei-seg${activeSpacing === 'airy' ? ' is-active' : ''}" data-ei-site-space="airy">Ferah</button>
+            </div>
+          </div>
+
+          <div class="ei-field">
+            <span>Tek Tıkla Hızlı Bölüm Ekle</span>
             <div class="ei-chip-grid">
               <button type="button" class="ei-link-chip" data-ei-quick-block="sec-hero-photo">+ Foto Hero</button>
-              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-features">+ 3'lü Özellik</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-features">+ 3'lü Kart</button>
               <button type="button" class="ei-link-chip" data-ei-quick-block="sec-gallery-3">+ Galeri</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="el-video">+ Video</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-compare-slider">+ Öncesi/Sonrası</button>
               <button type="button" class="ei-link-chip" data-ei-quick-block="sec-pricing-toggle">+ Fiyatlar</button>
-              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-tabs">+ Sekmeler</button>
               <button type="button" class="ei-link-chip" data-ei-quick-block="sec-contact">+ İletişim</button>
               <button type="button" class="ei-link-chip" data-ei-quick-block="sec-footer-4col">+ Footer</button>
             </div>
           </div>
+
+          <div class="ei-empty-actions">
+            <button type="button" class="tbtn tbtn-cyan tbtn-xs" data-ei-goto-left="wizard">Otonom Site Kurucu</button>
+            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">30 Hazır Şablonu Gör</button>
+            <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="remix">12 Palet &amp; Fotodan Renk Çıkar</button>
+          </div>
+          <div class="ei-align-note">İpucu: Herhangi bir fotoğrafı <strong>çift tıklayarak</strong> değiştirebilir veya panondan doğrudan <strong>Ctrl+V</strong> ile tuvale yapıştırabilirsin.</div>
         </div>`;
       return;
     }
@@ -1400,10 +1556,10 @@ export function createVisualStudio({
             ? `<div class="ei-field ei-field-highlight">
                 <div class="ei-row-between">
                   <span>Görsel / Fotoğraf</span>
-                  <span class="ei-iso-tag" title="Bu görselin boyut değişiklikleri diğer görselleri etkilemez">Tekil Boyut ✓</span>
+                  <span class="ei-iso-tag" title="Çift tıkla değiştir · Ctrl+V yapıştır · Diğer görselleri etkilemez">Çift Tık / Ctrl+V ✓</span>
                 </div>
                 <div class="ei-mini-grid-2">
-                  <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-open-stock-btn" style="height:29px;">Stüdyo (12)</button>
+                  <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-open-stock-btn" style="height:29px;">Stüdyo (18)</button>
                   <label class="tbtn tbtn-xs" style="cursor:pointer;height:29px;">
                     PC Yükle
                     <input id="ei-img-file" type="file" accept="image/*" hidden>
@@ -1412,46 +1568,118 @@ export function createVisualStudio({
                 <input id="ei-img-src" type="text" value="${currentSrc.startsWith('data:') ? '(Yerel fotoğraf yüklendi)' : currentSrc.replace(/"/g, '&quot;')}" placeholder="https://... görsel adresi">
                 <input id="ei-img-alt" type="text" value="${(attrs.alt || '').replace(/"/g, '&quot;')}" placeholder="Google SEO görsel açıklaması (alt)">
                 <div class="ei-row-between" style="margin-top:4px;">
-                  <span>Sadece Bu Görselin Genişliği</span>
+                  <span>Genişlik</span>
                   <code id="ei-img-w-val">${imgWidthPct}%</code>
                 </div>
                 <input id="ei-img-w-range" type="range" min="15" max="100" step="1" value="${imgWidthPct}">
                 <div class="ei-row-between">
-                  <span>Sadece Bu Görselin Yüksekliği</span>
+                  <span>Yükseklik</span>
                   <code id="ei-img-h-val">${style.height ? `${imgHeightPx}px` : 'Oto'}</code>
                 </div>
                 <input id="ei-img-h-range" type="range" min="80" max="560" step="4" value="${imgHeightPx}">
                 <div class="ei-row-between" style="margin-top:2px;">
-                  <span>Sığdırma &amp; Kırpma</span>
-                  <button type="button" class="ei-mini-link" id="ei-img-size-reset">Boyutu Sıfırla</button>
+                  <span>Çerçeve &amp; Şekil (1-Tık)</span>
+                  <button type="button" class="ei-mini-link" id="ei-img-size-reset">Sıfırla</button>
                 </div>
                 <div class="ei-mini-grid-2">
                   <button type="button" class="ei-seg${imgFit === 'cover' ? ' is-active' : ''}" data-ei-img-fit="cover">Kapla (Cover)</button>
                   <button type="button" class="ei-seg${imgFit === 'contain' ? ' is-active' : ''}" data-ei-img-fit="contain">Sığdır (Contain)</button>
                 </div>
-                <div class="ei-mini-grid-4">
-                  <button type="button" class="ei-seg" data-ei-img-ratio="auto">Oto</button>
-                  <button type="button" class="ei-seg" data-ei-img-ratio="16/9">16:9</button>
-                  <button type="button" class="ei-seg" data-ei-img-ratio="1/1">1:1</button>
-                  <button type="button" class="ei-seg" data-ei-img-ratio="circle">Daire</button>
+                <div class="ei-preset-grid">
+                  <button type="button" class="ei-preset-btn" data-ei-img-ratio="auto">Doğal</button>
+                  <button type="button" class="ei-preset-btn" data-ei-img-ratio="16/9">16:9 Sinema</button>
+                  <button type="button" class="ei-preset-btn" data-ei-img-ratio="1/1">1:1 Kare</button>
+                  <button type="button" class="ei-preset-btn" data-ei-img-ratio="circle">Daire</button>
+                  <button type="button" class="ei-preset-btn" data-ei-preset="img-arch">Kemer</button>
+                  <button type="button" class="ei-preset-btn" data-ei-preset="img-polaroid">Polaroid</button>
                 </div>
+                <details class="ei-acc" style="margin-top:4px;">
+                  <summary>Canlı Fotoğraf Filtreleri</summary>
+                  <div class="ei-acc-body">
+                    <div class="ei-preset-grid">
+                      <button type="button" class="ei-preset-btn" data-ei-preset="flt-none">Orijinal</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="flt-vivid">Canlı</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="flt-cinema">Sinematik</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="flt-bw">Siyah-Beyaz</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="flt-warm">Sıcak</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="flt-soft">Yumuşak</button>
+                    </div>
+                    <div class="ei-row-between"><span>Parlaklık</span><code id="ei-flt-br-val">100%</code></div>
+                    <input id="ei-flt-br" type="range" min="50" max="160" value="100">
+                    <div class="ei-row-between"><span>Kontrast</span><code id="ei-flt-co-val">100%</code></div>
+                    <input id="ei-flt-co" type="range" min="60" max="160" value="100">
+                    <div class="ei-row-between"><span>Doygunluk</span><code id="ei-flt-sa-val">100%</code></div>
+                    <input id="ei-flt-sa" type="range" min="0" max="200" value="100">
+                    <div class="ei-row-between"><span>Bulanıklık</span><code id="ei-flt-bl-val">0px</code></div>
+                    <input id="ei-flt-bl" type="range" min="0" max="12" value="0">
+                  </div>
+                </details>
               </div>`
             : ''
         }
 
         ${
+          ['a', 'button'].includes(tag) && !compareComp
+            ? `<div class="ei-field">
+                <span>1-Tık Buton Stilleri</span>
+                <div class="ei-preset-grid">
+                  <button type="button" class="ei-preset-btn" data-ei-preset="btn-solid">Ana Marka</button>
+                  <button type="button" class="ei-preset-btn" data-ei-preset="btn-pill">Hap (Pill)</button>
+                  <button type="button" class="ei-preset-btn" data-ei-preset="btn-grad">Gradyan</button>
+                  <button type="button" class="ei-preset-btn" data-ei-preset="btn-glass">Buzlu Cam</button>
+                  <button type="button" class="ei-preset-btn" data-ei-preset="btn-outline">Çizgili</button>
+                  <button type="button" class="ei-preset-btn" data-ei-preset="btn-neon">Neon</button>
+                </div>
+              </div>`
+            : ['h1', 'h2', 'h3', 'h4'].includes(tag) && !compareComp
+              ? `<div class="ei-field">
+                  <span>1-Tık Başlık Stilleri</span>
+                  <div class="ei-preset-grid">
+                    <button type="button" class="ei-preset-btn" data-ei-preset="h-clean">Temiz</button>
+                    <button type="button" class="ei-preset-btn" data-ei-preset="h-apple">Apple Büyük</button>
+                    <button type="button" class="ei-preset-btn" data-ei-preset="h-grad">Gradyan</button>
+                    <button type="button" class="ei-preset-btn" data-ei-preset="h-shadow">Gölgeli</button>
+                    <button type="button" class="ei-preset-btn" data-ei-preset="h-wide">Geniş Harf</button>
+                    <button type="button" class="ei-preset-btn" data-ei-preset="h-glow">Vurgu</button>
+                  </div>
+                </div>`
+              : isContainerLike
+                ? `<div class="ei-field">
+                    <span>1-Tık Kutu &amp; Kart Stilleri</span>
+                    <div class="ei-preset-grid">
+                      <button type="button" class="ei-preset-btn" data-ei-preset="card-clean">Minimal</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="card-glass">Buzlu Cam</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="card-dark">Koyu Lüks</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="card-grad">Gradyan</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="card-accent">Marka Kenar</button>
+                      <button type="button" class="ei-preset-btn" data-ei-preset="card-elev">Yükseltilmiş</button>
+                    </div>
+                  </div>`
+                : ''
+        }
+
+        ${
           isContainerLike
             ? `<div class="ei-field">
-                <span>Düzen, Sütun &amp; Arka Plan Fotoğrafı</span>
+                <span>Figma Auto-Layout, Sütun &amp; Kapak Fotoğrafı</span>
+                <div class="ei-mini-grid-5">
+                  <button type="button" class="ei-seg" data-ei-autolayout="col" title="Öğeleri alt alta diz">↓ Dikey</button>
+                  <button type="button" class="ei-seg" data-ei-autolayout="row" title="Öğeleri yan yana diz">→ Yatay</button>
+                  <button type="button" class="ei-seg" data-ei-cols="2">2 Süt</button>
+                  <button type="button" class="ei-seg" data-ei-cols="3">3 Süt</button>
+                  <button type="button" class="ei-seg" data-ei-cols="4">4 Süt</button>
+                </div>
+                <div class="ei-mini-grid-4">
+                  <button type="button" class="ei-seg" data-ei-justify="flex-start">Baş</button>
+                  <button type="button" class="ei-seg" data-ei-justify="center">Orta</button>
+                  <button type="button" class="ei-seg" data-ei-justify="flex-end">Son</button>
+                  <button type="button" class="ei-seg" data-ei-justify="space-between">Aralıklı</button>
+                </div>
+                <div class="ei-row-between"><span>Öğeler Arası Boşluk (Gap)</span><code id="ei-gap-val">${parsePx(style.gap || cs?.gap, 16)}px</code></div>
+                <input id="ei-gap-range" type="range" min="0" max="64" step="2" value="${Math.min(64, Math.max(0, parsePx(style.gap || cs?.gap, 16)))}">
                 ${
                   gridComp
-                    ? `<div class="ei-mini-grid-4">
-                        <button type="button" class="ei-seg" data-ei-cols="1">1 Sütun</button>
-                        <button type="button" class="ei-seg" data-ei-cols="2">2 Sütun</button>
-                        <button type="button" class="ei-seg" data-ei-cols="3">3 Sütun</button>
-                        <button type="button" class="ei-seg" data-ei-cols="4">4 Sütun</button>
-                      </div>
-                      <button type="button" class="tbtn tbtn-xs" data-ei-add-grid-card="1" style="width:100%;height:27px;">+ Bu Izgaraya Yeni Kart Ekle</button>`
+                    ? `<button type="button" class="tbtn tbtn-xs" data-ei-add-grid-card="1" style="width:100%;height:27px;">+ Bu Izgaraya Yeni Kart Ekle</button>`
                     : ''
                 }
                 <div class="ei-mini-grid-2">
@@ -1530,7 +1758,7 @@ export function createVisualStudio({
           <div class="ei-row-between"><span>Dikey (Y)</span><code id="ei-ty-val">${ty}px</code></div>
           <input id="ei-ty-range" type="range" min="-160" max="160" step="2" value="${Math.max(-160, Math.min(160, ty))}">
           <div class="ei-row-between"><span>Döndür (Açı)</span><code id="ei-rot-val">${rotDeg}°</code></div>
-          <input id="ei-rot-range" type="range" min="-15" max="15" step="1" value="${Math.max(-15, Math.min(15, rotDeg))}">
+          <input id="ei-rot-range" type="range" min="-45" max="45" step="1" value="${Math.max(-45, Math.min(45, rotDeg))}">
           <div class="ei-mini-grid-2" style="margin-top:4px;">
             <button type="button" class="tbtn tbtn-xs" data-ei-act="front" style="height:25px;">Öne Getir (Z+)</button>
             <button type="button" class="tbtn tbtn-xs" data-ei-act="back" style="height:25px;">Arkaya Gönder (Z-)</button>
@@ -1539,89 +1767,118 @@ export function createVisualStudio({
 
         ${
           !isImg && !compareComp
-            ? `<div class="ei-field">
-                <span>Google Yazı Tipi</span>
-                <select id="ei-font-select" class="zoom-select" style="width:100%;height:28px;">
-                  <option value="">Varsayılan Tema Fontu</option>
-                  ${GOOGLE_FONT_PRESETS.map((f) => `<option value="${f.id}"${activeFontId === f.id ? ' selected' : ''}>${f.label}</option>`).join('')}
-                </select>
-                <div class="ei-row-between" style="margin-top:4px;"><span>Yazı Boyutu</span><code id="ei-fs-val">${fontSizePx}px</code></div>
-                <input id="ei-fs-range" type="range" min="12" max="72" value="${Math.min(72, Math.max(12, fontSizePx))}">
-                <div class="ei-seg-row">
-                  <button type="button" class="ei-seg${Number(fontWeight) < 600 ? ' is-active' : ''}" data-ei-fw="400">Normal</button>
-                  <button type="button" class="ei-seg${Number(fontWeight) >= 600 && Number(fontWeight) < 750 ? ' is-active' : ''}" data-ei-fw="700">Kalın</button>
-                  <button type="button" class="ei-seg${Number(fontWeight) >= 750 ? ' is-active' : ''}" data-ei-fw="800">Ekstra</button>
+            ? `<details class="ei-acc" open>
+                <summary>Tipografi &amp; Yazı Rengi (14 Font)</summary>
+                <div class="ei-acc-body">
+                  <select id="ei-font-select" class="zoom-select" style="width:100%;height:28px;">
+                    <option value="">Varsayılan Tema Fontu</option>
+                    ${GOOGLE_FONT_PRESETS.map((f) => `<option value="${f.id}"${activeFontId === f.id ? ' selected' : ''}>${f.label}</option>`).join('')}
+                  </select>
+                  <div class="ei-row-between"><span>Yazı Boyutu</span><code id="ei-fs-val">${fontSizePx}px</code></div>
+                  <input id="ei-fs-range" type="range" min="11" max="96" value="${Math.min(96, Math.max(11, fontSizePx))}">
+                  <div class="ei-row-between"><span>Satır Yüksekliği</span><code id="ei-lh-val">${Number(parseFloat(style['line-height'] || '1.4') || 1.4).toFixed(2)}</code></div>
+                  <input id="ei-lh-range" type="range" min="100" max="220" step="5" value="${Math.min(220, Math.max(100, Math.round((parseFloat(style['line-height'] || '1.4') || 1.4) * 100)))}">
+                  <div class="ei-row-between"><span>Harf Aralığı</span><code id="ei-ls-val">${parsePx(style['letter-spacing'], 0)}px</code></div>
+                  <input id="ei-ls-range" type="range" min="-3" max="12" step="1" value="${Math.min(12, Math.max(-3, parsePx(style['letter-spacing'], 0)))}">
+                  <div class="ei-mini-grid-4">
+                    <button type="button" class="ei-seg${Number(fontWeight) < 500 ? ' is-active' : ''}" data-ei-fw="400">Normal</button>
+                    <button type="button" class="ei-seg${Number(fontWeight) >= 500 && Number(fontWeight) < 700 ? ' is-active' : ''}" data-ei-fw="600">Yarı</button>
+                    <button type="button" class="ei-seg${Number(fontWeight) >= 700 && Number(fontWeight) < 800 ? ' is-active' : ''}" data-ei-fw="700">Kalın</button>
+                    <button type="button" class="ei-seg${Number(fontWeight) >= 800 ? ' is-active' : ''}" data-ei-fw="800">Ekstra</button>
+                  </div>
+                  <div class="ei-seg-row">
+                    <button type="button" class="ei-seg${textAlign === 'left' || textAlign === 'start' ? ' is-active' : ''}" data-ei-align="left">Sola</button>
+                    <button type="button" class="ei-seg${textAlign === 'center' ? ' is-active' : ''}" data-ei-align="center">Orta</button>
+                    <button type="button" class="ei-seg${textAlign === 'right' || textAlign === 'end' ? ' is-active' : ''}" data-ei-align="right">Sağa</button>
+                  </div>
+                  <div class="ei-seg-row">
+                    <button type="button" class="ei-seg" data-ei-tcase="none">Aa</button>
+                    <button type="button" class="ei-seg" data-ei-tcase="uppercase">BÜYÜK</button>
+                    <button type="button" class="ei-seg" data-ei-tcase="lowercase">küçük</button>
+                  </div>
+                  <div class="ei-mini-grid-4">
+                    <button type="button" class="ei-seg" data-ei-tsh="none">Gölge Yok</button>
+                    <button type="button" class="ei-seg" data-ei-tsh="soft">Hafif</button>
+                    <button type="button" class="ei-seg" data-ei-tsh="strong">Güçlü</button>
+                    <button type="button" class="ei-seg" data-ei-tsh="neon">Neon</button>
+                  </div>
+                  <div class="ei-row-between" style="margin-top:2px;"><span>Yazı Rengi</span><input id="ei-color-pick" type="color" value="${textColorHex}" class="ei-color-input"></div>
+                  <div class="ei-swatches">
+                    ${swatches.map((c) => `<button type="button" class="ei-swatch" data-ei-color="${c}" style="background:${c};" title="${c}"></button>`).join('')}
+                  </div>
                 </div>
-                <div class="ei-seg-row">
-                  <button type="button" class="ei-seg${textAlign === 'left' || textAlign === 'start' ? ' is-active' : ''}" data-ei-align="left">Sola</button>
-                  <button type="button" class="ei-seg${textAlign === 'center' ? ' is-active' : ''}" data-ei-align="center">Orta</button>
-                  <button type="button" class="ei-seg${textAlign === 'right' || textAlign === 'end' ? ' is-active' : ''}" data-ei-align="right">Sağa</button>
-                </div>
-              </div>
-
-              <div class="ei-field">
-                <div class="ei-row-between"><span>Yazı Rengi</span><input id="ei-color-pick" type="color" value="${textColorHex}" class="ei-color-input"></div>
-                <div class="ei-swatches">
-                  ${swatches.map((c) => `<button type="button" class="ei-swatch" data-ei-color="${c}" style="background:${c};" title="${c}"></button>`).join('')}
-                </div>
-              </div>`
+              </details>`
             : ''
         }
 
-        <div class="ei-field">
-          <div class="ei-row-between"><span>Arka Plan &amp; Gradyanlar</span><input id="ei-bg-pick" type="color" value="${bgColorHex}" class="ei-color-input"></div>
-          <div class="ei-swatches">
-            <button type="button" class="ei-swatch ei-swatch-none" data-ei-bg="transparent" title="Şeffaf">∅</button>
-            ${swatches.map((c) => `<button type="button" class="ei-swatch" data-ei-bg="${c}" style="background:${c};" title="${c}"></button>`).join('')}
+        <details class="ei-acc">
+          <summary>Arka Plan, Özel Gradyan &amp; Cam Efekti</summary>
+          <div class="ei-acc-body">
+            <div class="ei-row-between"><span>Dolgu Rengi</span><input id="ei-bg-pick" type="color" value="${bgColorHex}" class="ei-color-input"></div>
+            <div class="ei-swatches">
+              <button type="button" class="ei-swatch ei-swatch-none" data-ei-bg="transparent" title="Şeffaf">∅</button>
+              ${swatches.map((c) => `<button type="button" class="ei-swatch" data-ei-bg="${c}" style="background:${c};" title="${c}"></button>`).join('')}
+            </div>
+            <div class="ei-grad-grid">
+              ${GRADIENT_PRESETS.map((g) => `<button type="button" class="ei-grad-chip" data-ei-grad="${g.id}" title="Gradyan: ${g.label}" style="background:${g.css === 'none' ? 'var(--bg-panel)' : g.css};">${g.id === 'none' ? 'Düz' : ''}</button>`).join('')}
+            </div>
+            <div class="ei-row-between" style="margin-top:2px;"><span>Özel 2 Renkli Gradyan</span><code id="ei-gang-val">135°</code></div>
+            <div class="ei-grad-builder">
+              <input id="ei-g1" type="color" value="#4c74ff" class="ei-color-input" title="Başlangıç rengi">
+              <input id="ei-g2" type="color" value="#a855f7" class="ei-color-input" title="Bitiş rengi">
+              <input id="ei-gang" type="range" min="0" max="360" step="15" value="135" title="Gradyan açısı">
+              <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-grad-apply" style="height:26px;">Uygula</button>
+            </div>
+            <div class="ei-row-between" style="margin-top:2px;"><span>Cam Bulanıklığı (Blur)</span><code id="ei-blur-val">0px</code></div>
+            <input id="ei-blur-range" type="range" min="0" max="24" step="2" value="0">
+            <div class="ei-mini-grid-2">
+              <button type="button" class="tbtn tbtn-xs${hasGlass ? ' is-active' : ''}" data-ei-fx="tv-glass" style="height:27px;">Cam Efekti (Glass)</button>
+              <button type="button" class="tbtn tbtn-xs${hasGradText ? ' is-active' : ''}" data-ei-fx="tv-grad-text" style="height:27px;">Gradyan Yazı</button>
+            </div>
           </div>
-          <div class="ei-grad-grid" style="margin-top:4px;">
-            ${GRADIENT_PRESETS.map((g) => `<button type="button" class="ei-grad-chip" data-ei-grad="${g.id}" title="Gradyan: ${g.label}" style="background:${g.css === 'none' ? 'var(--bg-panel)' : g.css};">${g.id === 'none' ? 'Düz' : ''}</button>`).join('')}
+        </details>
+
+        <details class="ei-acc">
+          <summary>Köşe, Kenarlık, Gölge &amp; Şeffaflık</summary>
+          <div class="ei-acc-body">
+            <div class="ei-row-between"><span>Köşe Yuvarlaklığı</span><code id="ei-rad-val">${radiusPx}px</code></div>
+            <input id="ei-rad-range" type="range" min="0" max="64" value="${Math.min(64, Math.max(0, radiusPx))}">
+            <div class="ei-row-between"><span>İç Boşluk (Padding)</span><code id="ei-pad-val">${padPx}px</code></div>
+            <input id="ei-pad-range" type="range" min="0" max="80" value="${Math.min(80, Math.max(0, padPx))}">
+            <div class="ei-row-between"><span>Gölge</span></div>
+            <div class="ei-preset-grid">
+              ${SHADOW_PRESETS.map((s) => `<button type="button" class="ei-preset-btn" data-ei-shadow="${s.id}">${s.label}</button>`).join('')}
+            </div>
+            <div class="ei-row-between"><span>Kenarlık: <code id="ei-bw-val">${borderW}px</code></span><input id="ei-bc-pick" type="color" value="${borderColorHex}" class="ei-color-input"></div>
+            <input id="ei-bw-range" type="range" min="0" max="8" value="${Math.min(8, Math.max(0, borderW))}">
+            <div class="ei-seg-row">
+              <button type="button" class="ei-seg" data-ei-bstyle="solid">Düz</button>
+              <button type="button" class="ei-seg" data-ei-bstyle="dashed">Kesikli</button>
+              <button type="button" class="ei-seg" data-ei-bstyle="dotted">Noktalı</button>
+            </div>
+            <div class="ei-row-between"><span>Şeffaflık (Opacity)</span><code id="ei-op-val">%${opacityPct}</code></div>
+            <input id="ei-op-range" type="range" min="20" max="100" value="${Math.min(100, Math.max(20, opacityPct))}">
           </div>
-        </div>
+        </details>
 
-        <div class="ei-field">
-          <span>Köşe Yuvarlaklığı &amp; İç Boşluk</span>
-          <div class="ei-row-between" style="margin-top:4px;"><span>Köşe Yuvarlaklığı</span><code id="ei-rad-val">${radiusPx}px</code></div>
-          <input id="ei-rad-range" type="range" min="0" max="48" value="${Math.min(48, Math.max(0, radiusPx))}">
-          <div class="ei-row-between" style="margin-top:4px;"><span>İç Boşluk (Padding)</span><code id="ei-pad-val">${padPx}px</code></div>
-          <input id="ei-pad-range" type="range" min="0" max="80" value="${Math.min(80, Math.max(0, padPx))}">
-        </div>
-
-        <div class="ei-field">
-          <span>Gölge, Kenarlık &amp; Şeffaflık</span>
-          <div class="ei-seg-row">
-            ${SHADOW_PRESETS.map((s) => `<button type="button" class="ei-seg" data-ei-shadow="${s.id}">${s.label}</button>`).join('')}
+        <details class="ei-acc">
+          <summary>Hover &amp; Giriş Animasyonu</summary>
+          <div class="ei-acc-body">
+            <select id="ei-hover-select" class="zoom-select" style="width:100%;height:28px;">
+              <option value=""${activeHover === '' ? ' selected' : ''}>Hover Efekti: Yok</option>
+              <option value="tv-hover-lift"${activeHover === 'tv-hover-lift' ? ' selected' : ''}>Hover: Yukarı Kalk</option>
+              <option value="tv-hover-scale"${activeHover === 'tv-hover-scale' ? ' selected' : ''}>Hover: Hafif Büyü</option>
+              <option value="tv-hover-glow"${activeHover === 'tv-hover-glow' ? ' selected' : ''}>Hover: Marka Parıltısı</option>
+            </select>
+            <select id="ei-anim-select" class="zoom-select" style="width:100%;height:28px;">
+              <option value=""${activeAnim === '' ? ' selected' : ''}>Giriş Animasyonu: Yok</option>
+              <option value="tv-anim-fade"${activeAnim === 'tv-anim-fade' ? ' selected' : ''}>Yumuşak Belir (Fade)</option>
+              <option value="tv-anim-up"${activeAnim === 'tv-anim-up' ? ' selected' : ''}>Yukarı Kay (Slide Up)</option>
+              <option value="tv-anim-zoom"${activeAnim === 'tv-anim-zoom' ? ' selected' : ''}>Yakınlaş (Zoom In)</option>
+              <option value="tv-anim-float"${activeAnim === 'tv-anim-float' ? ' selected' : ''}>Hafif Yüz (Float)</option>
+            </select>
           </div>
-          <div class="ei-row-between" style="margin-top:4px;"><span>Kenarlık: <code id="ei-bw-val">${borderW}px</code></span><input id="ei-bc-pick" type="color" value="${borderColorHex}" class="ei-color-input"></div>
-          <input id="ei-bw-range" type="range" min="0" max="6" value="${Math.min(6, Math.max(0, borderW))}">
-          <div class="ei-row-between" style="margin-top:4px;"><span>Şeffaflık (Opacity)</span><code id="ei-op-val">%${opacityPct}</code></div>
-          <input id="ei-op-range" type="range" min="20" max="100" value="${Math.min(100, Math.max(20, opacityPct))}">
-        </div>
-
-        <div class="ei-field">
-          <span>Figma Efektleri (Cam &amp; Gradyan)</span>
-          <div class="ei-mini-grid-2">
-            <button type="button" class="tbtn tbtn-xs${hasGlass ? ' is-active' : ''}" data-ei-fx="tv-glass" style="height:27px;">Cam Efekti (Glass)</button>
-            <button type="button" class="tbtn tbtn-xs${hasGradText ? ' is-active' : ''}" data-ei-fx="tv-grad-text" style="height:27px;">Gradyan Yazı</button>
-          </div>
-        </div>
-
-        <div class="ei-field">
-          <span>Hover &amp; Giriş Animasyonu</span>
-          <select id="ei-hover-select" class="zoom-select" style="width:100%;height:28px;margin-bottom:5px;">
-            <option value=""${activeHover === '' ? ' selected' : ''}>Hover Efekti: Yok</option>
-            <option value="tv-hover-lift"${activeHover === 'tv-hover-lift' ? ' selected' : ''}>Hover: Yukarı Kalk</option>
-            <option value="tv-hover-scale"${activeHover === 'tv-hover-scale' ? ' selected' : ''}>Hover: Hafif Büyü</option>
-            <option value="tv-hover-glow"${activeHover === 'tv-hover-glow' ? ' selected' : ''}>Hover: Marka Parıltısı</option>
-          </select>
-          <select id="ei-anim-select" class="zoom-select" style="width:100%;height:28px;">
-            <option value=""${activeAnim === '' ? ' selected' : ''}>Giriş Animasyonu: Yok</option>
-            <option value="tv-anim-fade"${activeAnim === 'tv-anim-fade' ? ' selected' : ''}>Yumuşak Belir (Fade)</option>
-            <option value="tv-anim-up"${activeAnim === 'tv-anim-up' ? ' selected' : ''}>Yukarı Kay (Slide Up)</option>
-            <option value="tv-anim-zoom"${activeAnim === 'tv-anim-zoom' ? ' selected' : ''}>Yakınlaş (Zoom In)</option>
-            <option value="tv-anim-float"${activeAnim === 'tv-anim-float' ? ' selected' : ''}>Hafif Yüz (Float)</option>
-          </select>
-        </div>
+        </details>
 
         <button type="button" class="tbtn tbtn-xs" data-ei-act="reset-style" style="width:100%;">↺ Bu Öğenin Özel Stilini Sıfırla</button>
       </div>`;
@@ -2034,7 +2291,7 @@ export function createVisualStudio({
     const eRect = el.getBoundingClientRect();
     const scaleY = fRect.height / Math.max(1, frameEl.offsetHeight || fRect.height);
     const yPos = fRect.top - sRect.top + eRect.bottom * scaleY;
-    if (yPos < 26 || yPos > sRect.height - 14) {
+    if (yPos < 26 || yPos > sRect.height - 74) {
       bar.hidden = true;
       return;
     }
@@ -2139,6 +2396,61 @@ export function createVisualStudio({
     qb.hidden = false;
   };
 
+  // TUVAL v17.0: Figma Bottom Tool Dock State + Global Ctrl+V Image Paste Engine (shared by frameDoc & window)
+  const setActiveDockTool = (toolId = 'select') => {
+    activeDockPlaceTool = ['heading', 'text', 'button', 'frame', 'video'].includes(toolId) && freeDragOn ? toolId : '';
+    document.querySelectorAll('#tuval-figma-dock [data-dock-tool]').forEach((b) => {
+      if (b.dataset.dockTool === 'freedrag') {
+        b.classList.toggle('is-active', freeDragOn);
+      } else {
+        b.classList.toggle('is-active', b.dataset.dockTool === (activeDockPlaceTool || 'select'));
+      }
+    });
+    try {
+      const doc = editor?.Canvas?.getDocument?.();
+      if (doc?.body) doc.body.style.cursor = activeDockPlaceTool ? 'crosshair' : '';
+    } catch {}
+  };
+
+  const handleImagePasteEvent = (e) => {
+    const target = e.target;
+    const isTextInput =
+      (target && ['INPUT', 'TEXTAREA'].includes(target.tagName) && target.type !== 'file') ||
+      Boolean(target?.isContentEditable);
+    const items = Array.from(e.clipboardData?.items || []);
+    const imgItem = items.find((it) => it.type && it.type.startsWith('image/'));
+    if (!imgItem) return;
+    if (isTextInput && target?.id !== 'media-url-input') return;
+    const file = imgItem.getAsFile?.();
+    if (!file) return;
+    e.preventDefault();
+    compressImageFile(file).then((dataUrl) => {
+      if (!dataUrl) return;
+      const ed = ensureInit();
+      const sel = ed?.getSelected?.();
+      const isImgSel = sel && (sel.is?.('image') || (sel.get?.('tagName') || '').toLowerCase() === 'img');
+      const mm = document.getElementById('media-modal');
+      if (mm && !mm.hidden) {
+        applySelectedMediaImage(dataUrl, file.name || 'panodan-gorsel.webp');
+        showToast('Panodan fotoğraf yapıştırıldı (WebP) ✓');
+        return;
+      }
+      if (isImgSel) {
+        setImageSrc(sel, dataUrl, file.name || 'panodan-gorsel.webp');
+        renderEasyInspector(sel);
+        markDirty(false);
+        showToast('Seçili fotoğraf panodan değiştirildi ✓');
+      } else {
+        insertContentSmart(
+          `<img class="tv-photo" src="${dataUrl}" alt="Panodan eklenen fotoğraf" style="width:min(680px,92%);margin:14px auto;">`,
+          'Panodan Fotoğraf',
+          'paste-image'
+        );
+        showToast('Panodan fotoğraf tuvale eklendi ✓');
+      }
+    });
+  };
+
   const ensureInit = () => {
     if (initialized && editor) return editor;
     if (typeof window.grapesjs === 'undefined') {
@@ -2186,6 +2498,15 @@ export function createVisualStudio({
 
     VISUAL_BLOCKS.forEach((b) => {
       editor.Blocks.add(b.id, { label: b.label, category: b.category, content: b.content });
+    });
+
+    // Replace GrapesJS's default Asset Manager command so double-clicking ANY image opens our Kolay Fotoğraf Merkezi!
+    editor.Commands.add('open-assets', {
+      run(ed, sender, opts = {}) {
+        const target = opts.target || ed.getSelected();
+        if (target && target.getEl?.()?.closest?.('.tv-slider-cmp')) return;
+        openMediaModal({ mode: 'replace-img', targetComp: target || null });
+      },
     });
 
     const isDirectResizable = (comp) => {
@@ -2576,7 +2897,52 @@ export function createVisualStudio({
         openContextMenu(comp, fRect.left + e.clientX, fRect.top + e.clientY);
       });
 
-      frameDoc.addEventListener('click', () => hideContextMenu());
+      // Double-Click ANY Image on Canvas (capture phase!) -> Instantly open Kolay Fotoğraf Merkezi to swap it!
+      frameDoc.addEventListener('dblclick', (e) => {
+        const comp = findGjsComponentByDom(e.target);
+        if (!comp) return;
+        const isImgEl = comp.is?.('image') || (comp.get?.('tagName') || '').toLowerCase() === 'img';
+        const insideCompare = Boolean(e.target?.closest?.('.tv-slider-cmp'));
+        if (isImgEl && !insideCompare) {
+          e.preventDefault();
+          e.stopPropagation();
+          editor.select(comp);
+          openMediaModal({ mode: 'replace-img', targetComp: comp });
+        }
+      }, true);
+
+      // Global Ctrl+V Image Paste directly inside Canvas!
+      frameDoc.addEventListener('paste', (e) => handleImagePasteEvent(e));
+
+      frameDoc.addEventListener('click', (e) => {
+        hideContextMenu();
+        if (activeDockPlaceTool) {
+          const tool = activeDockPlaceTool;
+          const map = {
+            heading: { html: `<h2 class="tv-h2" style="margin:0;">Yeni Başlık</h2>`, label: 'Başlık (H2)' },
+            text: { html: `<p style="margin:0;color:var(--tv-muted);max-width:440px;">Metninizi düzenlemek için çift tıklayın.</p>`, label: 'Paragraf Metni' },
+            button: { html: `<a href="#iletisim" class="tv-btn">Hemen Başla →</a>`, label: 'Buton (CTA)' },
+            frame: { html: `<div class="tv-card" style="width:320px;min-height:140px;display:flex;flex-direction:column;gap:8px;"><h3>Yeni Çerçeve</h3><p>İçine görsel, buton veya metin sürükleyebilirsin.</p></div>`, label: 'Auto-Layout Çerçeve' },
+            video: { html: `<div class="tv-video-frame" style="width:520px;max-width:94%;" data-tv-video="https://www.youtube.com/watch?v=LXb3EKWsInQ"><iframe src="https://www.youtube.com/embed/LXb3EKWsInQ" title="Tanıtım Videosu" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`, label: 'Canlı Video' },
+          };
+          const spec = map[tool];
+          if (spec) {
+            e.preventDefault();
+            e.stopPropagation();
+            const hit = findGjsComponentByDom(e.target);
+            const hostSec = getTopLevelSectionComp(hit) || editor.getWrapper();
+            const hRect = hostSec?.getEl?.()?.getBoundingClientRect?.() || { left: 0, top: 0 };
+            insertContentSmart(
+              spec.html,
+              spec.label,
+              `dock-${tool}`,
+              { mode: 'free', target: hostSec, relX: Math.max(8, Math.round(e.clientX - hRect.left - 40)), relY: Math.max(8, Math.round(e.clientY - hRect.top - 18)) },
+              { isSectionBlock: false }
+            );
+            setActiveDockTool('select');
+          }
+        }
+      });
 
       // Canvas Keyboard Power Shortcuts (Ctrl+D, Ctrl+Shift+C/V, Esc, Alt+Up/Down, Arrows, Del)
       frameDoc.addEventListener('keydown', (e) => {
@@ -3505,24 +3871,75 @@ export function createVisualStudio({
       inp.value = '';
     });
 
-    // Free-Drag Mode Toggle ("✥ Serbest Sürükle" Figma Mode)
-    document.getElementById('v-freedrag-btn')?.addEventListener('click', (e) => {
+    // Free-Drag Mode Toggle ("✥ Serbest Sürükle" Figma Mode) — synced with Bottom Figma Dock!
+    const toggleFreeDragMode = () => {
       const ed = ensureInit();
       if (!ed) return;
       freeDragOn = !freeDragOn;
-      e.currentTarget.classList.toggle('is-active', freeDragOn);
+      document.getElementById('v-freedrag-btn')?.classList.toggle('is-active', freeDragOn);
+      document.getElementById('dock-freedrag-toggle')?.classList.toggle('is-active', freeDragOn);
       ed.setDragMode(freeDragOn ? 'translate' : '');
       const sel = ed.getSelected();
       if (sel && sel.get('type') !== 'wrapper') {
         ensureUniqueComponentId(sel);
         if (freeDragOn) ensureTransformableDisplay(sel);
-        sel.set('resizable', freeDragOn ? { tl: 1, tc: 0, tr: 1, cl: 1, cr: 1, bl: 1, bc: 1, br: 1, autoHeight: false } : false);
+        const tag = (sel.get('tagName') || '').toLowerCase();
+        const isFlow = ['section', 'header', 'footer', 'nav'].includes(tag);
+        sel.set('resizable', freeDragOn || !isFlow ? { tl: 1, tc: 1, tr: 1, cl: 1, cr: 1, bl: 1, bc: 1, br: 1, autoHeight: false } : false);
       }
+      if (!freeDragOn && activeDockPlaceTool) setActiveDockTool('select');
       showToast(
         freeDragOn
-          ? 'Serbest Sürükle AÇIK — öğeleri tutup istediğin yere sürükle veya kenardan boyutlandır'
+          ? 'Serbest Sürükle AÇIK — öğeleri istediğin yere koy, sürükle veya kenardan boyutlandır'
           : 'Serbest Sürükle kapatıldı (Otomatik hizalı düzen aktif)'
       );
+    };
+    document.getElementById('v-freedrag-btn')?.addEventListener('click', toggleFreeDragMode);
+
+    // TUVAL v17.0: Bind window Ctrl+V paste + Figma Bottom Tool Dock clicks
+    window.addEventListener('paste', handleImagePasteEvent);
+
+    document.getElementById('tuval-figma-dock')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-dock-tool]');
+      if (!btn) return;
+      const tool = btn.dataset.dockTool;
+      const ed = ensureInit();
+      if (!ed) return;
+      if (tool === 'select') {
+        setActiveDockTool('select');
+      } else if (tool === 'freedrag') {
+        toggleFreeDragMode();
+      } else if (tool === 'site-settings') {
+        setActiveDockTool('select');
+        ed.select(null);
+        renderEasyInspector(null);
+        showToast('Site Geneli Tasarım Sistemi açıldı ⚙');
+      } else if (tool === 'image') {
+        setActiveDockTool('select');
+        const sel = ed.getSelected?.();
+        const isImgSel = sel && (sel.is?.('image') || (sel.get?.('tagName') || '').toLowerCase() === 'img');
+        openMediaModal({ mode: isImgSel ? 'replace-img' : 'insert', targetComp: isImgSel ? sel : null });
+      } else if (tool === 'section') {
+        setActiveDockTool('select');
+        openQuickInsertModal();
+      } else if (['heading', 'text', 'button', 'frame', 'video'].includes(tool)) {
+        if (freeDragOn) {
+          setActiveDockTool(tool);
+          showToast('Tuvalde yerleştirmek istediğin noktaya tıkla ⌖');
+        } else {
+          const quickMap = {
+            heading: { html: `<h2 class="tv-h2" style="margin:12px auto;">Etkileyici Yeni Başlık</h2>`, label: 'Başlık (H2)' },
+            text: { html: `<p style="margin:10px auto;color:var(--tv-muted);max-width:720px;">Buraya açıklamanızı yazın. Düzenlemek için çift tıklayabilir veya sağ panelden stilini özelleştirebilirsiniz.</p>`, label: 'Paragraf Metni' },
+            button: { html: `<a href="#iletisim" class="tv-btn" style="margin:10px auto;">Hemen Başla →</a>`, label: 'Buton (CTA)' },
+            frame: { html: `<div class="tv-card" style="display:flex;flex-direction:column;gap:10px;margin:12px auto;"><h3>Yeni Auto-Layout Çerçeve</h3><p>Sağ panelden Dikey/Yatay/Sütun düzenini ve cam/gradyan stilini tek tıkla değiştirebilirsin.</p></div>`, label: 'Auto-Layout Çerçeve' },
+            video: { blockId: 'el-video' },
+          };
+          const q = quickMap[tool];
+          if (q?.blockId) insertBlockById(q.blockId);
+          else if (q) insertContentSmart(q.html, q.label, `dock-${tool}`, null, { isSectionBlock: false });
+          setActiveDockTool('select');
+        }
+      }
     });
 
     // Live Site Health / SEO Audit Button
@@ -4067,9 +4484,127 @@ export function createVisualStudio({
         insertBlockById(qBlkBtn.dataset.eiQuickBlock);
         return;
       }
+
+      // Global Site Design System click handlers (work with nothing selected!)
+      const siteAccBtn = e.target.closest('[data-ei-site-accent]');
+      if (siteAccBtn) {
+        updateGlobalSiteDesign({ accent: siteAccBtn.dataset.eiSiteAccent }, `Site marka rengi güncellendi (${siteAccBtn.dataset.eiSiteAccent}) ✓`);
+        return;
+      }
+      const siteSurfBtn = e.target.closest('[data-ei-site-surface]');
+      if (siteSurfBtn) {
+        updateGlobalSiteDesign({ surfaceMode: siteSurfBtn.dataset.eiSiteSurface }, 'Site yüzey teması güncellendi ✓');
+        return;
+      }
+      const siteRadBtn = e.target.closest('[data-ei-site-radius]');
+      if (siteRadBtn) {
+        updateGlobalSiteDesign({ radius: siteRadBtn.dataset.eiSiteRadius }, `Site köşe yuvarlaklığı: ${siteRadBtn.dataset.eiSiteRadius} ✓`);
+        return;
+      }
+      const siteBtnShape = e.target.closest('[data-ei-site-btn]');
+      if (siteBtnShape) {
+        updateGlobalSiteDesign({ buttonShape: siteBtnShape.dataset.eiSiteBtn }, 'Site buton şekli güncellendi ✓');
+        return;
+      }
+      const sitePatBtn = e.target.closest('[data-ei-site-pattern]');
+      if (sitePatBtn) {
+        updateGlobalSiteDesign({ bgPattern: sitePatBtn.dataset.eiSitePattern }, 'Sayfa arka plan dokusu uygulandı ✓');
+        return;
+      }
+      const siteSpBtn = e.target.closest('[data-ei-site-space]');
+      if (siteSpBtn) {
+        updateGlobalSiteDesign({ spacingMode: siteSpBtn.dataset.eiSiteSpace }, 'Bölüm ferahlığı güncellendi ✓');
+        return;
+      }
+
       const comp = selectedComp;
       const ed = editor;
       if (!comp || !ed) return;
+
+      // 1-Click Element Style Presets (Button, Card, Heading, Image Shapes & Photo Filters)
+      const presetBtn = e.target.closest('[data-ei-preset]');
+      if (presetBtn) {
+        applyElementPreset(comp, presetBtn.dataset.eiPreset);
+        return;
+      }
+
+      // Figma Auto-Layout (Vertical / Horizontal Flex + Justify)
+      const autoBtn = e.target.closest('[data-ei-autolayout]');
+      if (autoBtn) {
+        ensureUniqueComponentId(comp);
+        const dir = autoBtn.dataset.eiAutolayout === 'row' ? 'row' : 'column';
+        comp.addStyle({
+          display: 'flex',
+          'flex-direction': dir,
+          'flex-wrap': dir === 'row' ? 'wrap' : 'nowrap',
+          gap: comp.getStyle?.()?.gap || '16px',
+        });
+        renderEasyInspector(comp);
+        markDirty(false);
+        showToast(dir === 'row' ? 'Auto-Layout: Yatay dizilim →' : 'Auto-Layout: Dikey dizilim ↓');
+        return;
+      }
+      const justBtn = e.target.closest('[data-ei-justify]');
+      if (justBtn) {
+        ensureUniqueComponentId(comp);
+        const curDisp = comp.getStyle?.()?.display || '';
+        const patch = { 'justify-content': justBtn.dataset.eiJustify };
+        if (!curDisp.includes('flex') && !curDisp.includes('grid')) {
+          patch.display = 'flex';
+          patch['flex-wrap'] = 'wrap';
+          patch.gap = comp.getStyle?.()?.gap || '14px';
+        }
+        comp.addStyle(patch);
+        markDirty(false);
+        showToast('İçerik hizalama güncellendi ✓');
+        return;
+      }
+
+      // Typography Case & Text Shadow
+      const tcBtn = e.target.closest('[data-ei-tcase]');
+      if (tcBtn) {
+        comp.addStyle({ 'text-transform': tcBtn.dataset.eiTcase });
+        markDirty(false);
+        return;
+      }
+      const tshBtn = e.target.closest('[data-ei-tsh]');
+      if (tshBtn) {
+        const shMap = {
+          none: 'none',
+          soft: '0 4px 14px rgba(15,23,42,0.22)',
+          strong: '0 8px 28px rgba(0,0,0,0.45)',
+          neon: '0 0 22px rgba(76,116,255,0.65)',
+        };
+        comp.addStyle({ 'text-shadow': shMap[tshBtn.dataset.eiTsh] || 'none' });
+        markDirty(false);
+        return;
+      }
+
+      // Custom 2-Color Live Gradient Builder Apply
+      if (e.target.closest('#ei-grad-apply')) {
+        ensureUniqueComponentId(comp);
+        const c1 = document.getElementById('ei-g1')?.value || '#4c74ff';
+        const c2 = document.getElementById('ei-g2')?.value || '#a855f7';
+        const ang = Number(document.getElementById('ei-gang')?.value) || 135;
+        comp.addStyle({ 'background-image': `linear-gradient(${ang}deg, ${c1} 0%, ${c2} 100%)` });
+        markDirty(false);
+        showToast(`Özel gradyan uygulandı (${ang}°) ✓`);
+        return;
+      }
+
+      // Border Style (solid / dashed / dotted)
+      const bsBtn = e.target.closest('[data-ei-bstyle]');
+      if (bsBtn) {
+        ensureUniqueComponentId(comp);
+        const curBw = parsePx(comp.getStyle?.()?.['border-width'], 0);
+        comp.addStyle({
+          'border-style': bsBtn.dataset.eiBstyle,
+          'border-width': `${Math.max(1, curBw)}px`,
+          'border-color': comp.getStyle?.()?.['border-color'] || '#4c74ff',
+        });
+        markDirty(false);
+        return;
+      }
 
       // Quick Link Chips (WhatsApp / Email / Phone / Section / Sub-page!)
       const qlink = e.target.closest('[data-ei-qlink]');
@@ -4500,9 +5035,13 @@ export function createVisualStudio({
     });
 
     easyHost?.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.id === 'ei-site-accent') {
+        updateGlobalSiteDesign({ accent: t.value });
+        return;
+      }
       const comp = selectedComp;
       if (!comp) return;
-      const t = e.target;
 
       if (t.id === 'ei-text-input') {
         comp.components(t.value);
@@ -4632,6 +5171,35 @@ export function createVisualStudio({
         const lbl = document.getElementById('ei-fs-val');
         if (lbl) lbl.textContent = `${t.value}px`;
         markDirty(false);
+      } else if (t.id === 'ei-lh-range') {
+        const lh = (Number(t.value) / 100).toFixed(2);
+        comp.addStyle({ 'line-height': lh });
+        const lbl = document.getElementById('ei-lh-val');
+        if (lbl) lbl.textContent = lh;
+        markDirty(false);
+      } else if (t.id === 'ei-ls-range') {
+        comp.addStyle({ 'letter-spacing': `${t.value}px` });
+        const lbl = document.getElementById('ei-ls-val');
+        if (lbl) lbl.textContent = `${t.value}px`;
+        markDirty(false);
+      } else if (t.id === 'ei-gap-range') {
+        ensureUniqueComponentId(comp);
+        comp.addStyle({ gap: `${t.value}px` });
+        const lbl = document.getElementById('ei-gap-val');
+        if (lbl) lbl.textContent = `${t.value}px`;
+        markDirty(false);
+      } else if (t.id === 'ei-gang') {
+        const lbl = document.getElementById('ei-gang-val');
+        if (lbl) lbl.textContent = `${t.value}°`;
+      } else if (t.id === 'ei-blur-range') {
+        ensureUniqueComponentId(comp);
+        const px = Number(t.value) || 0;
+        comp.addStyle({ 'backdrop-filter': px > 0 ? `blur(${px}px)` : 'none', '-webkit-backdrop-filter': px > 0 ? `blur(${px}px)` : 'none' });
+        const lbl = document.getElementById('ei-blur-val');
+        if (lbl) lbl.textContent = `${px}px`;
+        markDirty(false);
+      } else if (['ei-flt-br', 'ei-flt-co', 'ei-flt-sa', 'ei-flt-bl'].includes(t.id)) {
+        applyImageFilterValues(comp);
       } else if (t.id === 'ei-rad-range') {
         comp.addStyle({ 'border-radius': `${t.value}px` });
         const lbl = document.getElementById('ei-rad-val');
@@ -4696,9 +5264,16 @@ export function createVisualStudio({
     });
 
     easyHost?.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.id === 'ei-site-font') {
+        const preset = GOOGLE_FONT_PRESETS.find((f) => f.id === t.value);
+        if (preset) {
+          updateGlobalSiteDesign({ fontId: preset.id, fontStack: preset.stack }, `Site yazı tipi: ${preset.id} ✓`);
+        }
+        return;
+      }
       const comp = selectedComp;
       if (!comp) return;
-      const t = e.target;
       if (t.id === 'ei-target-chk') {
         const inp = document.getElementById('ei-href-input');
         applyElementLink(comp, inp?.value || '', t.checked);
@@ -4854,6 +5429,35 @@ export function createVisualStudio({
         applySelectedMediaImage(dataUrl, file.name);
       });
       e.target.value = '';
+    });
+    const mediaDrop = document.getElementById('media-dropzone');
+    mediaDrop?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      mediaDrop.classList.add('is-dragover');
+    });
+    mediaDrop?.addEventListener('dragleave', () => mediaDrop.classList.remove('is-dragover'));
+    mediaDrop?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      mediaDrop.classList.remove('is-dragover');
+      const file = Array.from(e.dataTransfer?.files || []).find((f) => f.type.startsWith('image/'));
+      if (!file) return;
+      compressImageFile(file).then((dataUrl) => {
+        applySelectedMediaImage(dataUrl, file.name);
+      });
+    });
+    const applyMediaUrlFromInput = () => {
+      const inp = document.getElementById('media-url-input');
+      const url = inp?.value?.trim();
+      if (!url) return;
+      applySelectedMediaImage(url, 'Bağlantı görseli');
+      if (inp) inp.value = '';
+    };
+    document.getElementById('media-url-apply')?.addEventListener('click', applyMediaUrlFromInput);
+    document.getElementById('media-url-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyMediaUrlFromInput();
+      }
     });
 
     // Modal 12: Quick Visual Section & Element Inserter (Category Tabs + Inline Slot Binding!)
