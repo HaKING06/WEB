@@ -1074,6 +1074,9 @@
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34) !important;
   backdrop-filter: blur(8px) !important;
 }
+.artboard-stage.has-sel-quickbar .gjs-toolbar {
+  display: none !important;
+}
 .gjs-toolbar {
   background: rgba(15, 17, 24, 0.94) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;

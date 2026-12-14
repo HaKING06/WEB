@@ -2931,6 +2931,7 @@ export function createVisualStudio({
         <span class="tv-sq-dim" id="tuval-sq-dim">100%</span>
         <button type="button" class="tv-sq-btn" data-sq-step="10" title="Genişlet (+%10)">+</button>
         <span class="tv-sq-sep"></span>
+        <button type="button" class="tv-sq-btn" data-sq-act="parent" title="Üst Kutuyu Seç (Esc)">↑</button>
         <button type="button" class="tv-sq-btn" data-sq-act="copy-comp" title="Kopyala (Sayfalar Arası · Ctrl+C)">⧉</button>
         <button type="button" class="tv-sq-btn is-danger" data-sq-act="del" title="Sil (Del)">✕</button>`;
       stage.appendChild(qb);
@@ -3053,6 +3054,7 @@ export function createVisualStudio({
   const hideSelectionQuickbar = () => {
     const qb = document.getElementById('tuval-sel-quickbar');
     if (qb) qb.hidden = true;
+    document.querySelector('.artboard-stage')?.classList.remove('has-sel-quickbar');
   };
 
   const updateSelectionQuickbar = (comp) => {
@@ -3096,6 +3098,7 @@ export function createVisualStudio({
     qb.style.left = `${Math.round(clampedX)}px`;
     qb.style.top = `${Math.round(topY)}px`;
     qb.hidden = false;
+    stage.classList.add('has-sel-quickbar');
   };
 
   // TUVAL v17.0: Figma Bottom Tool Dock State + Global Ctrl+V Image Paste Engine (shared by frameDoc & window)
@@ -5329,24 +5332,36 @@ export function createVisualStudio({
           showToast('Normal duyarlı akış konumuna dönüldü ✓');
         } else if (mode === 'absolute') {
           const parent = comp.parent?.();
-          if (parent && parent.get?.('type') !== 'wrapper') {
-            ensureUniqueComponentId(parent);
-            const pPos = parent.getStyle?.()?.position;
-            if (!pPos || pPos === 'static') parent.addStyle({ position: 'relative' });
-          }
           const elDom = comp.getEl?.();
-          const pDom = elDom?.offsetParent || elDom?.parentElement;
-          let leftPct = 10;
-          let topPx = 24;
+          const pDom = (parent && parent.get?.('type') !== 'wrapper' ? parent.getEl?.() : null) || elDom?.parentElement;
+          let leftPct = 0;
+          let topPx = 0;
+          let widthPct = null;
+          let parentMinH = 0;
           if (elDom && pDom) {
             const er = elDom.getBoundingClientRect();
             const pr = pDom.getBoundingClientRect();
-            if (pr.width > 60) leftPct = Math.max(0, Math.min(88, Math.round(((er.left - pr.left) / pr.width) * 1000) / 10));
-            topPx = Math.max(0, Math.round(er.top - pr.top));
+            if (pr.width > 40) {
+              leftPct = Math.max(0, Math.min(88, Math.round(((er.left - pr.left) / pr.width) * 1000) / 10));
+              widthPct = Math.max(16, Math.min(100, Math.round((er.width / pr.width) * 100)));
+            }
+            const yScale = pDom.offsetHeight && pr.height > 10 ? pDom.offsetHeight / pr.height : 1;
+            topPx = Math.max(0, Math.round((er.top - pr.top) * yScale));
+            parentMinH = Math.round(pDom.offsetHeight || pr.height || 0);
+          }
+          if (parent && parent.get?.('type') !== 'wrapper') {
+            ensureUniqueComponentId(parent);
+            const pStyle = parent.getStyle?.() || {};
+            const pPatch = {};
+            if (!pStyle.position || pStyle.position === 'static') pPatch.position = 'relative';
+            if (!pStyle['min-height'] && parentMinH > 40) pPatch['min-height'] = `${parentMinH}px`;
+            if (Object.keys(pPatch).length) parent.addStyle(pPatch);
           }
           comp.removeStyle('right');
           comp.removeStyle('bottom');
-          comp.addStyle({ position: 'absolute', left: `${leftPct}%`, top: `${topPx}px`, 'z-index': '12' });
+          const absPatch = { position: 'absolute', left: `${leftPct}%`, top: `${topPx}px`, 'z-index': '12' };
+          if (widthPct && !comp.getStyle?.()?.width) absPatch.width = `${widthPct}%`;
+          comp.addStyle(absPatch);
           showToast('Serbest (%) konum aktif — ✥ Taşı ile tuvalde özgürce sürükle!');
         } else if (mode === 'sticky') {
           comp.removeStyle('left');
