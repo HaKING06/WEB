@@ -350,13 +350,38 @@ img { max-width: 100%; }
 .tv-footer a, .tv-links a, .tv-nav a { display: inline-block; }
 .tv-input { width: 100%; padding-top: 10px; padding-bottom: 10px; padding-left: 14px; padding-right: 14px; border-radius: ${v.radius}; border-width: 1px; border-style: solid; border-color: ${v.border}; background-color: ${v.bg}; color: ${v.ink}; font-size: 0.92rem; margin-bottom: 12px; }
 @keyframes tvFadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes tvSlideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes tvZoomIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
-@keyframes tvFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.tv-anim-fade { animation: tvFadeIn 650ms ease both; }
-.tv-anim-up { animation: tvSlideUp 650ms ease both; }
-.tv-anim-zoom { animation: tvZoomIn 550ms ease both; }
+@keyframes tvSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes tvSlideLeft { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes tvSlideRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes tvZoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes tvFlipUp { from { opacity: 0; transform: perspective(700px) rotateX(18deg) translateY(16px); } to { opacity: 1; transform: perspective(700px) rotateX(0) translateY(0); } }
+@keyframes tvBounceIn { 0% { opacity: 0; transform: scale(0.86) translateY(20px); } 65% { opacity: 1; transform: scale(1.03) translateY(-4px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes tvFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes tvPulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(76, 116, 255, 0.35); } 50% { box-shadow: 0 0 28px 6px rgba(76, 116, 255, 0.45); } }
+@keyframes tvSway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes tvAuroraShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes tvBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes tvBeacon { 0% { transform: scale(1); opacity: 0.9; } 70% { transform: scale(2.2); opacity: 0; } 100% { transform: scale(2.2); opacity: 0; } }
+.tv-anim-fade { animation: tvFadeIn 680ms ease both; }
+.tv-anim-up { animation: tvSlideUp 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tv-anim-left { animation: tvSlideLeft 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tv-anim-right { animation: tvSlideRight 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tv-anim-zoom { animation: tvZoomIn 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tv-anim-flip { animation: tvFlipUp 760ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tv-anim-bounce { animation: tvBounceIn 760ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .tv-anim-float { animation: tvFloat 3.4s ease-in-out infinite; }
+.tv-anim-pulse { animation: tvPulseGlow 2.4s ease-in-out infinite; }
+.tv-anim-sway { animation: tvSway 4.2s ease-in-out infinite; }
+.tv-bg-aurora { background-image: linear-gradient(125deg, #0b1026, #1d4ed8, #7c3aed, #db2777, #0f172a); background-size: 300% 300%; animation: tvAuroraShift 12s ease infinite; color: #ffffff; }
+.tv-bg-orbs { background-color: #0b0f1c; background-image: radial-gradient(circle at 18% 28%, rgba(76, 116, 255, 0.45) 0%, transparent 45%), radial-gradient(circle at 82% 72%, rgba(168, 85, 247, 0.42) 0%, transparent 46%), radial-gradient(circle at 55% 18%, rgba(6, 182, 212, 0.28) 0%, transparent 40%); background-size: 160% 160%; animation: tvAuroraShift 14s ease infinite; color: #ffffff; }
+.tv-bg-cyber { background-color: #070b14; background-image: linear-gradient(rgba(76, 116, 255, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(76, 116, 255, 0.14) 1px, transparent 1px), radial-gradient(circle at 50% 30%, rgba(76, 116, 255, 0.28) 0%, transparent 55%); background-size: 40px 40px, 40px 40px, 100% 100%; color: #f8fafc; }
+[data-tv-typewriter]::after { content: '|'; display: inline-block; margin-left: 3px; color: ${v.accent}; animation: tvBlink 900ms step-end infinite; font-weight: 400; }
+.tv-tilt-card { transition: transform 180ms ease-out, box-shadow 220ms ease; transform-style: preserve-3d; }
+.tv-pulse-pill { display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px; border-radius: 999px; background-color: ${v.surface}; border: 1px solid ${v.border}; font-size: 0.82rem; font-weight: 700; color: ${v.ink}; }
+.tv-pulse-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block; flex-shrink: 0; }
+.tv-pulse-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #10b981; animation: tvBeacon 1.8s ease-out infinite; }
+.tv-divider-svg { display: block; width: 100%; line-height: 0; overflow: hidden; }
+.tv-divider-svg svg { display: block; width: 100%; height: 64px; }
 .tv-glass { background-color: rgba(255, 255, 255, 0.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-width: 1px; border-style: solid; border-color: rgba(255, 255, 255, 0.24); }
 .tv-grad-text { background-image: linear-gradient(135deg, ${v.accent}, #e85d2a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tv-countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 480px; margin: 18px auto 0; }

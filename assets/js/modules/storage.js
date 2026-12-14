@@ -507,11 +507,10 @@ function triggerDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
 
-function absolutizeTemplateAssetsForDownload(html = '') {
-  return String(html || '').replace(
-    /(src|href)=(["'])assets\/images\/templates\/([^"']+)\2/gi,
-    '$1=$2https://web.haking.tr/assets/images/templates/$3$2'
-  );
+function absolutizeTemplateAssetsForDownload(text = '') {
+  return String(text || '')
+    .replace(/(src|href)=(["'])assets\/images\/templates\/([^"']+)\2/gi, '$1=$2https://web.haking.tr/assets/images/templates/$3$2')
+    .replace(/url\(\s*(["']?)assets\/images\/templates\/([^"')]+)\1\s*\)/gi, 'url($1https://web.haking.tr/assets/images/templates/$2$1)');
 }
 
 export function exportSingleHtml(state) {
@@ -533,7 +532,7 @@ export async function exportProjectZip(state) {
   const folder = zip;
 
   Object.entries(state.files).forEach(([fname, content]) => {
-    folder.file(fname, fname.endsWith('.html') ? absolutizeTemplateAssetsForDownload(content) : content);
+    folder.file(fname, /\.(html|css)$/i.test(fname) ? absolutizeTemplateAssetsForDownload(content) : content);
   });
 
   folder.file(

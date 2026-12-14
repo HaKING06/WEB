@@ -1,10 +1,10 @@
-// TUVAL v16.1 — Zero-Dependency Interactive Components Runtime
-// Automatically powers Before/After Comparison Sliders, Tabs, Monthly/Yearly Pricing Toggles,
-// Carousels, Live Ticking Countdowns, HTML5 Modals, Forms, Scroll-to-Top, data-href Links & Scroll-Reveal
-// across Live Preview, Mobile QR (/s/...), Code IDE, and Exported .ZIP websites!
+// TUVAL v18.0 — Zero-Dependency Interactive & Animation Runtime
+// Powers Before/After Sliders, Tabs, Monthly/Yearly Pricing, Carousels, Countdowns, Modals,
+// Forms, Scroll-to-Top, data-href Links, Scroll-Triggered Motion, Live Typewriter, Count-Up Stats,
+// 3D Perspective Tilt Cards, and Interactive Canvas Particles across Live Preview, /s/ Links & .ZIP!
 
 const INTERACTIVE_TRIGGER_RE =
-  /tv-slider-cmp|tv-tabs|tv-billing-switch|tv-carousel|tv-countdown|tv-dialog|tv-reveal|data-tv-|data-href=|<form\b/i;
+  /tv-slider-cmp|tv-tabs|tv-billing-switch|tv-carousel|tv-countdown|tv-dialog|tv-reveal|tv-anim-|data-tv-|data-href=|<form\b/i;
 
 export const TUVAL_INTERACTIVE_RUNTIME_CODE = `(function(){
   if (window.__tuvalRuntimeInit) return;
@@ -176,7 +176,7 @@ export const TUVAL_INTERACTIVE_RUNTIME_CODE = `(function(){
     });
   });
 
-  // 9. Apple Scroll-Reveal IntersectionObserver (.tv-reveal)
+  // 9. Apple Scroll-Reveal IntersectionObserver (.tv-reveal & delayed .tv-anim-*)
   if ('IntersectionObserver' in window) {
     var revEls = document.querySelectorAll('.tv-reveal');
     if (revEls.length) {
@@ -195,6 +195,169 @@ export const TUVAL_INTERACTIVE_RUNTIME_CODE = `(function(){
         }
       });
     }
+    var animEls = document.querySelectorAll('[class*="tv-anim-"]');
+    if (animEls.length) {
+      var animIo = new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          if (e.isIntersecting) {
+            var el = e.target;
+            el.style.animationPlayState = 'running';
+            el.style.opacity = '';
+            animIo.unobserve(el);
+          }
+        });
+      }, { threshold: 0.08 });
+      animEls.forEach(function(el){
+        var del = el.getAttribute('data-tv-delay');
+        var dur = el.getAttribute('data-tv-dur');
+        if (del) el.style.animationDelay = del + 'ms';
+        if (dur) el.style.animationDuration = dur;
+        if (el.getBoundingClientRect().top > window.innerHeight * 0.95) {
+          el.style.animationPlayState = 'paused';
+          animIo.observe(el);
+        }
+      });
+    }
+  }
+
+  // 10. Live Typewriter Text ([data-tv-typewriter="Phrase 1|Phrase 2|Phrase 3"])
+  document.querySelectorAll('[data-tv-typewriter]').forEach(function(el){
+    var raw = el.getAttribute('data-tv-typewriter') || '';
+    var words = raw.split('|').map(function(s){ return s.trim(); }).filter(Boolean);
+    if (words.length < 2) return;
+    var wi = 0, ci = words[0].length, deleting = true;
+    el.textContent = words[0];
+    var step = function(){
+      var w = words[wi];
+      if (!deleting) {
+        ci++;
+        el.textContent = w.slice(0, ci);
+        if (ci >= w.length) { deleting = true; setTimeout(step, 1500); return; }
+        setTimeout(step, 64);
+      } else {
+        ci--;
+        el.textContent = w.slice(0, Math.max(0, ci));
+        if (ci <= 0) { deleting = false; wi = (wi + 1) % words.length; setTimeout(step, 300); return; }
+        setTimeout(step, 34);
+      }
+    };
+    setTimeout(step, 950);
+  });
+
+  // 11. Animated Count-Up Statistics ([data-tv-count="12500"])
+  var countEls = document.querySelectorAll('[data-tv-count]');
+  if (countEls.length) {
+    var runCount = function(el){
+      if (el.__tvCounted) return;
+      el.__tvCounted = true;
+      var target = parseFloat(el.getAttribute('data-tv-count') || '0');
+      if (isNaN(target)) return;
+      var prefix = el.getAttribute('data-tv-prefix') || '';
+      var suffix = el.getAttribute('data-tv-suffix') || '';
+      var decimals = String(el.getAttribute('data-tv-count') || '').indexOf('.') !== -1 ? 1 : 0;
+      var t0 = performance.now();
+      var dur = 1250;
+      var frame = function(now){
+        var p = Math.min(1, (now - t0) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        var val = target * eased;
+        el.textContent = prefix + (decimals ? val.toFixed(1) : Math.round(val).toLocaleString('tr-TR')) + suffix;
+        if (p < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    };
+    if ('IntersectionObserver' in window) {
+      var cIo = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if (e.isIntersecting) { runCount(e.target); cIo.unobserve(e.target); } });
+      }, { threshold: 0.2 });
+      countEls.forEach(function(el){ cIo.observe(el); });
+    } else {
+      countEls.forEach(runCount);
+    }
+  }
+
+  // 12. 3D Perspective Tilt Showcase Cards ([data-tv-tilt="1"])
+  document.querySelectorAll('[data-tv-tilt]').forEach(function(card){
+    card.style.willChange = 'transform';
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var rx = ((e.clientY - r.top) / r.height - 0.5) * -14;
+      var ry = ((e.clientX - r.left) / r.width - 0.5) * 14;
+      card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
+    });
+    card.addEventListener('pointerleave', function(){
+      card.style.transform = '';
+    });
+  });
+
+  // 13. Interactive 60fps Canvas Particles ([data-tv-particles="network|stars|bubbles"])
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) {
+    document.querySelectorAll('[data-tv-particles]').forEach(function(host){
+      if (host.querySelector('.tv-particles-cv')) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      host.style.overflow = 'hidden';
+      var mode = host.getAttribute('data-tv-particles') || 'network';
+      var cv = document.createElement('canvas');
+      cv.className = 'tv-particles-cv';
+      cv.setAttribute('aria-hidden', 'true');
+      cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+      host.insertBefore(cv, host.firstChild);
+      Array.prototype.slice.call(host.children).forEach(function(ch){
+        if (ch !== cv && getComputedStyle(ch).position === 'static') { ch.style.position = 'relative'; ch.style.zIndex = '1'; }
+      });
+      var ctx = cv.getContext('2d');
+      if (!ctx) return;
+      var pts = [];
+      var count = mode === 'stars' ? 54 : 34;
+      var resize = function(){
+        var r = host.getBoundingClientRect();
+        cv.width = Math.max(300, Math.round(r.width));
+        cv.height = Math.max(200, Math.round(r.height));
+      };
+      resize();
+      window.addEventListener('resize', resize);
+      for (var i = 0; i < count; i++) {
+        pts.push({
+          x: Math.random() * cv.width,
+          y: Math.random() * cv.height,
+          vx: (Math.random() - 0.5) * (mode === 'stars' ? 0.35 : 0.65),
+          vy: mode === 'bubbles' ? -(0.3 + Math.random() * 0.6) : (Math.random() - 0.5) * (mode === 'stars' ? 0.35 : 0.65),
+          r: mode === 'bubbles' ? 2.5 + Math.random() * 5 : 1.4 + Math.random() * 2.1
+        });
+      }
+      var draw = function(){
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0) p.x = cv.width; if (p.x > cv.width) p.x = 0;
+          if (p.y < 0) p.y = cv.height; if (p.y > cv.height) p.y = 0;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = mode === 'bubbles' ? 'rgba(147,197,253,0.34)' : 'rgba(165,180,252,0.72)';
+          ctx.fill();
+          if (mode === 'network') {
+            for (var j = i + 1; j < pts.length; j++) {
+              var q = pts[j];
+              var dx = p.x - q.x, dy = p.y - q.y;
+              var d = Math.sqrt(dx * dx + dy * dy);
+              if (d < 125) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.strokeStyle = 'rgba(129,140,248,' + ((1 - d / 125) * 0.28).toFixed(2) + ')';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    });
   }
 })();`;
 

@@ -36,28 +36,8 @@ export function cleanVisualHtml(rawHtml = '', rawCss = '') {
   return html.trim();
 }
 
-/**
- * Extracts ONLY user-modified / custom CSS rules (like #i7a2k{color:red}) that are NOT already
- * provided by buildBaseSiteCss(remixId). Keeps QR share links super tiny (~800-1500 chars)!
- */
-export function extractExtraVisualCss(rawCss = '', remixId = 'swiss-paper') {
-  const src = String(rawCss || '').trim();
-  if (!src) return '';
-
-  // Known base selectors from buildBaseSiteCss
-  const baseCss = buildBaseSiteCss(remixId);
-  const baseSelectors = new Set();
-  const selRe = /([^{}]+)\{/g;
-  let m;
-  while ((m = selRe.exec(baseCss)) !== null) {
-    const cleanSel = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
-    if (cleanSel) baseSelectors.add(cleanSel);
-  }
-  baseSelectors.add('*');
-  baseSelectors.add('body');
-
-  // Parse top-level rule blocks (keeping @media blocks only if non-base)
-  const extraBlocks = [];
+function parseTopLevelCssRules(src = '') {
+  const rules = [];
   let i = 0;
   const len = src.length;
   while (i < len) {
@@ -68,9 +48,14 @@ export function extractExtraVisualCss(rawCss = '', remixId = 'swiss-paper') {
       i = end === -1 ? len : end + 2;
       continue;
     }
+    if (src.startsWith('@import', i)) {
+      const semi = src.indexOf(';', i);
+      i = semi === -1 ? len : semi + 1;
+      continue;
+    }
     const braceStart = src.indexOf('{', i);
     if (braceStart === -1) break;
-    const selector = src.slice(i, braceStart).replace(/\s+/g, ' ').trim();
+    const selector = src.slice(i, braceStart).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
     let depth = 1;
     let j = braceStart + 1;
     while (j < len && depth > 0) {
@@ -78,17 +63,103 @@ export function extractExtraVisualCss(rawCss = '', remixId = 'swiss-paper') {
       else if (src[j] === '}') depth--;
       j++;
     }
+    const body = src.slice(braceStart + 1, j - 1).trim();
     const block = src.slice(i, j).trim();
     i = j;
+    if (selector) rules.push({ selector, body, block });
+  }
+  return rules;
+}
 
-    if (!selector) continue;
-    if (selector.startsWith('@media')) {
-      // Skip default responsive grid rule already inside buildBaseSiteCss
-      if (block.includes('.tv-grid-3') && block.includes('grid-template-columns:1fr')) continue;
-      if (block.includes('.tv-grid-3') && block.includes('grid-template-columns: 1fr')) continue;
+function parseDeclMap(declText = '') {
+  const map = new Map();
+  let cur = '';
+  let paren = 0;
+  let quote = '';
+  const pushDecl = (raw) => {
+    const idx = raw.indexOf(':');
+    if (idx === -1) return;
+    const k = raw.slice(0, idx).trim().toLowerCase();
+    const v = raw.slice(idx + 1).replace(/\s+/g, ' ').trim();
+    if (k && v) map.set(k, v);
+  };
+  for (let i = 0; i < declText.length; i++) {
+    const ch = declText[i];
+    if (quote) {
+      cur += ch;
+      if (ch === quote && declText[i - 1] !== '\\') quote = '';
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      cur += ch;
+    } else if (ch === '(') {
+      paren++;
+      cur += ch;
+    } else if (ch === ')') {
+      paren = Math.max(0, paren - 1);
+      cur += ch;
+    } else if (ch === ';' && paren === 0) {
+      pushDecl(cur);
+      cur = '';
+    } else {
+      cur += ch;
     }
-    if (baseSelectors.has(selector)) continue;
-    extraBlocks.push(block);
+  }
+  if (cur.trim()) pushDecl(cur);
+  return map;
+}
+
+/**
+ * Losslessly extracts ONLY user-modified / custom CSS rules (including #id rules AND any modified
+ * declarations on base classes like .tv-btn, .tv-card, body) that differ from buildBaseSiteCss!
+ */
+export function extractExtraVisualCss(rawCss = '', remixId = 'swiss-paper', customPalette = null) {
+  const src = String(rawCss || '').trim();
+  if (!src) return '';
+
+  const baseCss = buildBaseSiteCss(remixId, customPalette);
+  const baseDeclBySel = new Map();
+  const baseAtBlocks = new Set();
+  for (const r of parseTopLevelCssRules(baseCss)) {
+    if (r.selector.startsWith('@')) {
+      baseAtBlocks.add(r.block.replace(/\s+/g, ' ').trim());
+    } else {
+      const prev = baseDeclBySel.get(r.selector) || new Map();
+      for (const [k, v] of parseDeclMap(r.body)) prev.set(k, v);
+      baseDeclBySel.set(r.selector, prev);
+    }
+  }
+
+  const extraBlocks = [];
+  for (const r of parseTopLevelCssRules(src)) {
+    const { selector, body, block } = r;
+    if (selector === '*' || selector === ':root') continue;
+    if (selector.startsWith('@')) {
+      const norm = block.replace(/\s+/g, ' ').trim();
+      if (baseAtBlocks.has(norm)) continue;
+      if (selector.startsWith('@media') && !body.includes('#') && body.includes('.tv-grid-3') && /grid-template-columns\s*:\s*1fr/.test(body)) {
+        continue;
+      }
+      if (selector.startsWith('@keyframes') && baseCss.includes(selector)) continue;
+      extraBlocks.push(block);
+      continue;
+    }
+    if (!baseDeclBySel.has(selector)) {
+      if (body) extraBlocks.push(block);
+      continue;
+    }
+    // Declaration-level diff: preserve EVERY property the user customized on a base selector!
+    const baseDecls = baseDeclBySel.get(selector);
+    const curDecls = parseDeclMap(body);
+    const diffs = [];
+    for (const [k, v] of curDecls) {
+      const bv = baseDecls.get(k);
+      if (bv === undefined || bv.replace(/\s+/g, '') !== v.replace(/\s+/g, '')) {
+        diffs.push(`${k}: ${v};`);
+      }
+    }
+    if (diffs.length) {
+      extraBlocks.push(`${selector} { ${diffs.join(' ')} }`);
+    }
   }
 
   return extraBlocks.join('\n').trim();
@@ -155,9 +226,9 @@ export function basicFormatCss(css = '') {
  * Produces genuinely readable, multi-line, production-ready HTML5 & CSS3 from GrapesJS output.
  */
   export async function buildFormattedVisualCode({ rawHtml, rawCss, remixId, customPalette = null, name }) {
-    const extraCss = extractExtraVisualCss(rawCss, remixId);
+    const extraCss = extractExtraVisualCss(rawCss, remixId, customPalette);
     const fullCssRaw = `${buildBaseSiteCss(remixId, customPalette).trim()}${extraCss ? `\n\n/* Görsel Düzenleyici Özel Stilleri */\n${extraCss}` : ''}\n`;
-    const cleanHtmlRaw = cleanVisualHtml(rawHtml, fullCssRaw);
+    const cleanHtmlRaw = cleanVisualHtml(rawHtml, `${fullCssRaw}\n${rawCss || ''}`);
 
     let html = '';
     let css = '';

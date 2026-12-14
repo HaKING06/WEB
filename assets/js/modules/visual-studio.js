@@ -58,7 +58,19 @@ const TAG_LABELS_TR = {
   svg: 'Vektör İkon',
 };
 
-const ANIM_CLASSES = ['tv-anim-fade', 'tv-anim-up', 'tv-anim-zoom', 'tv-anim-float'];
+const ANIM_CLASSES = [
+  'tv-anim-fade',
+  'tv-anim-up',
+  'tv-anim-left',
+  'tv-anim-right',
+  'tv-anim-zoom',
+  'tv-anim-flip',
+  'tv-anim-bounce',
+  'tv-anim-float',
+  'tv-anim-pulse',
+  'tv-anim-sway',
+];
+const ANIM_BG_CLASSES = ['tv-bg-aurora', 'tv-bg-orbs', 'tv-bg-cyber'];
 const HOVER_CLASSES = ['tv-hover-lift', 'tv-hover-scale', 'tv-hover-glow'];
 
 function toVideoEmbedUrl(raw = '') {
@@ -413,7 +425,7 @@ export function createVisualStudio({
     if (!editor || !pages[activePageIdx]) return;
     const rawHtml = editor.getHtml() || '';
     const rawCss = editor.getCss() || '';
-    const pageExtraCss = extractExtraVisualCss(rawCss, currentRemixId);
+    const pageExtraCss = extractExtraVisualCss(rawCss, currentRemixId, customPalette);
     pages[activePageIdx].html = cleanVisualHtml(rawHtml, rawCss);
     pages[activePageIdx].css = pageExtraCss;
   };
@@ -1008,6 +1020,8 @@ export function createVisualStudio({
   const updateGlobalSiteDesign = (patch = {}, toastMsg = '') => {
     const ed = ensureInit();
     if (!ed) return;
+    // Save page BEFORE mutating customPalette so old base CSS is diffed cleanly against old theme!
+    saveCurrentCanvasToActivePage();
     const cur = resolveSiteTheme(currentRemixId, customPalette);
     const prevPal = customPalette || {};
     customPalette = {
@@ -1022,10 +1036,6 @@ export function createVisualStudio({
       bgPattern: patch.bgPattern !== undefined ? patch.bgPattern : prevPal.bgPattern || 'none',
       buttonShape: patch.buttonShape !== undefined ? patch.buttonShape : prevPal.buttonShape || 'theme',
     };
-    if (customPalette.fontId) {
-      ensureCanvasGoogleFont(ed.Canvas?.getDocument?.(), customPalette.fontId);
-    }
-    saveCurrentCanvasToActivePage();
     loadCanvasFromPage(ed, pages[activePageIdx]);
     if (customPalette.fontId) {
       ensureCanvasGoogleFont(ed.Canvas?.getDocument?.(), customPalette.fontId);
@@ -1328,6 +1338,16 @@ export function createVisualStudio({
     const curAudioSrc = audioElComp?.getAttributes?.()?.src || audioElComp?.find?.('source')?.[0]?.getAttributes?.()?.src || '';
     const curFormOk = formComp?.getAttributes?.()?.['data-tv-ok'] || '✓ Mesajınız başarıyla alındı!';
     const curFormWa = formComp?.getAttributes?.()?.['data-tv-wa'] || '';
+    const typewriterComp = findAncestorOrSelf(comp, (c) => c.getAttributes?.()?.['data-tv-typewriter'] !== undefined) || comp.find?.('[data-tv-typewriter]')?.[0] || null;
+    const curTypewriterVal = typewriterComp?.getAttributes?.()?.['data-tv-typewriter'] || '';
+    const counterComp = findAncestorOrSelf(comp, (c) => c.getAttributes?.()?.['data-tv-count'] !== undefined);
+    const curCountVal = counterComp?.getAttributes?.()?.['data-tv-count'] || '';
+    const curCountPre = counterComp?.getAttributes?.()?.['data-tv-prefix'] || '';
+    const curCountSuf = counterComp?.getAttributes?.()?.['data-tv-suffix'] || '';
+    const curAnimDelay = String(attrs['data-tv-delay'] || '0');
+    const curAnimDur = String(attrs['data-tv-dur'] || '');
+    const activeAnimBg = ANIM_BG_CLASSES.find((c) => classes.includes(c)) || '';
+    const activeParticles = String(attrs['data-tv-particles'] || '');
     const parentW = el?.parentElement?.getBoundingClientRect?.().width || 0;
     const elW = el?.getBoundingClientRect?.().width || 0;
     const elH = el?.getBoundingClientRect?.().height || 0;
@@ -1386,7 +1406,7 @@ export function createVisualStudio({
                     <div><strong>1. Sol Görsel (Öncesi)</strong><small>Sürgünün sol tarafı</small></div>
                   </div>
                   <div class="ei-mini-grid-2">
-                    <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-cmp-before-stock" style="height:27px;">Stüdyo (12)</button>
+                    <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-cmp-before-stock" style="height:27px;">Stüdyo (30)</button>
                     <label class="tbtn tbtn-xs" style="cursor:pointer;height:27px;">PC Yükle<input id="ei-cmp-before-file" type="file" accept="image/*" hidden></label>
                   </div>
                   <input id="ei-cmp-before-src" type="text" value="${cmpBeforeSrc.startsWith('data:') ? '(Yerel fotoğraf yüklendi)' : cmpBeforeSrc.replace(/"/g, '&quot;')}" placeholder="Sol (Öncesi) görsel URL...">
@@ -1397,7 +1417,7 @@ export function createVisualStudio({
                     <div><strong>2. Sağ Görsel (Sonrası)</strong><small>Sürgünün sağ tarafı</small></div>
                   </div>
                   <div class="ei-mini-grid-2">
-                    <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-cmp-after-stock" style="height:27px;">Stüdyo (12)</button>
+                    <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-cmp-after-stock" style="height:27px;">Stüdyo (30)</button>
                     <label class="tbtn tbtn-xs" style="cursor:pointer;height:27px;">PC Yükle<input id="ei-cmp-after-file" type="file" accept="image/*" hidden></label>
                   </div>
                   <input id="ei-cmp-after-src" type="text" value="${cmpAfterSrc.startsWith('data:') ? '(Yerel fotoğraf yüklendi)' : cmpAfterSrc.replace(/"/g, '&quot;')}" placeholder="Sağ (Sonrası) görsel URL...">
@@ -1484,6 +1504,29 @@ export function createVisualStudio({
         }
 
         ${
+          typewriterComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Canlı Daktilo (Typewriter) Kelimeleri</span>
+                <input id="ei-tw-phrases" type="text" value="${curTypewriterVal.replace(/"/g, '&quot;')}" placeholder="ör. modern siteler|animasyonlu vitrinler|hızlı sayfalar">
+                <small style="font-size:0.64rem;color:var(--ink-muted);">Kelimeleri <code>|</code> işaretiyle ayırın — canlı sitede otomatik yazıp siler.</small>
+              </div>`
+            : ''
+        }
+
+        ${
+          counterComp
+            ? `<div class="ei-field ei-field-highlight">
+                <span>Canlı Artan Sayaç Ayarı</span>
+                <div class="ei-mini-grid-3" style="display:grid;grid-template-columns:1.2fr 0.7fr 0.7fr;gap:5px;">
+                  <input id="ei-cnt-target" type="text" value="${curCountVal.replace(/"/g, '&quot;')}" placeholder="12500" title="Hedef sayı">
+                  <input id="ei-cnt-pre" type="text" value="${curCountPre.replace(/"/g, '&quot;')}" placeholder="%" title="Ön ek">
+                  <input id="ei-cnt-suf" type="text" value="${curCountSuf.replace(/"/g, '&quot;')}" placeholder="+" title="Son ek">
+                </div>
+              </div>`
+            : ''
+        }
+
+        ${
           formComp
             ? `<div class="ei-field ei-field-highlight">
                 <span>Form Gönderim Ayarları (0 Kod)</span>
@@ -1559,7 +1602,7 @@ export function createVisualStudio({
                   <span class="ei-iso-tag" title="Çift tıkla değiştir · Ctrl+V yapıştır · Diğer görselleri etkilemez">Çift Tık / Ctrl+V ✓</span>
                 </div>
                 <div class="ei-mini-grid-2">
-                  <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-open-stock-btn" style="height:29px;">Stüdyo (18)</button>
+                  <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-open-stock-btn" style="height:29px;">Stüdyo (30)</button>
                   <label class="tbtn tbtn-xs" style="cursor:pointer;height:29px;">
                     PC Yükle
                     <input id="ei-img-file" type="file" accept="image/*" hidden>
@@ -1861,22 +1904,56 @@ export function createVisualStudio({
           </div>
         </details>
 
-        <details class="ei-acc">
-          <summary>Hover &amp; Giriş Animasyonu</summary>
+        <details class="ei-acc" id="ei-anim-acc"${activeAnim || activeAnimBg || activeParticles ? ' open' : ''}>
+          <summary>Animasyon Stüdyosu (10 Efekt + Canlı Arka Plan)</summary>
           <div class="ei-acc-body">
+            <select id="ei-anim-select" class="zoom-select" style="width:100%;height:28px;">
+              <option value=""${activeAnim === '' ? ' selected' : ''}>Giriş / Döngü Animasyonu: Yok</option>
+              <option value="tv-anim-fade"${activeAnim === 'tv-anim-fade' ? ' selected' : ''}>Yumuşak Belir (Fade)</option>
+              <option value="tv-anim-up"${activeAnim === 'tv-anim-up' ? ' selected' : ''}>Yukarı Kay (Slide Up)</option>
+              <option value="tv-anim-left"${activeAnim === 'tv-anim-left' ? ' selected' : ''}>Soldan Gel (Slide Left)</option>
+              <option value="tv-anim-right"${activeAnim === 'tv-anim-right' ? ' selected' : ''}>Sağdan Gel (Slide Right)</option>
+              <option value="tv-anim-zoom"${activeAnim === 'tv-anim-zoom' ? ' selected' : ''}>Yakınlaş (Zoom In)</option>
+              <option value="tv-anim-flip"${activeAnim === 'tv-anim-flip' ? ' selected' : ''}>3D Çevir (Flip Up)</option>
+              <option value="tv-anim-bounce"${activeAnim === 'tv-anim-bounce' ? ' selected' : ''}>Yaylan (Bounce In)</option>
+              <option value="tv-anim-float"${activeAnim === 'tv-anim-float' ? ' selected' : ''}>Sürekli Yüz (Float)</option>
+              <option value="tv-anim-pulse"${activeAnim === 'tv-anim-pulse' ? ' selected' : ''}>Nabız Işıltı (Pulse Glow)</option>
+              <option value="tv-anim-sway"${activeAnim === 'tv-anim-sway' ? ' selected' : ''}>Yavaş Sallan (Sway)</option>
+            </select>
+            <div class="ei-mini-grid-2">
+              <select id="ei-anim-delay" class="zoom-select" style="width:100%;height:27px;" title="Animasyon gecikmesi">
+                <option value="0"${curAnimDelay === '0' ? ' selected' : ''}>Gecikme: 0ms</option>
+                <option value="150"${curAnimDelay === '150' ? ' selected' : ''}>Gecikme: 150ms</option>
+                <option value="300"${curAnimDelay === '300' ? ' selected' : ''}>Gecikme: 300ms</option>
+                <option value="500"${curAnimDelay === '500' ? ' selected' : ''}>Gecikme: 500ms</option>
+                <option value="700"${curAnimDelay === '700' ? ' selected' : ''}>Gecikme: 700ms</option>
+              </select>
+              <select id="ei-anim-dur" class="zoom-select" style="width:100%;height:27px;" title="Animasyon hızı">
+                <option value=""${curAnimDur === '' ? ' selected' : ''}>Hız: Dengeli</option>
+                <option value="420ms"${curAnimDur === '420ms' ? ' selected' : ''}>Hızlı (0.4s)</option>
+                <option value="720ms"${curAnimDur === '720ms' ? ' selected' : ''}>Normal (0.7s)</option>
+                <option value="1250ms"${curAnimDur === '1250ms' ? ' selected' : ''}>Sinematik (1.2s)</option>
+              </select>
+            </div>
             <select id="ei-hover-select" class="zoom-select" style="width:100%;height:28px;">
               <option value=""${activeHover === '' ? ' selected' : ''}>Hover Efekti: Yok</option>
               <option value="tv-hover-lift"${activeHover === 'tv-hover-lift' ? ' selected' : ''}>Hover: Yukarı Kalk</option>
               <option value="tv-hover-scale"${activeHover === 'tv-hover-scale' ? ' selected' : ''}>Hover: Hafif Büyü</option>
               <option value="tv-hover-glow"${activeHover === 'tv-hover-glow' ? ' selected' : ''}>Hover: Marka Parıltısı</option>
             </select>
-            <select id="ei-anim-select" class="zoom-select" style="width:100%;height:28px;">
-              <option value=""${activeAnim === '' ? ' selected' : ''}>Giriş Animasyonu: Yok</option>
-              <option value="tv-anim-fade"${activeAnim === 'tv-anim-fade' ? ' selected' : ''}>Yumuşak Belir (Fade)</option>
-              <option value="tv-anim-up"${activeAnim === 'tv-anim-up' ? ' selected' : ''}>Yukarı Kay (Slide Up)</option>
-              <option value="tv-anim-zoom"${activeAnim === 'tv-anim-zoom' ? ' selected' : ''}>Yakınlaş (Zoom In)</option>
-              <option value="tv-anim-float"${activeAnim === 'tv-anim-float' ? ' selected' : ''}>Hafif Yüz (Float)</option>
-            </select>
+            ${
+              isContainerLike
+                ? `<div class="ei-row-between" style="margin-top:2px;"><span>Hareketli Canlı Arka Plan</span></div>
+                   <div class="ei-preset-grid">
+                     <button type="button" class="ei-preset-btn${!activeAnimBg && !activeParticles ? ' is-active' : ''}" data-ei-animbg="none">Düz</button>
+                     <button type="button" class="ei-preset-btn${activeAnimBg === 'tv-bg-aurora' ? ' is-active' : ''}" data-ei-animbg="tv-bg-aurora">Aurora</button>
+                     <button type="button" class="ei-preset-btn${activeAnimBg === 'tv-bg-orbs' ? ' is-active' : ''}" data-ei-animbg="tv-bg-orbs">Işık Küresi</button>
+                     <button type="button" class="ei-preset-btn${activeAnimBg === 'tv-bg-cyber' ? ' is-active' : ''}" data-ei-animbg="tv-bg-cyber">Siber</button>
+                     <button type="button" class="ei-preset-btn${activeParticles === 'network' ? ' is-active' : ''}" data-ei-animbg="particles:network">Parçacık Ağı</button>
+                     <button type="button" class="ei-preset-btn${activeParticles === 'stars' ? ' is-active' : ''}" data-ei-animbg="particles:stars">Yıldızlar</button>
+                   </div>`
+                : ''
+            }
           </div>
         </details>
 
@@ -3018,11 +3095,12 @@ export function createVisualStudio({
         if (target) {
           ensureUniqueComponentId(target);
           const hostW = host.getEl?.()?.getBoundingClientRect?.().width || 720;
-          const xPx = Math.min(Math.max(8, Math.round(dropPlan.relX || 40)), Math.max(8, Math.round(hostW - 220)));
+          const xPx = Math.min(Math.max(8, Math.round(dropPlan.relX || 40)), Math.max(8, Math.round(hostW - 140)));
+          const leftPct = Math.min(82, Math.max(2, Math.round((xPx / Math.max(120, hostW)) * 1000) / 10));
           const yPx = Math.max(8, Math.round(dropPlan.relY || 40));
           target.addStyle({
             position: 'absolute',
-            left: `${xPx}px`,
+            left: `${leftPct}%`,
             top: `${yPx}px`,
             'z-index': '12',
             'max-width': '90%',
@@ -3199,9 +3277,9 @@ export function createVisualStudio({
   const applyRemix = (remixId, { silent = false, pushHistory = true } = {}) => {
     const ed = ensureInit();
     if (!ed) return;
+    saveCurrentCanvasToActivePage();
     currentRemixId = remixId;
     customPalette = null;
-    saveCurrentCanvasToActivePage();
     loadCanvasFromPage(ed, pages[activePageIdx]);
     syncPaletteUIHighlights();
     renderEasyInspector(ed.getSelected());
@@ -3215,6 +3293,7 @@ export function createVisualStudio({
   const applyCustomPalette = (palConfig, { silent = false } = {}) => {
     const ed = ensureInit();
     if (!ed || !palConfig?.accent) return;
+    saveCurrentCanvasToActivePage();
     customPalette = {
       name: palConfig.name || 'Özel Marka Paleti',
       accent: palConfig.accent,
@@ -3222,7 +3301,6 @@ export function createVisualStudio({
       radius: palConfig.radius || '12px',
       fontStyle: palConfig.fontStyle || 'sans',
     };
-    saveCurrentCanvasToActivePage();
     loadCanvasFromPage(ed, pages[activePageIdx]);
     syncPaletteUIHighlights();
     renderEasyInspector(ed.getSelected());
@@ -3338,7 +3416,7 @@ export function createVisualStudio({
       const pg = pages[i];
       const fmt = await buildFormattedVisualCode({
         rawHtml: pg.html,
-        rawCss: i === 0 ? mergedRawCss : (pg.css || ''),
+        rawCss: mergedRawCss,
         remixId: currentRemixId,
         customPalette,
         name: siteName,
@@ -3364,9 +3442,10 @@ export function createVisualStudio({
     const rawHtml = ed.getHtml() || '';
     const rawCss = ed.getCss() || '';
     const baseCss = getActiveBaseCss();
-    const extraCss = extractExtraVisualCss(rawCss, currentRemixId);
-    const html = cleanVisualHtml(rawHtml, `${baseCss}\n${extraCss}`);
-    const fontImportsCss = buildGoogleFontImportsCss(extraCss);
+    const extraCss = extractExtraVisualCss(rawCss, currentRemixId, customPalette);
+    const mergedCss = `${baseCss}\n${extraCss}`;
+    const html = cleanVisualHtml(rawHtml, mergedCss);
+    const fontImportsCss = buildGoogleFontImportsCss(mergedCss);
     return {
       kind: 'visual',
       tplId: activePageIdx === 0 && !customPalette ? currentTemplateId : '',
@@ -3388,7 +3467,7 @@ export function createVisualStudio({
       saveCurrentCanvasToActivePage();
     }
     const rawCss = initialized && editor ? editor.getCss() || '' : '';
-    const extraCss = extractExtraVisualCss(rawCss, currentRemixId);
+    const extraCss = extractExtraVisualCss(rawCss, currentRemixId, customPalette);
     const nameVal = document.getElementById('project-name')?.value?.trim() || currentSiteName;
     currentSiteName = nameVal;
     return {
@@ -3447,7 +3526,7 @@ export function createVisualStudio({
     const prevMap = new Map(pages.map((p) => [p.filename, p]));
     const activePrevFile = pages[activePageIdx]?.filename || 'index.html';
 
-    const codeExtraCss = cssText ? extractExtraVisualCss(cssText, currentRemixId) : '';
+    const codeExtraCss = cssText ? extractExtraVisualCss(cssText, currentRemixId, customPalette) : '';
     pages = htmlNames.map((fn, i) => {
       const existing = prevMap.get(fn);
       return {
@@ -4592,6 +4671,29 @@ export function createVisualStudio({
         return;
       }
 
+      // Animated Section Background (Aurora / Orbs / Cyber / Live Canvas Particles)
+      const abgBtn = e.target.closest('[data-ei-animbg]');
+      if (abgBtn) {
+        ensureUniqueComponentId(comp);
+        const val = abgBtn.dataset.eiAnimbg;
+        ANIM_BG_CLASSES.forEach((c) => comp.removeClass(c));
+        comp.removeAttributes(['data-tv-particles']);
+        if (val.startsWith('particles:')) {
+          const mode = val.split(':')[1] || 'network';
+          comp.addAttributes({ 'data-tv-particles': mode });
+          comp.addStyle({ background: 'linear-gradient(160deg,#060913,#0f172a 60%,#1e1b4b)', color: '#f8fafc' });
+          showToast(mode === 'stars' ? 'Canlı yıldız parçacıkları eklendi ✨' : 'Canlı parçacık ağı eklendi ✨');
+        } else if (val !== 'none') {
+          comp.addClass(val);
+          showToast('Hareketli arka plan uygulandı ✨');
+        } else {
+          showToast('Hareketli arka plan kaldırıldı');
+        }
+        renderEasyInspector(comp);
+        markDirty(false);
+        return;
+      }
+
       // Border Style (solid / dashed / dotted)
       const bsBtn = e.target.closest('[data-ei-bstyle]');
       if (bsBtn) {
@@ -5133,6 +5235,27 @@ export function createVisualStudio({
             markDirty(false);
           }
         }
+      } else if (t.id === 'ei-tw-phrases') {
+        const tw = comp.getAttributes?.()?.['data-tv-typewriter'] !== undefined ? comp : comp.find?.('[data-tv-typewriter]')?.[0];
+        if (tw) {
+          tw.addAttributes({ 'data-tv-typewriter': t.value });
+          const first = t.value.split('|')[0]?.trim();
+          if (first) tw.components(first);
+          markDirty(false);
+        }
+      } else if (['ei-cnt-target', 'ei-cnt-pre', 'ei-cnt-suf'].includes(t.id)) {
+        let cRoot = comp;
+        while (cRoot && cRoot.get?.('type') !== 'wrapper' && cRoot.getAttributes?.()?.['data-tv-count'] === undefined) {
+          cRoot = cRoot.parent?.();
+        }
+        if (cRoot && cRoot.getAttributes?.()?.['data-tv-count'] !== undefined) {
+          const num = (document.getElementById('ei-cnt-target')?.value || '100').trim();
+          const pre = document.getElementById('ei-cnt-pre')?.value || '';
+          const suf = document.getElementById('ei-cnt-suf')?.value || '';
+          cRoot.addAttributes({ 'data-tv-count': num, 'data-tv-prefix': pre, 'data-tv-suffix': suf });
+          cRoot.components(`${pre}${num}${suf}`);
+          markDirty(false);
+        }
       } else if (t.id === 'ei-form-ok' || t.id === 'ei-form-wa') {
         let fRoot = comp;
         while (fRoot && fRoot.get?.('type') !== 'wrapper' && (fRoot.get?.('tagName') || '').toLowerCase() !== 'form') {
@@ -5297,7 +5420,15 @@ export function createVisualStudio({
         ANIM_CLASSES.forEach((c) => comp.removeClass(c));
         if (t.value) comp.addClass(t.value);
         markDirty(false);
-        showToast(t.value ? 'Giriş animasyonu uygulandı' : 'Animasyon kaldırıldı');
+        showToast(t.value ? 'Animasyon uygulandı ✨' : 'Animasyon kaldırıldı');
+      } else if (t.id === 'ei-anim-delay') {
+        if (t.value === '0') comp.removeAttributes(['data-tv-delay']);
+        else comp.addAttributes({ 'data-tv-delay': t.value });
+        markDirty(false);
+      } else if (t.id === 'ei-anim-dur') {
+        if (!t.value) comp.removeAttributes(['data-tv-dur']);
+        else comp.addAttributes({ 'data-tv-dur': t.value });
+        markDirty(false);
       } else if (t.id === 'ei-cmp-before-file' || t.id === 'ei-cmp-after-file') {
         const file = t.files?.[0];
         if (!file) return;

@@ -3,9 +3,9 @@
 > TUVAL, İstanbul merkezli bağımsız yazılım geliştirici Halit Güneş (HaKING) tarafından geliştirilen, %100 tarayıcı içi, üyeliksiz, sıfır takip çerezli, filigransız ve ücretsiz çift modlu web üretim platformudur.
 > Resmi Yardım, İş Birliği & Reklam İletişimi: web@haking.tr
 
-## Ana Sayfalar (11 Ana Hub + 30 Şablon + 11 Makale = 52 İndekslenebilir Sayfa)
-- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Figma tarzı alt yüzen araç çubuğu, Ctrl+V panodan fotoğraf yapıştırma, çift tıkla görsel değiştirme, 74+ hazır web bloğu (11 tam çalışan interaktif blok), Site Geneli Tasarım Sistemi (14 Google Font, arka plan dokusu, buton şekli), 1-Tık Stil Paketleri, Auto-Layout, 1:1 tuval–canlı hizalama, Fotoğraftan WCAG Marka Paleti, Figma-to-Code (React/Tailwind/Vue 3), 30 hazır şablon, kendi `web.haking.tr/s` Edge SQLite mini QR altyapısı ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
-- [TUVAL Makaleler & Güncelleme Notları](https://web.haking.tr/makaleler.html): Sürüm günlüğü (v17.0 → v10.0), Figma gibi sıfır kodla ücretsiz web sitesi yapma, Cloudflare Pages yayınlama, Figma vs Webflow vs TUVAL karşılaştırması ve tarayıcı içi VS Code rehberleri.
+## Ana Sayfalar (11 Ana Hub + 30 Şablon + 12 Makale = 53 İndekslenebilir Sayfa · 4 Parçalı Sitemap XML)
+- [TUVAL Stüdyo (Ana Uygulama)](https://web.haking.tr/): Figma tarzı alt yüzen araç çubuğu, Animasyon Stüdyosu (Aurora, Orbs, Cyber Grid, 60fps Canvas Parçacık Ağı, 10 kaydırma/döngü efekti, Daktilo Başlık, Animasyonlu Sayaç, 3D Tilt Kartlar), 82 hazır web bloğu, 30 hazır fotoğraf & cihaz mockup kütüphanesi, 1:1 piksel doğruluklu .ZIP export, tek tık `web.haking.tr/s/xxxxxx` Canlı Önizleme Linki & Müşteri Sunum Modu (`?clean=1`), Ctrl+V fotoğraf yapıştırma, Site Geneli Tasarım Sistemi (14 Google Font), Auto-Layout, Fotoğraftan WCAG Marka Paleti, Figma-to-Code (React/Tailwind/Vue 3), 30 hazır şablon, AES-256-GCM şifreli URL ve Emmet destekli VS Code Monaco Web IDE tek sekmede.
+- [TUVAL Makaleler & Güncelleme Notları](https://web.haking.tr/makaleler.html): Sürüm günlüğü (v18.0 → v10.0), 0 kodla animasyonlu web sitesi yapma, Figma gibi sıfırdan site tasarımı, Cloudflare Pages yayınlama, Figma vs Webflow vs TUVAL karşılaştırması ve tarayıcı içi VS Code rehberleri.
 - [36 Ücretsiz Hazır Şablon Galerisi](https://web.haking.tr/sablonlar.html): 30 fotoğraflı kodsuz web sitesi şablonu + 6 React/Vue/Tailwind/Three.js başlangıç projesi.
 - [Kod Bilmeden Ücretsiz Web Sitesi Yap](https://web.haking.tr/kodsuz-site-yap.html): 0 kod bilgisiyle canlı YouTube/Google Harita gömme, Google Fonts, sağ tık menüsü ve SEO .ZIP çıktısı.
 - [Ücretsiz Fotoğraflı CV & Portföy Sitesi Yap](https://web.haking.tr/cv-sitesi-yap.html): Portre alanlı, yetenek barlı, deneyim geçmişli ve proje kartlı Pro CV şablonu.
@@ -16,9 +16,16 @@
 - [5 Dakikada Public Yayınlama Rehberi](https://web.haking.tr/rehber.html): Otomatik README.md + BASLANGIC-REHBERI.html ile Cloudflare Pages, Netlify Drop ve GitHub Pages'te ücretsiz HTTPS yayınlama.
 - [İletişim — Yardım, İş Birliği & Reklam](https://web.haking.tr/iletisim.html): web@haking.tr.
 
-## Makaleler, Rehberler ve Sürüm Güncellemeleri (11 Makale)
+## Sitemap XML Ekosistemi
+- [Ana Sitemap İndeksi](https://web.haking.tr/sitemap-index.xml): Tüm site haritalarını birleştiren kurumsal indeks (`sitemap.xml`, `sitemap-sablonlar.xml`, `sitemap-makaleler.xml`).
+- [Tüm Sayfalar Site Haritası (53 URL + Google Image + hreflang)](https://web.haking.tr/sitemap.xml)
+- [30 Şablon Site Haritası](https://web.haking.tr/sitemap-sablonlar.xml)
+- [12 Makale & Sürüm Notları Site Haritası](https://web.haking.tr/sitemap-makaleler.xml)
+
+## Makaleler, Rehberler ve Sürüm Güncellemeleri (12 Makale)
+- [0 Kodla Animasyonlu Web Sitesi Nasıl Yapılır? (Aurora, Parçacık Ağı, 3D Kartlar & Tek Tık Canlı Link) | TUVAL](https://web.haking.tr/makale/animasyonlu-web-sitesi-nasil-yapilir.html)
+- [TUVAL Güncelleme Notları (v18.0 → v10.0) — Yeni Özellikler & Sürüm Günlüğü](https://web.haking.tr/makale/tuval-guncelleme-notlari.html)
 - [Figma Gibi Sıfırdan Kodsuz Web Sitesi Nasıl Yapılır? (Alt Araç Çubuğu, Ctrl+V & Auto-Layout) | TUVAL](https://web.haking.tr/makale/figma-gibi-kodsuz-web-sitesi-yapma.html)
-- [TUVAL Güncelleme Notları (v17.0 → v10.0) — Yeni Özellikler & Sürüm Günlüğü](https://web.haking.tr/makale/tuval-guncelleme-notlari.html)
 - [Figma vs Webflow vs Wix vs TUVAL Karşılaştırması (2026) — Ücretsiz Alternatif](https://web.haking.tr/makale/figma-webflow-wix-tuval-karsilastirma.html)
 - [Ücretsiz Fotoğraflı CV ve Portföy Web Sitesi Nasıl Yapılır? | TUVAL](https://web.haking.tr/makale/fotografli-cv-ve-portfoy-sitesi-hazirlama.html)
 - [Google SEO 100 Puan Web Sitesi Nasıl Hazırlanır? (2026 Teknik SEO Rehberi)](https://web.haking.tr/makale/google-seo-100-puan-web-sitesi-nasil-hazirlanir.html)

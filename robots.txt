@@ -3,4 +3,7 @@ Allow: /
 Disallow: /api/
 Disallow: /s/
 
+Sitemap: https://web.haking.tr/sitemap-index.xml
 Sitemap: https://web.haking.tr/sitemap.xml
+Sitemap: https://web.haking.tr/sitemap-sablonlar.xml
+Sitemap: https://web.haking.tr/sitemap-makaleler.xml

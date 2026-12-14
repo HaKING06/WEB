@@ -195,6 +195,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     standaloneFrame.srcdoc = docHtml;
     livePreviewShell.hidden = false;
     if (studioShell) studioShell.hidden = true;
+    const urlParams = new URLSearchParams(window.location.search || '');
+    if (livePreviewBadge) {
+      livePreviewBadge.hidden = urlParams.get('clean') === '1';
+    }
     document.title = `${projectData.name || 'TUVAL Önizleme'} — TUVAL`;
   };
 
@@ -223,6 +227,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('lp-close-badge-btn')?.addEventListener('click', () => {
     if (livePreviewBadge) livePreviewBadge.hidden = true;
+  });
+  document.getElementById('lp-copy-link-btn')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      const btn = document.getElementById('lp-copy-link-btn');
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = 'Kopyalandı ✓';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
+      }
+    } catch {}
   });
   let lastPreviewProject = shared;
   document.getElementById('lp-edit-btn')?.addEventListener('click', () => {
@@ -411,6 +426,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (fwM) fwM.hidden = true;
     const polM = document.getElementById('polish-modal');
     if (polM) polM.hidden = true;
+    const mediaM = document.getElementById('media-modal');
+    if (mediaM) mediaM.hidden = true;
+    const qiM = document.getElementById('quick-insert-modal');
+    if (qiM) qiM.hidden = true;
+    const qrzM = document.getElementById('qr-zoom-modal');
+    if (qrzM) qrzM.hidden = true;
   };
 
   const openPublishModal = (overrideCode = null) => {
@@ -1269,7 +1290,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const origin = window.location.origin;
       const absAssets = (s = '') =>
-        String(s || '').replace(/(["'(])assets\/images\//g, `$1${origin}/assets/images/`);
+        String(s || '')
+          .replace(/(["'(])assets\/images\//g, `$1${origin}/assets/images/`)
+          .replace(/url\(\s*assets\/images\//g, `url(${origin}/assets/images/`);
       const files = {};
       Object.entries(payload.files || {}).forEach(([k, v]) => {
         files[k] = absAssets(v);
@@ -1279,16 +1302,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         packages: payload.packages || [],
         customCdns: payload.customCdns || [],
         mockRoutes: payload.mockRoutes || [],
-        standalone: true,
+        includeBridge: false,
       });
     } catch {
       return '';
     }
   };
 
-  const refreshShareOpen = async (viewMode) => {
+  const shareCleanChk = document.getElementById('share-clean-chk');
+  const shareCleanWrap = document.getElementById('share-clean-wrap');
+  shareCleanChk?.addEventListener('change', () => {
+    if (shareMode === 'preview') refreshShareOpen('preview');
+  });
+
+  const refreshShareOpen = async (viewMode, { autoCopy = false } = {}) => {
     const mySeq = ++shareReqSeq;
     const payload = getActiveSharePayload();
+    if (shareCleanWrap) shareCleanWrap.hidden = viewMode !== 'preview';
     let longUrl = '';
     let imagesStripped = false;
 
@@ -1316,16 +1346,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       longUrl = await buildShareUrl({ ...payload, files: lightFiles }, viewMode);
     }
 
+    if (viewMode === 'preview' && shareCleanChk?.checked) {
+      const [beforeHash, hashPart] = longUrl.split('#');
+      const sep = beforeHash.includes('?') ? '&' : '?';
+      longUrl = `${beforeHash}${sep}clean=1${hashPart ? `#${hashPart}` : ''}`;
+    }
+
     if (mySeq !== shareReqSeq) return;
 
     if (shareQrTitle) {
       shareQrTitle.textContent =
-        viewMode === 'preview' ? 'Telefondan Canlı Siteyi Test Et (Mini QR)' : 'Düzenlenebilir Stüdyo Linki (Mini QR)';
+        viewMode === 'preview' ? 'Canlı Site Linki & Mobil QR Önizleme' : 'Düzenlenebilir Stüdyo Linki (Mini QR)';
     }
 
-    const needsShortening = longUrl.length > 135 || (imagesStripped && viewMode === 'preview');
+    const needsShortening = longUrl.length > 120 || viewMode === 'preview';
     if (needsShortening) {
-      if (shareUrlOut) shareUrlOut.value = 'web.haking.tr/s/... kısa link & mini QR hazırlanıyor…';
+      if (shareUrlOut) shareUrlOut.value = 'web.haking.tr/s/... canlı link & mini QR hazırlanıyor…';
       if (shareMeta) shareMeta.textContent = 'web.haking.tr kendi kısa yönlendirme bağlantısı üretiliyor…';
       if (shareQrBox) {
         shareQrBox.innerHTML =
@@ -1333,8 +1369,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    const fullHtml =
-      imagesStripped && viewMode === 'preview' ? buildFullPreviewHtmlForShortLink(payload) : '';
+    // Always supply 1:1 standalone fullHtml for preview short links so uploaded photos, animations & fonts work identically at web.haking.tr/s/...!
+    const fullHtml = viewMode === 'preview' ? buildFullPreviewHtmlForShortLink(payload) : '';
     const shortRes = await shortenShareForQr({ url: longUrl, fullHtml, mode: viewMode });
     if (mySeq !== shareReqSeq) return;
 
@@ -1343,6 +1379,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (shareOpenLink) {
       shareOpenLink.href = finalUrl;
       shareOpenLink.hidden = false;
+    }
+    if (autoCopy) {
+      try {
+        await navigator.clipboard.writeText(finalUrl);
+        showToast('Canlı site linki kopyalandı! İstediğin yerde paylaşabilirsin 🔗');
+      } catch {}
     }
 
     if (shareQrDesc) {
@@ -1377,11 +1419,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  const openShareModal = (initialTab = 'preview') => {
+  const openShareModal = (initialTab = 'preview', { autoCopy = false } = {}) => {
     if (!shareModal) return;
     shareMode = initialTab;
     shareModeTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.shareMode === shareMode));
     if (sharePwWrap) sharePwWrap.hidden = shareMode !== 'private';
+    if (shareCleanWrap) shareCleanWrap.hidden = shareMode !== 'preview';
     shareModal.hidden = false;
     activeModal = 'share';
     if (shareMode === 'private') {
@@ -1391,9 +1434,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (shareQrBox) shareQrBox.innerHTML = '<div style="padding:14px;font-size:0.72rem;color:var(--ink-muted);text-align:center;">🔒 Şifreleme sonrası QR oluşur</div>';
       sharePwInput?.focus();
     } else {
-      refreshShareOpen(shareMode);
+      refreshShareOpen(shareMode, { autoCopy });
     }
   };
+  document.getElementById('v-live-link-btn')?.addEventListener('click', () => openShareModal('preview', { autoCopy: true }));
 
   shareModeTabs.forEach((tab) => {
     tab.addEventListener('click', () => {

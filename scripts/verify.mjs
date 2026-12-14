@@ -25,7 +25,10 @@ const requiredFiles = [
   'README.md',
   'LICENSE',
   'robots.txt',
+  'sitemap-index.xml',
   'sitemap.xml',
+  'sitemap-sablonlar.xml',
+  'sitemap-makaleler.xml',
   'llms.txt',
   'manifest.webmanifest',
   '_headers',
@@ -146,8 +149,8 @@ for (const js of ownJs) {
   const makalePages = fs.existsSync(makaleDir)
     ? fs.readdirSync(makaleDir).filter((f) => f.endsWith('.html')).sort().map((f) => `makale/${f}`)
     : [];
-  if (makalePages.length < 8) {
-    errors.push(`Expected >= 8 /makale/*.html SEO article pages, found ${makalePages.length}`);
+  if (makalePages.length < 12) {
+    errors.push(`Expected >= 12 /makale/*.html SEO article pages, found ${makalePages.length}`);
   }
 
   const indexableHtmls = [
@@ -207,32 +210,52 @@ for (const js of ownJs) {
     }
   }
 
-  // Validate sitemap.xml coverage (100% bidirectional parity + strict XML integrity)
-  const sitemapRaw = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-  if (!sitemapRaw.startsWith('<?xml version="1.0" encoding="UTF-8"?>') || !sitemapRaw.includes('</urlset>')) {
-    errors.push('sitemap.xml has invalid XML envelope');
-  }
-  const urlOpenCount = (sitemapRaw.match(/<url>/g) || []).length;
-  const urlCloseCount = (sitemapRaw.match(/<\/url>/g) || []).length;
-  if (urlOpenCount !== urlCloseCount) {
-    errors.push(`sitemap.xml mismatched <url> tags: ${urlOpenCount} open vs ${urlCloseCount} close`);
-  }
-  const sitemapLocs = [...sitemapRaw.matchAll(/<loc>https:\/\/web\.haking\.tr\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
-  if (sitemapLocs.length < 52) {
-    errors.push(`Expected >= 52 URLs in sitemap.xml, found ${sitemapLocs.length}`);
-  }
-  const sitemapSet = new Set(sitemapLocs);
-  if (sitemapSet.size !== sitemapLocs.length) {
-    errors.push('sitemap.xml contains duplicate <loc> URLs');
-  }
-  for (const loc of sitemapLocs) {
-    if (!fs.existsSync(path.join(ROOT, loc))) {
-      errors.push(`sitemap.xml URL missing on disk: ${loc}`);
+  // Validate 4-file Enterprise Sitemap XML ecosystem (100% bidirectional parity + strict XML integrity)
+  const validateUrlset = (fileName, expectedSet, minCount) => {
+    const raw = fs.readFileSync(path.join(ROOT, fileName), 'utf8');
+    if (!raw.startsWith('<?xml version="1.0" encoding="UTF-8"?>') || !raw.includes('</urlset>')) {
+      errors.push(`${fileName} has invalid XML envelope`);
     }
+    if (!raw.includes('xmlns:image=') || !raw.includes('xmlns:xhtml=')) {
+      errors.push(`${fileName} missing xmlns:image or xmlns:xhtml namespaces`);
+    }
+    const openCount = (raw.match(/<url>/g) || []).length;
+    const closeCount = (raw.match(/<\/url>/g) || []).length;
+    if (openCount !== closeCount) {
+      errors.push(`${fileName} mismatched <url> tags: ${openCount} open vs ${closeCount} close`);
+    }
+    const locs = [...raw.matchAll(/<loc>https:\/\/web\.haking\.tr\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
+    if (locs.length < minCount) {
+      errors.push(`Expected >= ${minCount} URLs in ${fileName}, found ${locs.length}`);
+    }
+    const locSet = new Set(locs);
+    if (locSet.size !== locs.length) {
+      errors.push(`${fileName} contains duplicate <loc> URLs`);
+    }
+    for (const loc of locs) {
+      if (!fs.existsSync(path.join(ROOT, loc))) {
+        errors.push(`${fileName} URL missing on disk: ${loc}`);
+      }
+    }
+    for (const expected of expectedSet) {
+      if (!locSet.has(expected)) {
+        errors.push(`Expected page missing from ${fileName}: ${expected}`);
+      }
+    }
+    return locs;
+  };
+
+  const sitemapLocs = validateUrlset('sitemap.xml', indexableHtmls, 53);
+  validateUrlset('sitemap-sablonlar.xml', sablonPages, 30);
+  validateUrlset('sitemap-makaleler.xml', makalePages, 12);
+
+  const sitemapIndexRaw = fs.readFileSync(path.join(ROOT, 'sitemap-index.xml'), 'utf8');
+  if (!sitemapIndexRaw.startsWith('<?xml version="1.0" encoding="UTF-8"?>') || !sitemapIndexRaw.includes('</sitemapindex>')) {
+    errors.push('sitemap-index.xml has invalid XML envelope');
   }
-  for (const htmlRel of indexableHtmls) {
-    if (!sitemapSet.has(htmlRel)) {
-      errors.push(`Indexable HTML page missing from sitemap.xml: ${htmlRel}`);
+  for (const child of ['sitemap.xml', 'sitemap-sablonlar.xml', 'sitemap-makaleler.xml']) {
+    if (!sitemapIndexRaw.includes(`<loc>https://web.haking.tr/${child}</loc>`)) {
+      errors.push(`sitemap-index.xml missing child sitemap: ${child}`);
     }
   }
 
@@ -248,4 +271,4 @@ for (const js of ownJs) {
     errors.forEach((e) => console.error('  X', e));
     process.exit(1);
   }
-  console.log(`VERIFIED TUVAL v17.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | ${sitemapLocs.length} sitemap URLs | 0 errors`);
+  console.log(`VERIFIED TUVAL v18.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | 4 XML sitemaps (${sitemapLocs.length} URLs) | 0 errors`);

@@ -30,11 +30,10 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
-function absolutizeTemplateAssets(html = '') {
-  return String(html || '').replace(
-    /(src|href)=(["'])assets\/images\/templates\/([^"']+)\2/gi,
-    '$1=$2https://web.haking.tr/assets/images/templates/$3$2'
-  );
+function absolutizeTemplateAssets(text = '') {
+  return String(text || '')
+    .replace(/(src|href)=(["'])assets\/images\/templates\/([^"']+)\2/gi, '$1=$2https://web.haking.tr/assets/images/templates/$3$2')
+    .replace(/url\(\s*(["']?)assets\/images\/templates\/([^"')]+)\1\s*\)/gi, 'url($1https://web.haking.tr/assets/images/templates/$2$1)');
 }
 
 function buildGoogleFontsHeadTags(cssText = '') {
@@ -337,10 +336,12 @@ export async function exportProductionSeoZip({
     .map((u) => `<script src="${u}" defer></script>`)
     .join('\n  ');
 
-  const cssCode = Object.entries(files || {})
-    .filter(([k]) => k.endsWith('.css'))
-    .map(([, v]) => v)
-    .join('\n\n');
+  const cssCode = absolutizeTemplateAssets(
+    Object.entries(files || {})
+      .filter(([k]) => k.endsWith('.css'))
+      .map(([, v]) => v)
+      .join('\n\n')
+  );
   const jsCode = Object.entries(files || {})
     .filter(([k]) => k.endsWith('.js') && !k.endsWith('.json'))
     .map(([, v]) => v)
