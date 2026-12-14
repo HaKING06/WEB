@@ -2269,7 +2269,7 @@ export function createVisualStudio({
             const curZIdx = parseInt(style['z-index'] || '0', 10) || 0;
             return `<div class="ei-mini-grid-4" style="margin-bottom:5px;">
               <button type="button" class="ei-seg${!['absolute', 'sticky', 'fixed'].includes(curPosMode) ? ' is-active' : ''}" data-ei-posmode="static" title="Normal duyarlı akış düzeni">Akış</button>
-              <button type="button" class="ei-seg${isAbsPos ? ' is-active' : ''}" data-ei-posmode="absolute" title="Bölüm içinde %X / Ypx serbest konumlandırma">Serbest %</button>
+              <button type="button" class="ei-seg${isAbsPos ? ' is-active' : ''}" data-ei-posmode="absolute" title="Bölüm içinde %X / Ypx serbest konumlandırma">Serbest</button>
               <button type="button" class="ei-seg${curPosMode === 'sticky' ? ' is-active' : ''}" data-ei-posmode="sticky" title="Kaydırırken üstte yapışık kalır">Yapışkan</button>
               <button type="button" class="ei-seg${curPosMode === 'fixed' ? ' is-active' : ''}" data-ei-posmode="fixed" title="Ekranın köşesinde sabit yüzer">Sabit</button>
             </div>

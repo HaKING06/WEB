@@ -1861,6 +1861,13 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
 }
+.ei-mini-grid-4 .ei-seg {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 3px;
+  font-size: 0.67rem;
+}
 .ei-mini-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

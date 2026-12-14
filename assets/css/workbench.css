@@ -1070,30 +1070,34 @@ a {
   display: none;
 }
 
-/* Toast Notification — Raycast Glass Pill */
+/* Toast Notification — Raycast Glass Pill (Top-Center, Zero Dock/Inspector Overlap) */
 .studio-toast {
   position: fixed;
-  right: 18px;
-  bottom: 40px;
+  top: 52px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  max-width: min(560px, 92vw);
   z-index: 2000;
-  padding: 10px 16px;
-  border-radius: 12px;
+  padding: 9px 16px;
+  border-radius: 999px;
   background: var(--bg-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(76, 116, 255, 0.45);
   color: var(--ink);
-  font-size: 0.79rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  text-align: center;
   box-shadow: var(--shadow-md), var(--rim-top);
   opacity: 0;
-  transform: translateY(10px) scale(0.98);
+  transform: translate(-50%, -8px) scale(0.97);
   pointer-events: none;
   transition: opacity 180ms var(--ease), transform 180ms var(--ease);
 }
 .studio-toast.is-show {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate(-50%, 0) scale(1);
 }
 
 /* Responsive Adaptation */
