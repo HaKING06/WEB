@@ -184,8 +184,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   const enterStandalonePreview = (projectData) => {
     if (!livePreviewShell || !standaloneFrame) return;
     inStandalonePreview = true;
+    const filesCopy = { ...(projectData.files || {}) };
+    if (Array.isArray(projectData.pages) && projectData.pages.length > 1) {
+      const mpMap = {};
+      projectData.pages.forEach((p) => {
+        mpMap[p.filename || 'index.html'] = { title: p.title || projectData.name || 'Sayfa', html: p.html || '', extraCss: p.extraCss || '' };
+      });
+      const safeJson = JSON.stringify(mpMap).replace(/<\/script>/gi, '<\\/script>');
+      filesCopy['index.html'] = `${filesCopy['index.html'] || ''}\n<script type="application/json" id="tuval-multipage-bundle">${safeJson}</script>`;
+    }
     const docHtml = buildPreviewDocument({
-      files: projectData.files,
+      files: filesCopy,
       packages: projectData.packages || [],
       customCdns: projectData.customCdns || [],
       mockRoutes: projectData.mockRoutes || [],
@@ -1286,26 +1295,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     return { kind: 'code', ...state };
   };
 
-  const buildFullPreviewHtmlForShortLink = (payload) => {
+  const buildFullPreviewPayloadForShortLink = (payload) => {
     try {
       const origin = window.location.origin;
       const absAssets = (s = '') =>
         String(s || '')
           .replace(/(["'(])assets\/images\//g, `$1${origin}/assets/images/`)
           .replace(/url\(\s*assets\/images\//g, `url(${origin}/assets/images/`);
+      if (payload.kind === 'visual' && Array.isArray(payload.pages) && payload.pages.length > 1) {
+        const pagesMap = {};
+        const baseCss = absAssets(payload.baseCss || payload.files?.['styles.css'] || '');
+        payload.pages.forEach((p) => {
+          const fname = p.filename || 'index.html';
+          const pageCss = `${baseCss}\n${absAssets(p.extraCss || '')}`;
+          pagesMap[fname] = buildPreviewDocument({
+            files: {
+              'index.html': absAssets(p.html || ''),
+              'styles.css': pageCss,
+            },
+            packages: [],
+            customCdns: [],
+            mockRoutes: [],
+            includeBridge: false,
+          });
+        });
+        return { fullHtml: pagesMap['index.html'] || Object.values(pagesMap)[0] || '', pages: pagesMap };
+      }
       const files = {};
       Object.entries(payload.files || {}).forEach(([k, v]) => {
         files[k] = absAssets(v);
       });
-      return buildPreviewDocument({
+      const fullHtml = buildPreviewDocument({
         files,
         packages: payload.packages || [],
         customCdns: payload.customCdns || [],
         mockRoutes: payload.mockRoutes || [],
         includeBridge: false,
       });
+      return { fullHtml, pages: null };
     } catch {
-      return '';
+      return { fullHtml: '', pages: null };
     }
   };
 
@@ -1326,6 +1355,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       const strippedHtml = stripInlineDataImages(payload.html);
       const strippedCss = stripInlineDataImages(payload.extraCss || '');
       imagesStripped = strippedHtml.stripped || strippedCss.stripped;
+      const strippedPages = Array.isArray(payload.pages) && payload.pages.length > 1
+        ? payload.pages.map((p) => {
+            const ph = stripInlineDataImages(p.html || '');
+            const pc = stripInlineDataImages(p.extraCss || '');
+            if (ph.stripped || pc.stripped) imagesStripped = true;
+            return { ...p, html: ph.html, extraCss: pc.html };
+          })
+        : null;
       longUrl = await buildVisualShareUrl({
         tplId: payload.tplId,
         appendedBlocks: payload.appendedBlocks,
@@ -1334,6 +1371,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         customPalette: payload.customPalette || null,
         html: strippedHtml.html,
         extraCss: strippedCss.html,
+        pages: strippedPages,
         viewMode,
       });
     } else {
@@ -1356,22 +1394,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (shareQrTitle) {
       shareQrTitle.textContent =
-        viewMode === 'preview' ? 'Canlı Site Linki & Mobil QR Önizleme' : 'Düzenlenebilir Stüdyo Linki (Mini QR)';
+        viewMode === 'preview' ? 'Domainsiz Anlık Canlı Web Sitesi & Mobil QR' : 'Düzenlenebilir Stüdyo Linki (Mini QR)';
     }
 
     const needsShortening = longUrl.length > 120 || viewMode === 'preview';
     if (needsShortening) {
-      if (shareUrlOut) shareUrlOut.value = 'web.haking.tr/s/... canlı link & mini QR hazırlanıyor…';
-      if (shareMeta) shareMeta.textContent = 'web.haking.tr kendi kısa yönlendirme bağlantısı üretiliyor…';
+      if (shareUrlOut) shareUrlOut.value = 'web.haking.tr/s/... canlı yayın linki hazırlanıyor…';
+      if (shareMeta) shareMeta.textContent = 'web.haking.tr domainsiz canlı yayın linki üretiliyor…';
       if (shareQrBox) {
         shareQrBox.innerHTML =
-          '<div style="padding:26px 14px;font-size:0.75rem;color:var(--ink-2);text-align:center;">Kısa yönlendirme QR hazırlanıyor…</div>';
+          '<div style="padding:26px 14px;font-size:0.75rem;color:var(--ink-2);text-align:center;">Canlı link &amp; QR hazırlanıyor…</div>';
       }
     }
 
-    // Always supply 1:1 standalone fullHtml for preview short links so uploaded photos, animations & fonts work identically at web.haking.tr/s/...!
-    const fullHtml = viewMode === 'preview' ? buildFullPreviewHtmlForShortLink(payload) : '';
-    const shortRes = await shortenShareForQr({ url: longUrl, fullHtml, mode: viewMode });
+    // Always supply 1:1 standalone fullHtml + ALL subpages for preview short links so users WITHOUT a domain get a working multi-page live site at web.haking.tr/s/xxxxxx!
+    const previewBundle = viewMode === 'preview' ? buildFullPreviewPayloadForShortLink(payload) : { fullHtml: '', pages: null };
+    const shortRes = await shortenShareForQr({
+      url: longUrl,
+      fullHtml: previewBundle.fullHtml,
+      pages: previewBundle.pages,
+      clean: Boolean(shareCleanChk?.checked),
+      mode: viewMode,
+    });
     if (mySeq !== shareReqSeq) return;
 
     const finalUrl = shortRes.shortUrl || longUrl;
@@ -1383,26 +1427,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (autoCopy) {
       try {
         await navigator.clipboard.writeText(finalUrl);
-        showToast('Canlı site linki kopyalandı! İstediğin yerde paylaşabilirsin 🔗');
+        showToast('Canlı web sitesi linkin kopyalandı! Domain almadan anında paylaşabilirsin 🌐');
       } catch {}
     }
 
+    const pageCnt = Array.isArray(payload.pages) ? payload.pages.length : 1;
     if (shareQrDesc) {
       if (shortRes.shortened) {
         shareQrDesc.innerHTML =
           (viewMode === 'preview'
-            ? 'Bu <strong>mini QR kodu</strong> okuttuğunda kendi <code>web.haking.tr/s/...</code> altyapımız telefonunu milisaniyede tam ekran canlı önizlemeye yönlendirir. Üçüncü taraf link kısaltıcı kullanılmaz.'
+            ? `Domain veya hosting olmadan <strong>kendi web siteni anında bu <code>web.haking.tr/s/...</code> linkiyle yayınlayabilir</strong>, Instagram biyona, CV'ne veya müşterine gönderebilirsin!`
             : 'Bu <code>web.haking.tr/s/...</code> kısa bağlantısını açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
-          (shortRes.withPhotos
-            ? '<br><br><strong style="color:var(--run);">✓ Yüklediğin fotoğraflar ve videolar bu kısa QR linkinde canlı olarak korunur!</strong>'
-            : '');
+          (pageCnt > 1 && viewMode === 'preview'
+            ? `<br><br><strong style="color:var(--run);">✓ ${pageCnt} sayfanın tamamı ve sayfa geçiş butonları bu canlı linkte çalışır!</strong>`
+            : shortRes.withPhotos
+              ? '<br><br><strong style="color:var(--run);">✓ Yüklediğin fotoğraflar, videolar ve animasyonlar bu linkte canlı korunur!</strong>'
+              : '');
       } else {
         shareQrDesc.innerHTML =
           (viewMode === 'preview'
-            ? 'QR kodu okuttuğunda yaptığın site doğrudan telefon ekranında <strong>tam ekran canlı önizleme</strong> olarak açılır.'
+            ? 'Bu canlı linki paylaşarak domain almadan siteni tüm cihazlarda <strong>tam ekran canlı</strong> gösterebilirsin.'
             : 'Bu bağlantıyı açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
+          (pageCnt > 1 && viewMode === 'preview'
+            ? `<br><br><strong style="color:var(--run);">✓ ${pageCnt} sayfanın tamamı bu canlı önizlemede geçişli çalışır!</strong>`
+            : '') +
           (imagesStripped
-            ? '<br><br><strong style="color:var(--warn);">Not:</strong> Yerel test ortamında büyük fotoğraflar linke sığmaz; canlı <code>web.haking.tr</code> üzerinde otomatik kısa QR köprüsü devreye girer.'
+            ? '<br><br><strong style="color:var(--warn);">Not:</strong> Yerel test ortamında büyük fotoğraflar linke sığmaz; canlı <code>web.haking.tr</code> üzerinde otomatik kısa yayın köprüsü devreye girer.'
             : '');
       }
     }

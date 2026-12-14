@@ -9,10 +9,11 @@
 
 import { DurableObject } from 'cloudflare:workers';
 
-const MAX_BYTES = 240_000;
+const MAX_BYTES = 480_000;
 const TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const SHORT_ID_RE = /^[A-Za-z0-9]{5,12}$/;
 const LEGACY_KV_ID_RE = /^k-[A-Za-z0-9]{4,16}$/;
+const SAFE_PAGE_RE = /^[a-z0-9][a-z0-9._-]{0,60}\.html$/i;
 const ALLOWED_ORIGIN_RE =
   /^https:\/\/(web\.)?haking\.tr\/|^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev\/|^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i;
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -187,7 +188,7 @@ async function handleShortenPost(request, env) {
   try {
     const rawText = await request.text();
     if (!rawText || rawText.length > MAX_BYTES) {
-      return jsonResp({ ok: false, error: 'Payload too large (max 240 KB).' }, 413);
+      return jsonResp({ ok: false, error: 'Payload too large (max 480 KB).' }, 413);
     }
 
     let body;
@@ -199,15 +200,28 @@ async function handleShortenPost(request, env) {
 
     const targetUrl = String(body.url || '').trim();
     const fullHtml = typeof body.fullHtml === 'string' ? body.fullHtml : '';
+    const cleanMode = Boolean(body.clean);
     const mode = String(body.mode || 'preview');
 
     if (!targetUrl || !ALLOWED_ORIGIN_RE.test(targetUrl)) {
       return jsonResp({ ok: false, error: 'Only web.haking.tr links can be shortened.' }, 400);
     }
 
-    const record =
-      mode === 'preview' && fullHtml && fullHtml.length <= 215_000 && fullHtml.includes('<html')
-        ? { t: 'h', h: fullHtml, u: targetUrl }
+    let cleanPages = null;
+    if (mode === 'preview' && body.pages && typeof body.pages === 'object') {
+      const entries = Object.entries(body.pages).filter(
+        ([k, v]) => SAFE_PAGE_RE.test(k) && typeof v === 'string' && v.includes('<html')
+      );
+      if (entries.length > 0) {
+        const mapped = Object.fromEntries(entries.slice(0, 12));
+        if (JSON.stringify(mapped).length <= 440_000) cleanPages = mapped;
+      }
+    }
+
+    const record = cleanPages
+      ? { t: 'm', p: cleanPages, u: targetUrl, c: cleanMode }
+      : mode === 'preview' && fullHtml && fullHtml.length <= 440_000 && fullHtml.includes('<html')
+        ? { t: 'h', h: fullHtml, u: targetUrl, c: cleanMode }
         : { t: 'u', u: targetUrl };
 
     const serialized = JSON.stringify(record);
@@ -257,17 +271,39 @@ async function handleShortenPost(request, env) {
   }
 }
 
-async function handleShortResolveGet(request, rawId, env, ctx) {
+function rewriteMultiPageLinks(html, code, pageKeys) {
+  if (!pageKeys.length) return html;
+  const keySet = new Set(pageKeys.map((k) => k.toLowerCase()));
+  return String(html || '').replace(/(href|data-href)=(["'])([^"']+)\2/gi, (full, attr, q, rawVal) => {
+    const val = String(rawVal || '').trim();
+    if (!val || /^(https?:|mailto:|tel:|#|\/)/i.test(val)) return full;
+    const cleaned = val.replace(/^\.\//, '');
+    const [filePart, hashPart] = cleaned.split('#');
+    if (keySet.has(filePart.toLowerCase())) {
+      const target = filePart.toLowerCase() === 'index.html' ? `/s/${code}` : `/s/${code}/${filePart}`;
+      return `${attr}=${q}${target}${hashPart ? `#${hashPart}` : ''}${q}`;
+    }
+    return full;
+  });
+}
+
+async function handleShortResolveGet(request, rawPath, env, ctx) {
   const reqUrl = new URL(request.url);
   const origin = reqUrl.origin;
-  const cleanId = String(rawId || '').trim();
+  const segments = String(rawPath || '').replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  const cleanId = String(segments[0] || '').trim();
+  const reqPage = segments[1] ? decodeURIComponent(segments[1]).trim() : 'index.html';
   const isNativeId = SHORT_ID_RE.test(cleanId);
   const isLegacyKvId = LEGACY_KV_ID_RE.test(cleanId);
   if (!isNativeId && !isLegacyKvId) return notFoundHtml(origin);
+  if (segments.length > 1 && !SAFE_PAGE_RE.test(reqPage)) return notFoundHtml(origin);
+
+  const isCleanQuery = reqUrl.searchParams.get('clean') === '1';
 
   // Fast Path: Cloudflare Global Edge Cache (<10ms worldwide!)
   const edgeCache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(`${origin}/s/${cleanId}`, { method: 'GET' });
+  const cachePath = segments.length > 1 ? `/s/${cleanId}/${reqPage}` : `/s/${cleanId}`;
+  const cacheKey = new Request(`${origin}${cachePath}${isCleanQuery ? '?clean=1' : ''}`, { method: 'GET' });
   if (edgeCache && request.method === 'GET') {
     try {
       const cached = await edgeCache.match(cacheKey);
@@ -316,15 +352,29 @@ async function handleShortResolveGet(request, rawId, env, ctx) {
         'X-Powered-By': 'TUVAL haking.tr Edge',
       },
     });
-  } else if (record.t === 'h' && typeof record.h === 'string') {
+  } else if ((record.t === 'h' && typeof record.h === 'string') || (record.t === 'm' && record.p && typeof record.p === 'object')) {
+    const isMulti = record.t === 'm';
+    const pageKeys = isMulti ? Object.keys(record.p) : [];
+    let pageHtml = isMulti
+      ? record.p[reqPage] || record.p['index.html'] || record.p[pageKeys[0]] || ''
+      : record.h;
+    if (!pageHtml) return notFoundHtml(origin);
+    if (isMulti) {
+      pageHtml = rewriteMultiPageLinks(pageHtml, cleanId, pageKeys);
+    }
+    const hideBadge = Boolean(record.c || isCleanQuery);
     const studioBack =
       typeof record.u === 'string' && ALLOWED_ORIGIN_RE.test(record.u)
         ? record.u.replace('?view=preview', '?mode=visual')
         : `${origin}/`;
-    const badgeHtml = `<div id="tuval-s-badge" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border-radius:99px;background:rgba(14,15,20,.92);color:#f3f5f9;border:1px solid rgba(255,255,255,.16);font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.42);backdrop-filter:blur(10px)"><span>TUVAL · web.haking.tr</span><a href="${studioBack.replace(/"/g, '&quot;')}" style="color:#fff;background:#4c74ff;padding:5px 10px;border-radius:99px;text-decoration:none;font-size:11px;font-weight:700">Stüdyoda Aç</a><button onclick="this.parentElement.remove()" aria-label="Kapat" style="border:0;background:transparent;color:#848d9f;cursor:pointer;font-size:14px;padding:0 3px">✕</button></div>`;
-    const finalHtml = /<\/body>/i.test(record.h)
-      ? record.h.replace(/<\/body>/i, `${badgeHtml}</body>`)
-      : `${record.h}${badgeHtml}`;
+    const badgeHtml = hideBadge
+      ? ''
+      : `<div id="tuval-s-badge" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border-radius:99px;background:rgba(14,15,20,.92);color:#f3f5f9;border:1px solid rgba(255,255,255,.16);font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.42);backdrop-filter:blur(10px)"><span>TUVAL · web.haking.tr</span><a href="${studioBack.replace(/"/g, '&quot;')}" style="color:#fff;background:#4c74ff;padding:5px 10px;border-radius:99px;text-decoration:none;font-size:11px;font-weight:700">Stüdyoda Aç</a><button onclick="this.parentElement.remove()" aria-label="Kapat" style="border:0;background:transparent;color:#848d9f;cursor:pointer;font-size:14px;padding:0 3px">✕</button></div>`;
+    const finalHtml = badgeHtml
+      ? /<\/body>/i.test(pageHtml)
+        ? pageHtml.replace(/<\/body>/i, `${badgeHtml}</body>`)
+        : `${pageHtml}${badgeHtml}`
+      : pageHtml;
 
     response = new Response(finalHtml, {
       status: 200,

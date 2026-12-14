@@ -424,6 +424,30 @@ img { max-width: 100%; }
 .tv-cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 6; -webkit-appearance: none; appearance: none; }
 .tv-reveal { transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1), transform 640ms cubic-bezier(0.22, 1, 0.36, 1); }
 .tv-reveal.tv-reveal-wait { opacity: 0; transform: translateY(24px) scale(0.985); }
+.tv-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.tv-filter-chip { padding: 8px 16px; border-radius: 999px; border: 1px solid ${v.border}; background-color: ${v.surface}; color: ${v.ink}; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 160ms ease; }
+.tv-filter-chip.is-active, .tv-filter-chip:hover { background-color: ${v.accent}; border-color: ${v.accent}; color: ${v.accentInk}; }
+.tv-filter-item.is-hidden, .tv-search-item.is-hidden { display: none !important; }
+.tv-search-input { width: 100%; max-width: 460px; padding: 12px 18px; border-radius: 999px; border: 1px solid ${v.border}; background-color: ${v.surface}; color: ${v.ink}; font-size: 0.94rem; margin-bottom: 20px; outline: none; }
+.tv-search-input:focus { border-color: ${v.accent}; box-shadow: 0 0 0 3px rgba(76, 116, 255, 0.16); }
+.tv-quote-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 22px; padding: 16px 22px; border-radius: ${v.radius}; background-color: ${v.surface}; border: 2px solid ${v.accent}; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12); }
+.tv-quote-summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.92rem; font-weight: 700; color: ${v.ink}; }
+.tv-quote-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 9px; border-radius: 999px; background-color: ${v.accent}; color: ${v.accentInk}; font-weight: 800; font-size: 0.84rem; }
+.tv-steps-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+.tv-step-dot { flex: 1; height: 6px; border-radius: 99px; background-color: ${v.border}; transition: background-color 220ms ease; }
+.tv-step-dot.is-active { background-color: ${v.accent}; }
+.tv-step-pane[hidden] { display: none !important; }
+.tv-scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 3.5px; z-index: 999; background-image: linear-gradient(90deg, ${v.accent}, #a855f7, #ec4899); pointer-events: none; transition: width 70ms linear; }
+.tv-copy-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px dashed ${v.accent}; background-color: ${v.surface}; color: ${v.ink}; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 160ms ease; }
+.tv-copy-pill:hover { background-color: ${v.accent}; color: ${v.accentInk}; }
+.tv-theme-btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid ${v.border}; background-color: ${v.bg}; color: ${v.ink}; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+html.tv-site-dark body { background-color: #0b0e17 !important; color: #f1f5f9 !important; }
+html.tv-site-dark .tv-nav, html.tv-site-dark .tv-card, html.tv-site-dark .tv-cta-box, html.tv-site-dark .tv-quote-bar, html.tv-site-dark .tv-footer { background-color: #131826 !important; border-color: rgba(255,255,255,0.12) !important; color: #f1f5f9 !important; }
+html.tv-site-dark .tv-h1, html.tv-site-dark .tv-h2, html.tv-site-dark .tv-card h3, html.tv-site-dark .tv-logo { color: #ffffff !important; }
+html.tv-site-dark .tv-lead, html.tv-site-dark .tv-card p, html.tv-site-dark .tv-links a { color: #94a3b8 !important; }
+@media (min-width: 961px) { .tv-hide-desktop { display: none !important; } }
+@media (min-width: 661px) and (max-width: 960px) { .tv-hide-tablet { display: none !important; } }
+@media (max-width: 660px) { .tv-hide-mobile { display: none !important; } }
 @media (max-width: 820px) {
   .tv-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tv-bento { grid-template-columns: 1fr; }

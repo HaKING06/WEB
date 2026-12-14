@@ -288,6 +288,379 @@ export function createVisualStudio({
   let qiCatFilter = 'all';
   let inlineHoveredSec = null;
   let uidSeq = 1;
+  let crossPageClipboard = null;
+  let liveCodeScope = 'selected';
+  let proportionalZoomMode = 'fit1280'; // 'fit1280' | 'fit1440' | ''
+  const SAVED_COMPS_KEY = 'tuval_saved_components_v1';
+
+  const loadSavedComponents = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVED_COMPS_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  };
+  const persistSavedComponents = (list) => {
+    try {
+      localStorage.setItem(SAVED_COMPS_KEY, JSON.stringify((list || []).slice(0, 24)));
+    } catch {}
+  };
+
+  const syncClipboardUI = () => {
+    const hasClip = Boolean(crossPageClipboard?.html);
+    const pagePasteBtn = document.getElementById('v-paste-page-btn');
+    if (pagePasteBtn) {
+      pagePasteBtn.hidden = !hasClip;
+      if (hasClip) pagePasteBtn.title = `"${crossPageClipboard.label}" öğesini bu sayfaya birebir yapıştır (Ctrl+V)`;
+    }
+    const ctxPasteBtn = document.getElementById('ctx-paste-comp-btn');
+    if (ctxPasteBtn) ctxPasteBtn.disabled = !hasClip;
+  };
+
+  const extractSubtreeCssRules = (rootComp) => {
+    const ed = editor;
+    if (!ed || !rootComp) return [];
+    const byKey = new Map();
+    const ids = new Set();
+    const walkIds = (c) => {
+      if (!c || c.get?.('type') === 'textnode') return;
+      let cid = c.getId?.() || c.getAttributes?.()?.id || '';
+      const directSt = c.getStyle?.() || {};
+      if (Object.keys(directSt).length && !cid) {
+        cid = ensureUniqueComponentId(c);
+      }
+      if (cid) {
+        ids.add(cid);
+        if (Object.keys(directSt).length) {
+          byKey.set(`${cid}||`, { oldId: cid, mediaText: '', style: { ...directSt } });
+        }
+      }
+      c.components?.()?.forEach?.(walkIds);
+    };
+    walkIds(rootComp);
+    if (!ids.size) return [];
+    try {
+      const cssMgr = ed.Css || ed.CssComposer;
+      const cssAll = cssMgr?.getAll?.() || [];
+      cssAll.forEach((rule) => {
+        const selStr = rule.selectorsToString?.() || '';
+        const idMatch = selStr.match(/^#([A-Za-z_][\w-]*)$/);
+        if (idMatch && ids.has(idMatch[1])) {
+          const st = rule.getStyle?.() || {};
+          if (Object.keys(st).length) {
+            const mt = rule.get?.('mediaText') || '';
+            const k = `${idMatch[1]}||${mt}`;
+            const prev = byKey.get(k);
+            byKey.set(k, { oldId: idMatch[1], mediaText: mt, style: { ...(prev?.style || {}), ...st } });
+          }
+        }
+      });
+    } catch {}
+    return [...byKey.values()];
+  };
+
+  const remapClipHtmlAndCss = (clip) => {
+    if (!clip?.html) return { html: '', cssRules: [] };
+    let html = String(clip.html);
+    const idMap = new Map();
+    const idAttrRe = /\sid="([^"]+)"/g;
+    let m;
+    while ((m = idAttrRe.exec(html)) !== null) {
+      const oldId = m[1];
+      if (!idMap.has(oldId)) {
+        // Keep semantic section anchor IDs only if they don't already exist on target page; remap generated/duplicate IDs!
+        const doc = editor?.Canvas?.getDocument?.();
+        const exists = Boolean(doc && doc.getElementById(oldId));
+        if (exists || /^i[a-z0-9]{2,10}$/i.test(oldId) || /^tvcp_/i.test(oldId)) {
+          idMap.set(oldId, `tvcp_${Date.now().toString(36).slice(-4)}${(uidSeq++).toString(36)}`);
+        }
+      }
+    }
+    idMap.forEach((newId, oldId) => {
+      html = html.replace(new RegExp(`id="${oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'), `id="${newId}"`);
+    });
+    const cssRules = (clip.cssRules || []).map((r) => ({
+      id: idMap.get(r.oldId) || r.oldId,
+      mediaText: r.mediaText || '',
+      style: { ...r.style },
+    }));
+    return { html, cssRules };
+  };
+
+  const copyComponentToClipboard = (comp) => {
+    if (!comp || comp.get?.('type') === 'wrapper') return false;
+    ensureUniqueComponentId(comp);
+    const tag = (comp.get?.('tagName') || 'div').toLowerCase();
+    const label = TAG_LABELS_TR[tag] || 'Öğe';
+    const cssRules = extractSubtreeCssRules(comp);
+    crossPageClipboard = {
+      html: comp.toHTML(),
+      cssRules,
+      tag,
+      label,
+      isSection: ['section', 'header', 'footer'].includes(tag),
+    };
+    try {
+      window.__tuvalClipboard = crossPageClipboard;
+    } catch {}
+    syncClipboardUI();
+    renderEasyInspector(comp);
+    showToast(`"${label}" kopyalandı — başka sayfaya geçip Ctrl+V ile birebir yapıştırabilirsin ✓`);
+    return true;
+  };
+
+  const resetProportionalCanvasFrame = () => {
+    const framesEl = document.querySelector('.artboard-stage .gjs-cv-canvas__frames');
+    if (framesEl) {
+      framesEl.style.transformOrigin = '';
+      framesEl.style.left = '';
+      framesEl.style.top = '';
+      framesEl.style.width = '';
+      framesEl.style.height = '';
+    }
+  };
+
+  const applyProportionalFitZoom = (ed, refWidth = 1280) => {
+    if (!ed) return;
+    const stage = document.querySelector('.artboard-stage');
+    const stageW = Math.max(420, stage?.clientWidth || 820);
+    const stageH = Math.max(360, stage?.clientHeight || 640);
+    const fitPct = Math.max(45, Math.min(100, Math.floor(((stageW - 6) / refWidth) * 100)));
+    ed.Canvas?.setZoom?.(fitPct);
+    const framesEl = stage?.querySelector('.gjs-cv-canvas__frames');
+    if (framesEl) {
+      const scale = fitPct / 100;
+      const leftPad = Math.max(0, Math.floor((stageW - refWidth * scale) / 2));
+      framesEl.style.transformOrigin = 'top left';
+      framesEl.style.left = `${leftPad}px`;
+      framesEl.style.top = '0px';
+      framesEl.style.width = `${refWidth}px`;
+      framesEl.style.height = `${Math.ceil(stageH / scale)}px`;
+    }
+    const dim = document.getElementById('v-artboard-dim');
+    if (dim) dim.textContent = `${refWidth}px · ${fitPct}%`;
+    setTimeout(() => updateSelectionQuickbar(ed.getSelected?.()), 60);
+  };
+
+  const applyRemappedCssRules = (ed, cssRules = []) => {
+    if (!ed || !cssRules.length) return;
+    cssRules.forEach((r) => {
+      if (!r.id || !r.style || !Object.keys(r.style).length) return;
+      try {
+        const opts = r.mediaText ? { atRuleType: 'media', atRuleParams: r.mediaText } : {};
+        ed.Css.setRule(`#${r.id}`, r.style, opts);
+      } catch {}
+    });
+  };
+
+  const pasteComponentFromClipboard = (customClip = null, { targetComp = null } = {}) => {
+    const ed = ensureInit();
+    const clip = customClip || crossPageClipboard;
+    if (!ed || !clip?.html) {
+      showToast('Yapıştırılacak kopyalanmış öğe yok (önce bir öğe seçip Ctrl+C yapın)');
+      return null;
+    }
+    const { html, cssRules } = remapClipHtmlAndCss(clip);
+    const wrapper = ed.getWrapper();
+    const refComp = targetComp || ed.getSelected();
+    let inserted = null;
+    if (clip.isSection || !refComp || refComp.get?.('type') === 'wrapper') {
+      const topSec = refComp && refComp.get?.('type') !== 'wrapper' ? getTopLevelSectionComp(refComp) : null;
+      if (topSec && topSec.parent?.() === wrapper) {
+        const added = wrapper.components().add(html, { at: topSec.index() + 1 });
+        inserted = Array.isArray(added) ? added[0] : added;
+      } else {
+        const added = wrapper.components().add(html);
+        inserted = Array.isArray(added) ? added[0] : added;
+      }
+    } else if (isDropContainerComp(refComp)) {
+      const added = refComp.components().add(html);
+      inserted = Array.isArray(added) ? added[0] : added;
+    } else if (refComp.parent?.()) {
+      const added = refComp.parent().components().add(html, { at: refComp.index() + 1 });
+      inserted = Array.isArray(added) ? added[0] : added;
+    } else {
+      const added = wrapper.components().add(html);
+      inserted = Array.isArray(added) ? added[0] : added;
+    }
+    applyRemappedCssRules(ed, cssRules);
+    if (inserted) {
+      ed.select(inserted);
+      try {
+        inserted.getEl?.()?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      } catch {}
+    }
+    markDirty(false);
+    refreshLiveCodeDrawer();
+    showToast(`"${clip.label || 'Öğe'}" tüm stilleriyle birebir yapıştırıldı ✓`);
+    return inserted;
+  };
+
+  const pushComponentToAllPages = (comp) => {
+    const ed = ensureInit();
+    if (!ed || !comp || comp.get?.('type') === 'wrapper') return;
+    if (pages.length < 2) {
+      showToast('Diğer sayfalara kopyalamak için önce "+ Sayfa Ekle" ile alt sayfa oluşturun');
+      return;
+    }
+    saveCurrentCanvasToActivePage();
+    const tag = (comp.get?.('tagName') || 'div').toLowerCase();
+    const cssRules = extractSubtreeCssRules(comp);
+    const clip = { html: comp.toHTML(), cssRules, tag, label: TAG_LABELS_TR[tag] || 'Bölüm', isSection: true };
+    const cssSnippet = cssRules
+      .map((r) => {
+        const decls = Object.entries(r.style || {}).map(([k, v]) => `${k}: ${v};`).join(' ');
+        if (!decls) return '';
+        const rule = `#${r.oldId} { ${decls} }`;
+        return r.mediaText ? `@media ${r.mediaText} { ${rule} }` : rule;
+      })
+      .filter(Boolean)
+      .join('\n');
+
+    const parser = new DOMParser();
+    let updatedCount = 0;
+    pages = pages.map((pg, idx) => {
+      if (idx === activePageIdx) return pg;
+      const doc = parser.parseFromString(`<div>${pg.html}</div>`, 'text/html');
+      const root = doc.body.firstElementChild;
+      if (tag === 'header' || tag === 'footer') {
+        const existing = root.querySelector(tag);
+        const tmp = parser.parseFromString(`<div>${clip.html}</div>`, 'text/html').body.firstElementChild.firstElementChild;
+        if (existing && tmp) existing.replaceWith(tmp);
+        else if (tmp) {
+          if (tag === 'header') root.prepend(tmp);
+          else root.append(tmp);
+        }
+      } else {
+        const footer = root.querySelector('footer');
+        const tmp = parser.parseFromString(`<div>${clip.html}</div>`, 'text/html').body.firstElementChild.firstElementChild;
+        if (tmp) {
+          if (footer) footer.before(tmp);
+          else root.append(tmp);
+        }
+      }
+      updatedCount++;
+      const mergedPageCss = cssSnippet ? `${pg.css || ''}\n${cssSnippet}`.trim() : pg.css || '';
+      return { ...pg, html: root.innerHTML, css: mergedPageCss };
+    });
+    markDirty(false);
+    onPagesChanged?.(pages);
+    showToast(`"${clip.label}" diğer ${updatedCount} sayfaya birebir kopyalandı ✓`);
+  };
+
+  const saveComponentToLibrary = (comp) => {
+    if (!comp || comp.get?.('type') === 'wrapper') return;
+    const tag = (comp.get?.('tagName') || 'div').toLowerCase();
+    const defName = (comp.getEl?.()?.querySelector?.('h1,h2,h3')?.textContent?.trim() || TAG_LABELS_TR[tag] || 'Özel Bileşen').slice(0, 32);
+    const chosen = window.prompt('Bileşenlerim kütüphanesine hangi isimle kaydedilsin?', defName);
+    if (chosen === null) return;
+    const name = chosen.trim() || defName;
+    const list = loadSavedComponents();
+    list.unshift({
+      id: `sv_${Date.now().toString(36)}`,
+      label: name,
+      tag,
+      isSection: ['section', 'header', 'footer'].includes(tag),
+      html: comp.toHTML(),
+      cssRules: extractSubtreeCssRules(comp),
+      savedAt: new Date().toLocaleDateString('tr-TR'),
+    });
+    persistSavedComponents(list);
+    const curCat = document.querySelector('.vblock-cat-btn.is-active')?.dataset.vblockCat || 'all';
+    if (curCat === 'saved') renderBlockPicker(document.getElementById('vblock-search')?.value || '', 'saved');
+    showToast(`★ "${name}" Bileşenlerim kütüphanesine kaydedildi!`);
+  };
+
+  const refreshLiveCodeDrawer = () => {
+    const drawer = document.getElementById('v-live-code-drawer');
+    if (!drawer || drawer.hidden || !editor) return;
+    const htmlPre = document.getElementById('v-lcd-html');
+    const cssPre = document.getElementById('v-lcd-css');
+    const titleEl = document.getElementById('v-lcd-title');
+    const sel = editor.getSelected?.();
+    const useSelected = liveCodeScope === 'selected' && sel && sel.get?.('type') !== 'wrapper';
+    if (useSelected) {
+      const tag = (sel.get?.('tagName') || 'div').toLowerCase();
+      if (titleEl) titleEl.textContent = `Anlık Canlı Kod — <${tag}> ${TAG_LABELS_TR[tag] || ''}`;
+      if (htmlPre) htmlPre.textContent = sel.toHTML();
+      const rules = extractSubtreeCssRules(sel);
+      const cssStr = rules
+        .map((r) => `#${r.oldId} {\n${Object.entries(r.style).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`)
+        .join('\n\n');
+      if (cssPre) cssPre.textContent = cssStr || '/* Bu öğe doğrudan şablon/tema sınıflarını kullanıyor */';
+    } else {
+      if (titleEl) titleEl.textContent = `Anlık Canlı Kod — ${pages[activePageIdx]?.title || 'Sayfa'} (${pages[activePageIdx]?.filename || 'index.html'})`;
+      const rawHtml = editor.getHtml() || '';
+      const rawCss = editor.getCss() || '';
+      const extraCss = extractExtraVisualCss(rawCss, currentRemixId, customPalette);
+      if (htmlPre) htmlPre.textContent = cleanVisualHtml(rawHtml, rawCss);
+      if (cssPre) cssPre.textContent = extraCss || '/* Özel CSS kuralı yok — temel tema aktif */';
+    }
+  };
+
+  const syncGlobalSiteVarsToAllPages = ({ marka, telefon, eposta, whatsapp, adres }) => {
+    const ed = ensureInit();
+    if (!ed) return;
+    saveCurrentCanvasToActivePage();
+    const cleanPhone = String(telefon || '').trim();
+    const cleanWa = String(whatsapp || cleanPhone).replace(/\D+/g, '');
+    const cleanMail = String(eposta || '').trim();
+    const cleanBrand = String(marka || '').trim();
+    const cleanAddr = String(adres || '').trim();
+    const parser = new DOMParser();
+    pages = pages.map((pg) => {
+      const doc = parser.parseFromString(`<div>${pg.html}</div>`, 'text/html');
+      const root = doc.body.firstElementChild;
+      if (cleanBrand) {
+        root.querySelectorAll('.tv-logo, [data-tv-var="marka"]').forEach((el) => {
+          el.textContent = cleanBrand;
+        });
+      }
+      if (cleanMail) {
+        root.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
+          a.setAttribute('href', `mailto:${cleanMail}`);
+          if (a.textContent.includes('@')) a.textContent = cleanMail;
+        });
+        root.querySelectorAll('[data-tv-var="eposta"]').forEach((el) => {
+          if (el.hasAttribute('data-tv-copy')) {
+            el.setAttribute('data-tv-copy', cleanMail);
+            el.textContent = `📋 ${cleanMail} · Kopyala`;
+          } else {
+            el.textContent = cleanMail;
+          }
+        });
+      }
+      if (cleanPhone) {
+        root.querySelectorAll('a[href^="tel:"]').forEach((a) => {
+          a.setAttribute('href', `tel:${cleanPhone.replace(/\s+/g, '')}`);
+          if (/\d{3,}/.test(a.textContent)) a.textContent = cleanPhone;
+        });
+        root.querySelectorAll('[data-tv-var="telefon"]').forEach((el) => {
+          el.textContent = cleanPhone;
+        });
+      }
+      if (cleanWa) {
+        root.querySelectorAll('a[href*="wa.me/"]').forEach((a) => {
+          a.setAttribute('href', `https://wa.me/${cleanWa}`);
+        });
+        root.querySelectorAll('[data-tv-wa]').forEach((el) => {
+          el.setAttribute('data-tv-wa', cleanWa);
+        });
+      }
+      if (cleanAddr) {
+        root.querySelectorAll('[data-tv-var="adres"]').forEach((el) => {
+          el.textContent = cleanAddr;
+        });
+      }
+      return { ...pg, html: root.innerHTML };
+    });
+    if (cleanBrand) currentSiteName = cleanBrand;
+    loadCanvasFromPage(ed, pages[activePageIdx]);
+    markDirty(false);
+    onPagesChanged?.(pages);
+    showToast(`Bağlı marka verileri ${pages.length} sayfanın tamamında anında güncellendi ✓`);
+  };
 
   // Guarantee every component has a unique DOM id so resizing/styling NEVER bleeds to sibling images/cards sharing .tv-card-img or .tv-photo!
   const ensureUniqueComponentId = (comp) => {
@@ -976,6 +1349,14 @@ export function createVisualStudio({
       openQuickInsertModal({ mode: 'after', target: comp });
     } else if (act === 'insert-inside') {
       openQuickInsertModal({ mode: 'inside', target: comp });
+    } else if (act === 'copy-comp') {
+      copyComponentToClipboard(comp);
+    } else if (act === 'paste-comp') {
+      pasteComponentFromClipboard(null, { targetComp: comp });
+    } else if (act === 'push-all-pages') {
+      pushComponentToAllPages(comp);
+    } else if (act === 'save-comp') {
+      saveComponentToLibrary(comp);
     } else if (act === 'copy-style') {
       copyStyleFrom(comp);
     } else if (act === 'paste-style') {
@@ -1189,12 +1570,26 @@ export function createVisualStudio({
           </div>
 
           <div class="ei-field">
+            <span>Bağlı Site Verileri (Tüm Sayfalara Senkron)</span>
+            ${(() => {
+              const ctx = extractProjectContextFromHome();
+              return `<div style="display:flex;flex-direction:column;gap:5px;">
+                <input id="ei-var-marka" type="text" value="${(ctx.brand || '').replace(/"/g, '&quot;')}" placeholder="Marka / Ad Soyad">
+                <input id="ei-var-eposta" type="text" value="${(ctx.email || '').replace(/"/g, '&quot;')}" placeholder="E-posta (ör. info@markam.com)">
+                <input id="ei-var-tel" type="text" value="${(ctx.phone || '').replace(/"/g, '&quot;')}" placeholder="Telefon / WhatsApp (90555...)">
+                <input id="ei-var-adres" type="text" value="${(ctx.city || '').replace(/"/g, '&quot;')}" placeholder="Şehir / Adres">
+                <button type="button" class="tbtn tbtn-cyan tbtn-xs" id="ei-vars-sync-btn" style="height:28px;width:100%;">⇄ Tüm Sayfalarda Güncelle</button>
+              </div>`;
+            })()}
+          </div>
+
+          <div class="ei-field">
             <span>Tek Tıkla Hızlı Bölüm Ekle</span>
             <div class="ei-chip-grid">
-              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-hero-photo">+ Foto Hero</button>
-              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-features">+ 3'lü Kart</button>
-              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-gallery-3">+ Galeri</button>
-              <button type="button" class="ei-link-chip" data-ei-quick-block="el-video">+ Video</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-anim-aurora-hero">+ Aurora Hero</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-filter-gallery">+ Filtreli Vitrin</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-quote-shop">+ Bağlı Sepet</button>
+              <button type="button" class="ei-link-chip" data-ei-quick-block="sec-multistep-form">+ 3 Adım Form</button>
               <button type="button" class="ei-link-chip" data-ei-quick-block="sec-compare-slider">+ Öncesi/Sonrası</button>
               <button type="button" class="ei-link-chip" data-ei-quick-block="sec-pricing-toggle">+ Fiyatlar</button>
               <button type="button" class="ei-link-chip" data-ei-quick-block="sec-contact">+ İletişim</button>
@@ -1207,7 +1602,6 @@ export function createVisualStudio({
             <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="templates">30 Hazır Şablonu Gör</button>
             <button type="button" class="tbtn tbtn-xs" data-ei-goto-left="remix">12 Palet &amp; Fotodan Renk Çıkar</button>
           </div>
-          <div class="ei-align-note">İpucu: Herhangi bir fotoğrafı <strong>çift tıklayarak</strong> değiştirebilir veya panondan doğrudan <strong>Ctrl+V</strong> ile tuvale yapıştırabilirsin.</div>
         </div>`;
       return;
     }
@@ -1389,8 +1783,14 @@ export function createVisualStudio({
         </div>
 
         <div class="ei-style-copy-row">
-          <button type="button" class="tbtn tbtn-xs" data-ei-act="copy-style" style="height:26px;">Stili Kopyala</button>
-          <button type="button" class="tbtn tbtn-xs" data-ei-act="paste-style" style="height:26px;" ${copiedStyleObj ? '' : 'disabled'}>Stili Yapıştır</button>
+          <button type="button" class="tbtn tbtn-xs" data-ei-act="copy-comp" style="height:26px;" title="Bu öğeyi tüm stilleriyle kopyala ve istediğin sayfaya yapıştır (Ctrl+C)">Kopyala</button>
+          <button type="button" class="tbtn tbtn-xs" data-ei-act="paste-comp" style="height:26px;" ${crossPageClipboard?.html ? '' : 'disabled'} title="Kopyalanan öğeyi birebir yapıştır (Ctrl+V)">Yapıştır</button>
+          <button type="button" class="tbtn tbtn-xs" data-ei-act="push-all-pages" style="height:26px;" title="Bu bölümü veya öğeyi sitedeki tüm sayfalara kopyala">⇄ Tüm Sayfalar</button>
+          <button type="button" class="tbtn tbtn-xs" data-ei-act="save-comp" style="height:26px;" title="Kendi Bileşenlerim kütüphanene kaydet">★ Kaydet</button>
+        </div>
+        <div class="ei-style-copy-row">
+          <button type="button" class="tbtn tbtn-xs" data-ei-act="copy-style" style="height:25px;">Stil Kopyala</button>
+          <button type="button" class="tbtn tbtn-xs" data-ei-act="paste-style" style="height:25px;" ${copiedStyleObj ? '' : 'disabled'}>Stil Yapıştır</button>
         </div>
 
         ${
@@ -1577,20 +1977,73 @@ export function createVisualStudio({
 
         ${
           canLink
-            ? `<div class="ei-field ei-field-highlight">
-                <div class="ei-row-between"><span>Tıklama Bağlantısı (Link Ata)</span></div>
-                <input id="ei-href-input" type="text" value="${currentHref.replace(/"/g, '&quot;')}" placeholder="https://..., #iletisim, mailto:..., tel:...">
+            ? (() => {
+                const secAnchors = [];
+                try {
+                  const doc = editor?.Canvas?.getDocument?.();
+                  doc?.querySelectorAll('section[id], header[id], footer[id], div[id]').forEach((s) => {
+                    const sid = s.id || '';
+                    if (sid && !/^i[a-z0-9]{2,10}$/i.test(sid) && !/^tvcp_/i.test(sid) && secAnchors.length < 10) {
+                      secAnchors.push(sid);
+                    }
+                  });
+                } catch {}
+                const curAction =
+                  attrs['data-tv-copy'] !== undefined
+                    ? 'copy'
+                    : attrs['data-tv-theme-toggle'] !== undefined
+                      ? 'theme'
+                      : attrs['data-tv-add-quote'] !== undefined
+                        ? 'quote'
+                        : attrs['data-tv-toast'] !== undefined
+                          ? 'toast'
+                          : 'link';
+                return `<div class="ei-field ei-field-highlight">
+                <div class="ei-row-between"><span>Sayfa Bağlantısı &amp; İnteraktif Eylem</span></div>
+                <select id="ei-page-target-select" class="zoom-select" style="width:100%;height:28px;" title="Sitenin başka bir sayfasına veya bölümüne 1 tıkla bağla">
+                  <option value="">↳ Sayfa veya Bölüm Seç (1-Tık Bağla)...</option>
+                  <optgroup label="Sitedeki Sayfalar (${pages.length})">
+                    ${pages.map((p) => `<option value="${p.filename}"${currentHref === p.filename ? ' selected' : ''}>📄 ${p.title} (${p.filename})</option>`).join('')}
+                  </optgroup>
+                  ${
+                    secAnchors.length
+                      ? `<optgroup label="Bu Sayfadaki Bölümler">${secAnchors.map((id) => `<option value="#${id}"${currentHref === '#' + id ? ' selected' : ''}># ${id}</option>`).join('')}</optgroup>`
+                      : ''
+                  }
+                </select>
+                <input id="ei-href-input" type="text" value="${currentHref.replace(/"/g, '&quot;')}" placeholder="hakkimizda.html, #iletisim, https://..., mailto:...">
                 <div class="ei-chip-grid">
+                  ${pageChips}
                   <button type="button" class="ei-link-chip" data-ei-qlink="https://wa.me/905550000000">WhatsApp</button>
                   <button type="button" class="ei-link-chip" data-ei-qlink="mailto:merhaba@sitem.com">E-posta</button>
                   <button type="button" class="ei-link-chip" data-ei-qlink="tel:+905550000000">Telefon</button>
                   <button type="button" class="ei-link-chip" data-ei-qlink="#iletisim">#İletişim</button>
-                  ${pageChips}
                 </div>
+                <div class="ei-row-between" style="margin-top:4px;"><span>Özel Tıklama Eylemi</span></div>
+                <select id="ei-action-select" class="zoom-select" style="width:100%;height:27px;">
+                  <option value="link"${curAction === 'link' ? ' selected' : ''}>Standart Link / Sayfa Geçişi</option>
+                  <option value="quote"${curAction === 'quote' ? ' selected' : ''}>🛒 Bağlı Sepete / Teklife Ekle</option>
+                  <option value="copy"${curAction === 'copy' ? ' selected' : ''}>📋 Metni Panoya Kopyala</option>
+                  <option value="toast"${curAction === 'toast' ? ' selected' : ''}>💬 Bildirim Mesajı Göster</option>
+                  <option value="theme"${curAction === 'theme' ? ' selected' : ''}>◐ Koyu / Açık Tema Değiştir</option>
+                </select>
+                ${
+                  curAction === 'quote'
+                    ? `<div class="ei-mini-grid-2">
+                        <input id="ei-act-quote-name" type="text" value="${(attrs['data-tv-add-quote'] || currentText || 'Ürün').replace(/"/g, '&quot;')}" placeholder="Ürün adı">
+                        <input id="ei-act-quote-price" type="number" value="${(attrs['data-tv-price'] || '1000').replace(/"/g, '&quot;')}" placeholder="Fiyat (₺)">
+                      </div>`
+                    : curAction === 'copy'
+                      ? `<input id="ei-act-copy-val" type="text" value="${(attrs['data-tv-copy'] || '').replace(/"/g, '&quot;')}" placeholder="Kopyalanacak metin (IBAN, e-posta, kod)...">`
+                      : curAction === 'toast'
+                        ? `<input id="ei-act-toast-val" type="text" value="${(attrs['data-tv-toast'] || 'İşlem tamamlandı ✓').replace(/"/g, '&quot;')}" placeholder="Tıklanınca görünecek mesaj...">`
+                        : ''
+                }
                 <label class="ei-check">
                   <input id="ei-target-chk" type="checkbox" ${currentTarget ? 'checked' : ''}> Yeni sekmede aç
                 </label>
-              </div>`
+              </div>`;
+              })()
             : ''
         }
 
@@ -1954,6 +2407,18 @@ export function createVisualStudio({
                    </div>`
                 : ''
             }
+          </div>
+        </details>
+
+        <details class="ei-acc">
+          <summary>Cihaz Görünürlüğü (Masaüstü / Tablet / Mobil)</summary>
+          <div class="ei-acc-body">
+            <div class="ei-vis-grid">
+              <button type="button" class="ei-seg${!classes.includes('tv-hide-desktop') ? ' is-active' : ''}" data-ei-vis="tv-hide-desktop" title="Masaüstünde göster/gizle">Masaüstü</button>
+              <button type="button" class="ei-seg${!classes.includes('tv-hide-tablet') ? ' is-active' : ''}" data-ei-vis="tv-hide-tablet" title="Tablette göster/gizle">Tablet</button>
+              <button type="button" class="ei-seg${!classes.includes('tv-hide-mobile') ? ' is-active' : ''}" data-ei-vis="tv-hide-mobile" title="Mobilde göster/gizle">Mobil</button>
+            </div>
+            <small style="font-size:0.66rem;color:var(--ink-muted);">Kapalı cihazlarda bu öğe canlı sitede otomatik gizlenir.</small>
           </div>
         </details>
 
@@ -2564,8 +3029,9 @@ export function createVisualStudio({
       },
       deviceManager: {
         devices: [
-          { id: 'desktop', name: 'Masaüstü', width: '' },
-          { id: 'wide', name: 'Geniş 1280px', width: '1280px' },
+          { id: 'desktop', name: 'Esnek', width: '' },
+          { id: 'wide', name: 'Masaüstü 1280px', width: '1280px' },
+          { id: 'wide1440', name: 'Geniş 1440px', width: '1440px' },
           { id: 'tablet', name: 'Tablet', width: '768px', widthMedia: '900px' },
           { id: 'mobile', name: 'Mobil', width: '390px', widthMedia: '480px' },
         ],
@@ -2621,6 +3087,7 @@ export function createVisualStudio({
       renderEasyInspector(comp);
       updateInlineSectionAdder(getTopLevelSectionComp(comp));
       updateSelectionQuickbar(comp);
+      refreshLiveCodeDrawer();
     });
     editor.on('component:deselected', () => {
       hideContextMenu();
@@ -2630,6 +3097,7 @@ export function createVisualStudio({
         renderEasyInspector(null);
         hideInlineSectionAdder();
         hideSelectionQuickbar();
+        refreshLiveCodeDrawer();
       }
     });
     editor.on('component:resize:start', (ev) => {
@@ -2639,10 +3107,16 @@ export function createVisualStudio({
       hideSelectionQuickbar();
     });
     editor.on('component:update:components', () => {
-      if (initialized) markDirty(false);
+      if (initialized) {
+        markDirty(false);
+        refreshLiveCodeDrawer();
+      }
     });
     editor.on('style:property:update', () => {
-      if (initialized) markDirty(false);
+      if (initialized) {
+        markDirty(false);
+        refreshLiveCodeDrawer();
+      }
     });
     editor.on('component:update:content', () => {
       if (initialized) markDirty(false);
@@ -3027,12 +3501,28 @@ export function createVisualStudio({
         const isTyping = Boolean(
           t?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName || '')
         );
+        const key = e.key.toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+          e.preventDefault();
+          document.getElementById('v-focus-canvas-btn')?.click();
+          return;
+        }
         if (isTyping) return;
         const sel = editor.getSelected();
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'v' && crossPageClipboard?.html) {
+          e.preventDefault();
+          pasteComponentFromClipboard();
+          return;
+        }
         if (!sel || sel.get('type') === 'wrapper') return;
 
-        const key = e.key.toLowerCase();
-        if ((e.ctrlKey || e.metaKey) && key === 'd') {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'c') {
+          e.preventDefault();
+          copyComponentToClipboard(sel);
+        } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'x') {
+          e.preventDefault();
+          if (copyComponentToClipboard(sel)) applyComponentAction(sel, 'del');
+        } else if ((e.ctrlKey || e.metaKey) && key === 'd') {
           e.preventDefault();
           applyComponentAction(sel, 'dup');
         } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'c') {
@@ -3068,9 +3558,15 @@ export function createVisualStudio({
 
     loadTemplate(currentTemplateId, { silent: true, pushHistory: false });
     initialized = true;
+    // Start in canonical proportional 1280px desktop mode so collapsing panels scales the site proportionally with zero reflow!
+    editor.setDevice('wide');
+    proportionalZoomMode = 'fit1280';
+    setTimeout(() => applyProportionalFitZoom(editor, 1280), 90);
+    setTimeout(() => applyProportionalFitZoom(editor, 1280), 320);
     renderBreadcrumb(null);
     renderEasyInspector(null);
     renderPageTabs();
+    syncClipboardUI();
     return editor;
   };
 
@@ -3439,25 +3935,40 @@ export function createVisualStudio({
   const getShareData = () => {
     const ed = ensureInit();
     if (!ed) return null;
+    saveCurrentCanvasToActivePage();
     const rawHtml = ed.getHtml() || '';
     const rawCss = ed.getCss() || '';
     const baseCss = getActiveBaseCss();
     const extraCss = extractExtraVisualCss(rawCss, currentRemixId, customPalette);
-    const mergedCss = `${baseCss}\n${extraCss}`;
+    const allExtraCss = [extraCss, ...pages.map((p) => p.css || '')].filter(Boolean).join('\n');
+    const mergedCss = `${baseCss}\n${allExtraCss}`;
     const html = cleanVisualHtml(rawHtml, mergedCss);
     const fontImportsCss = buildGoogleFontImportsCss(mergedCss);
+    const sharedStylesCss = `${fontImportsCss}${baseCss.trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
+    const allPages = pages.map((p, idx) => {
+      const pExtra = idx === activePageIdx ? extraCss : p.css || '';
+      const pHtml = cleanVisualHtml(idx === activePageIdx ? rawHtml : p.html || '', `${baseCss}\n${pExtra}`);
+      return {
+        filename: p.filename || (idx === 0 ? 'index.html' : `sayfa-${idx}.html`),
+        title: p.title || titleFromFilename(p.filename),
+        html: pHtml,
+        extraCss: pExtra,
+      };
+    });
     return {
       kind: 'visual',
-      tplId: activePageIdx === 0 && !customPalette ? currentTemplateId : '',
+      tplId: activePageIdx === 0 && !customPalette && pages.length <= 1 ? currentTemplateId : '',
       appendedBlocks: [...appendedBlocks],
       name: document.getElementById('project-name')?.value?.trim() || currentSiteName,
       remixId: currentRemixId,
       customPalette: customPalette ? { ...customPalette } : null,
       html,
       extraCss,
+      baseCss: `${fontImportsCss}${baseCss.trim()}\n`,
+      pages: allPages,
       files: {
-        'index.html': html,
-        'styles.css': `${fontImportsCss}${baseCss.trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`,
+        'index.html': allPages[0]?.html || html,
+        'styles.css': sharedStylesCss,
       },
     };
   };
@@ -3599,6 +4110,30 @@ export function createVisualStudio({
     const host = document.getElementById('visual-blocks-list');
     if (!host) return;
     const q = String(query || '').toLocaleLowerCase('tr-TR').trim();
+
+    if (cat === 'saved') {
+      const saved = loadSavedComponents().filter((s) => !q || String(s.label || '').toLocaleLowerCase('tr-TR').includes(q));
+      if (!saved.length) {
+        host.innerHTML =
+          '<div style="padding:12px 8px;font-size:0.72rem;color:var(--ink-muted);line-height:1.5;">Henüz kayıtlı özel bileşenin yok. Tuvalde herhangi bir bölümü veya kartı seçip sağ panelden <strong>★ Kaydet</strong> düğmesine basarak kendi tekrar kullanılabilir kütüphaneni oluşturabilirsin.</div>';
+        return;
+      }
+      host.innerHTML = saved
+        .map(
+          (s) => `<div class="ei-saved-card" data-saved-comp-id="${s.id}" title="Tıkla ve aktif sayfaya tüm stilleriyle ekle">
+            <div>
+              <strong>★ ${String(s.label || 'Bileşen').replace(/</g, '&lt;')}</strong>
+              <small>&lt;${s.tag || 'div'}&gt; · ${s.savedAt || ''}</small>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="vblock-add-pill" data-saved-insert="${s.id}">+ Ekle</button>
+              <button type="button" class="mini-icon-btn" data-saved-del="${s.id}" title="Sil">✕</button>
+            </div>
+          </div>`
+        )
+        .join('');
+      return;
+    }
 
     if (cat === 'icons') {
       const iconItems = QUICK_ICONS.filter((ic) => !q || (ic.kw || ic.label.toLocaleLowerCase('tr-TR')).includes(q));
@@ -4595,10 +5130,33 @@ export function createVisualStudio({
         updateGlobalSiteDesign({ spacingMode: siteSpBtn.dataset.eiSiteSpace }, 'Bölüm ferahlığı güncellendi ✓');
         return;
       }
+      if (e.target.closest('#ei-vars-sync-btn')) {
+        syncGlobalSiteVarsToAllPages({
+          marka: document.getElementById('ei-var-marka')?.value,
+          eposta: document.getElementById('ei-var-eposta')?.value,
+          telefon: document.getElementById('ei-var-tel')?.value,
+          whatsapp: document.getElementById('ei-var-tel')?.value,
+          adres: document.getElementById('ei-var-adres')?.value,
+        });
+        return;
+      }
 
       const comp = selectedComp;
       const ed = editor;
       if (!comp || !ed) return;
+
+      // Responsive Per-Device Visibility Toggle (Desktop / Tablet / Mobile)
+      const visBtn = e.target.closest('[data-ei-vis]');
+      if (visBtn) {
+        const clsName = visBtn.dataset.eiVis;
+        const hasHide = (comp.getClasses?.() || []).includes(clsName);
+        if (hasHide) comp.removeClass(clsName);
+        else comp.addClass(clsName);
+        renderEasyInspector(comp);
+        markDirty(false);
+        showToast(hasHide ? 'Cihaz görünürlüğü açıldı ✓' : 'Bu öğe seçili cihazda gizlenecek');
+        return;
+      }
 
       // 1-Click Element Style Presets (Button, Card, Heading, Image Shapes & Photo Filters)
       const presetBtn = e.target.closest('[data-ei-preset]');
@@ -5151,6 +5709,18 @@ export function createVisualStudio({
       } else if (t.id === 'ei-href-input') {
         const chk = document.getElementById('ei-target-chk');
         applyElementLink(comp, t.value, Boolean(chk?.checked));
+      } else if (t.id === 'ei-act-quote-name') {
+        comp.addAttributes({ 'data-tv-add-quote': t.value.trim() || 'Ürün' });
+        markDirty(false);
+      } else if (t.id === 'ei-act-quote-price') {
+        comp.addAttributes({ 'data-tv-price': String(Math.max(0, Number(t.value) || 0)) });
+        markDirty(false);
+      } else if (t.id === 'ei-act-copy-val') {
+        comp.addAttributes({ 'data-tv-copy': t.value });
+        markDirty(false);
+      } else if (t.id === 'ei-act-toast-val') {
+        comp.addAttributes({ 'data-tv-toast': t.value });
+        markDirty(false);
       } else if (t.id === 'ei-img-src') {
         if (t.value && !t.value.startsWith('(Yerel')) {
           setImageSrc(comp, t.value);
@@ -5397,7 +5967,28 @@ export function createVisualStudio({
       }
       const comp = selectedComp;
       if (!comp) return;
-      if (t.id === 'ei-target-chk') {
+      if (t.id === 'ei-page-target-select') {
+        if (t.value) {
+          const inp = document.getElementById('ei-href-input');
+          if (inp) inp.value = t.value;
+          applyElementLink(comp, t.value, false);
+          showToast(`Sayfa/bölüm bağlantısı atandı: ${t.value} ✓`);
+        }
+      } else if (t.id === 'ei-action-select') {
+        comp.removeAttributes(['data-tv-add-quote', 'data-tv-price', 'data-tv-copy', 'data-tv-toast', 'data-tv-theme-toggle']);
+        if (t.value === 'quote') {
+          comp.addAttributes({ 'data-tv-add-quote': (comp.getEl?.()?.textContent || 'Ürün').trim().slice(0, 40), 'data-tv-price': '1000' });
+        } else if (t.value === 'copy') {
+          comp.addAttributes({ 'data-tv-copy': 'merhaba@sitem.com' });
+        } else if (t.value === 'toast') {
+          comp.addAttributes({ 'data-tv-toast': '✓ İşleminiz başarıyla alındı!' });
+        } else if (t.value === 'theme') {
+          comp.addAttributes({ 'data-tv-theme-toggle': '1' });
+        }
+        renderEasyInspector(comp);
+        markDirty(false);
+        showToast('Tıklama eylemi güncellendi ✓');
+      } else if (t.id === 'ei-target-chk') {
         const inp = document.getElementById('ei-href-input');
         applyElementLink(comp, inp?.value || '', t.checked);
       } else if (t.id === 'ei-font-select') {
@@ -5618,15 +6209,6 @@ export function createVisualStudio({
       insertBlockById(card.dataset.qiBlock, plan);
     });
 
-    const applyWideFitZoom = (ed) => {
-      const stage = document.querySelector('.artboard-stage');
-      const avail = Math.max(480, (stage?.clientWidth || 820) - 20);
-      const fitPct = Math.max(48, Math.min(100, Math.floor((avail / 1280) * 100)));
-      ed.Canvas?.setZoom?.(fitPct);
-      const dim = document.getElementById('v-artboard-dim');
-      if (dim) dim.textContent = `Geniş 1280px · ${fitPct}%`;
-    };
-
     const devBtns = [...document.querySelectorAll('[data-vdev]')];
     devBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -5636,10 +6218,13 @@ export function createVisualStudio({
         ed.setDevice(dev);
         devBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
         if (dev === 'wide') {
-          applyWideFitZoom(ed);
+          proportionalZoomMode = 'fit1280';
+          applyProportionalFitZoom(ed, 1280);
           const zSel = document.getElementById('v-canvas-zoom');
           if (zSel) zSel.value = 'fit1280';
         } else {
+          proportionalZoomMode = '';
+          resetProportionalCanvasFrame();
           ed.Canvas?.setZoom?.(100);
           const zSel = document.getElementById('v-canvas-zoom');
           if (zSel) zSel.value = '1';
@@ -5649,18 +6234,21 @@ export function createVisualStudio({
       });
     });
 
-    // Figma-style Canvas Zoom selector (Sığdır 1280px / %75 / %90 / %100 / %115)
+    // Figma-style Proportional Canvas Zoom selector (Orantılı 1280px / Orantılı 1440px / %75..%115)
     document.getElementById('v-canvas-zoom')?.addEventListener('change', (e) => {
       const ed = ensureInit();
       if (!ed) return;
-      if (e.target.value === 'fit1280') {
-        ed.setDevice('wide');
+      if (e.target.value === 'fit1280' || e.target.value === 'fit1440') {
+        proportionalZoomMode = e.target.value;
+        const refW = e.target.value === 'fit1440' ? 1440 : 1280;
+        ed.setDevice(e.target.value === 'fit1440' ? 'wide1440' : 'wide');
         devBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.vdev === 'wide'));
-        applyWideFitZoom(ed);
-        setTimeout(() => updateSelectionQuickbar(ed.getSelected?.()), 80);
+        applyProportionalFitZoom(ed, refW);
         return;
       }
-      if (ed.getDevice?.() === 'wide') {
+      proportionalZoomMode = '';
+      resetProportionalCanvasFrame();
+      if (['wide', 'wide1440'].includes(ed.getDevice?.())) {
         ed.setDevice('desktop');
         devBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.vdev === 'desktop'));
       }
@@ -5672,6 +6260,144 @@ export function createVisualStudio({
         dim.textContent = `${devPart} · ${Math.round(z * 100)}%`;
       }
       setTimeout(() => updateSelectionQuickbar(ed.getSelected?.()), 80);
+    });
+
+    // Automatic Proportional Rescale whenever panels collapse/expand or window resizes!
+    const stageElForRo = document.querySelector('.artboard-stage');
+    if (stageElForRo && typeof ResizeObserver !== 'undefined') {
+      let roTimer = null;
+      const ro = new ResizeObserver(() => {
+        if (!editor || !proportionalZoomMode) return;
+        clearTimeout(roTimer);
+        roTimer = setTimeout(() => {
+          const refW = proportionalZoomMode === 'fit1440' ? 1440 : 1280;
+          applyProportionalFitZoom(editor, refW);
+        }, 45);
+      });
+      ro.observe(stageElForRo);
+    }
+
+    // TUVAL v19.0: Collapsible Left & Right Panels + Focus Canvas Mode (Ctrl+\)
+    const vBodyEl = document.getElementById('visual-body');
+    const toggleLeftBtn = document.getElementById('v-toggle-left-btn');
+    const toggleRightBtn = document.getElementById('v-toggle-right-btn');
+    const focusCanvasBtn = document.getElementById('v-focus-canvas-btn');
+    const edgeOpenLeft = document.getElementById('v-edge-open-left');
+    const edgeOpenRight = document.getElementById('v-edge-open-right');
+
+    const syncPanelToggleUI = () => {
+      if (!vBodyEl) return;
+      const leftClosed = vBodyEl.classList.contains('is-left-collapsed');
+      const rightClosed = vBodyEl.classList.contains('is-right-collapsed');
+      toggleLeftBtn?.classList.toggle('is-active', !leftClosed);
+      toggleRightBtn?.classList.toggle('is-active', !rightClosed);
+      focusCanvasBtn?.classList.toggle('is-active', leftClosed && rightClosed);
+      if (edgeOpenLeft) edgeOpenLeft.hidden = !leftClosed;
+      if (edgeOpenRight) edgeOpenRight.hidden = !rightClosed;
+      if (editor && proportionalZoomMode) {
+        setTimeout(() => applyProportionalFitZoom(editor, proportionalZoomMode === 'fit1440' ? 1440 : 1280), 200);
+      }
+    };
+
+    toggleLeftBtn?.addEventListener('click', () => {
+      vBodyEl?.classList.toggle('is-left-collapsed');
+      syncPanelToggleUI();
+    });
+    toggleRightBtn?.addEventListener('click', () => {
+      vBodyEl?.classList.toggle('is-right-collapsed');
+      syncPanelToggleUI();
+    });
+    edgeOpenLeft?.addEventListener('click', () => {
+      vBodyEl?.classList.remove('is-left-collapsed');
+      syncPanelToggleUI();
+    });
+    edgeOpenRight?.addEventListener('click', () => {
+      vBodyEl?.classList.remove('is-right-collapsed');
+      syncPanelToggleUI();
+    });
+    focusCanvasBtn?.addEventListener('click', () => {
+      if (!vBodyEl) return;
+      const bothClosed = vBodyEl.classList.contains('is-left-collapsed') && vBodyEl.classList.contains('is-right-collapsed');
+      vBodyEl.classList.toggle('is-left-collapsed', !bothClosed);
+      vBodyEl.classList.toggle('is-right-collapsed', !bothClosed);
+      syncPanelToggleUI();
+      showToast(bothClosed ? 'Paneller geri açıldı' : 'Geniş Tuval Modu — Orantılı tam ekran çalışma alanı (Ctrl+\\)');
+    });
+
+    // Global window keyboard shortcuts for Cross-Page Copy/Paste & Focus Canvas (Ctrl+\)
+    window.addEventListener('keydown', (e) => {
+      const vShell = document.getElementById('visual-shell');
+      if (!vShell || vShell.hidden) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+        e.preventDefault();
+        focusCanvasBtn?.click();
+        return;
+      }
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (['input', 'textarea', 'select'].includes(tag) || e.target?.isContentEditable) return;
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'c' && editor?.getSelected?.()) {
+        const sel = editor.getSelected();
+        if (sel && sel.get?.('type') !== 'wrapper') {
+          e.preventDefault();
+          copyComponentToClipboard(sel);
+        }
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'v' && crossPageClipboard?.html) {
+        e.preventDefault();
+        pasteComponentFromClipboard();
+      }
+    });
+
+    // Page-strip Paste button + Saved Personal Components click delegation
+    document.getElementById('v-paste-page-btn')?.addEventListener('click', () => pasteComponentFromClipboard());
+    document.getElementById('visual-blocks-list')?.addEventListener('click', (e) => {
+      const delSaved = e.target.closest('[data-saved-del]');
+      if (delSaved) {
+        e.stopPropagation();
+        const sid = delSaved.dataset.savedDel;
+        persistSavedComponents(loadSavedComponents().filter((s) => s.id !== sid));
+        renderBlockPicker(document.getElementById('vblock-search')?.value || '', 'saved');
+        showToast('Kayıtlı bileşen silindi');
+        return;
+      }
+      const insSaved = e.target.closest('[data-saved-insert],[data-saved-comp-id]');
+      if (insSaved) {
+        const sid = insSaved.dataset.savedInsert || insSaved.dataset.savedCompId;
+        const item = loadSavedComponents().find((s) => s.id === sid);
+        if (item) pasteComponentFromClipboard(item);
+      }
+    });
+
+    // TUVAL v19.0: Toggleable Instant Live Code Peek Drawer
+    const liveCodeDrawer = document.getElementById('v-live-code-drawer');
+    const liveCodeBtn = document.getElementById('v-live-code-btn');
+    const toggleLiveCodeDrawer = (forceOpen = null) => {
+      if (!liveCodeDrawer) return;
+      const nextOpen = forceOpen !== null ? forceOpen : liveCodeDrawer.hidden;
+      liveCodeDrawer.hidden = !nextOpen;
+      liveCodeBtn?.classList.toggle('is-active', nextOpen);
+      if (nextOpen) refreshLiveCodeDrawer();
+    };
+    liveCodeBtn?.addEventListener('click', () => toggleLiveCodeDrawer());
+    document.getElementById('v-lcd-close-btn')?.addEventListener('click', () => toggleLiveCodeDrawer(false));
+    document.querySelectorAll('[data-lcd-scope]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        liveCodeScope = btn.dataset.lcdScope || 'selected';
+        document.querySelectorAll('[data-lcd-scope]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        refreshLiveCodeDrawer();
+      });
+    });
+    document.getElementById('v-lcd-copy-btn')?.addEventListener('click', async () => {
+      const htmlTxt = document.getElementById('v-lcd-html')?.textContent || '';
+      const cssTxt = document.getElementById('v-lcd-css')?.textContent || '';
+      try {
+        await navigator.clipboard.writeText(`${htmlTxt}\n\n<style>\n${cssTxt}\n</style>`);
+        showToast('Canlı HTML + CSS kodu panoya kopyalandı ✓');
+      } catch {}
+    });
+    document.getElementById('v-lcd-ide-btn')?.addEventListener('click', async () => {
+      const code = await getCleanCode();
+      if (code) onSyncToCode?.(code);
     });
 
     document.getElementById('v-undo-btn')?.addEventListener('click', () => ensureInit()?.UndoManager.undo());

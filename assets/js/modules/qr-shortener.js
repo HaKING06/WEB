@@ -13,29 +13,34 @@ function hashKey(str = '') {
   return `${str.length}:${(h >>> 0).toString(36)}`;
 }
 
-export async function shortenShareForQr({ url = '', fullHtml = '', mode = 'preview' } = {}) {
+export async function shortenShareForQr({ url = '', fullHtml = '', pages = null, clean = false, mode = 'preview' } = {}) {
   const cleanUrl = String(url || '').trim();
   if (!cleanUrl) return { ok: false, shortUrl: '', shortened: false };
 
-  // Already super short (e.g. unmodified template ?view=preview&tpl=...) and no custom photo override
-  if (!fullHtml && cleanUrl.length <= 135) {
+  const hasPagesMap = pages && typeof pages === 'object' && Object.keys(pages).length > 1;
+  // Already super short (e.g. unmodified template ?view=preview&tpl=...) and no custom photo override or multipage
+  if (!fullHtml && !hasPagesMap && cleanUrl.length <= 135) {
     return { ok: true, shortUrl: cleanUrl, shortened: false, provider: 'direct-tiny' };
   }
 
-  const key = hashKey(`${mode}|${cleanUrl}|${fullHtml}`);
+  const pagesJson = hasPagesMap ? JSON.stringify(pages) : '';
+  const sendPages = hasPagesMap && pagesJson.length <= 430_000 ? pages : null;
+  const key = hashKey(`${mode}|${clean ? '1' : '0'}|${cleanUrl}|${fullHtml}|${pagesJson}`);
   if (shortCache.has(key)) {
     return { ...shortCache.get(key), cached: true };
   }
 
   try {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 7500) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8500) : null;
     const res = await fetch('/api/s', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         url: cleanUrl,
-        fullHtml: fullHtml && fullHtml.length <= 215_000 ? fullHtml : '',
+        fullHtml: !sendPages && fullHtml && fullHtml.length <= 430_000 ? fullHtml : '',
+        pages: sendPages,
+        clean: Boolean(clean),
         mode,
       }),
       signal: ctrl?.signal,
@@ -49,7 +54,8 @@ export async function shortenShareForQr({ url = '', fullHtml = '', mode = 'previ
           ok: true,
           shortUrl: data.shortUrl,
           shortened: true,
-          withPhotos: Boolean(fullHtml && mode === 'preview'),
+          withPhotos: Boolean((fullHtml || sendPages) && mode === 'preview'),
+          multiPageCount: sendPages ? Object.keys(sendPages).length : 1,
           provider: data.provider || 'haking-edge-sql',
         };
         shortCache.set(key, result);
@@ -58,6 +64,6 @@ export async function shortenShareForQr({ url = '', fullHtml = '', mode = 'previ
     }
   } catch {}
 
-  // Graceful fallback (e.g. local static dev server without Cloudflare Pages Functions)
+  // Graceful fallback (e.g. local static dev server without Cloudflare Workers)
   return { ok: false, shortUrl: cleanUrl, shortened: false, provider: 'local-fallback' };
 }

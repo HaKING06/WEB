@@ -274,18 +274,27 @@ export async function decodeSharedHash(rawHash = window.location.hash || '', raw
       const customPalette = d.cp && typeof d.cp === 'object' ? d.cp : null;
       const extraCss = typeof d.x === 'string' ? d.x : '';
       const fullCss = `${buildBaseSiteCss(remixId, customPalette).trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
+      const decodedPages = Array.isArray(d.pg) && d.pg.length
+        ? d.pg.map(([filename, title, htmlStr, pCss]) => ({
+            filename: String(filename || 'index.html'),
+            title: String(title || 'Sayfa'),
+            html: String(htmlStr || ''),
+            extraCss: String(pCss || ''),
+          }))
+        : null;
       return {
         kind: 'visual',
         name: d.n || 'TUVAL Görsel Site',
         remixId,
         customPalette,
-        html: d.h,
-        extraCss,
+        html: decodedPages?.[0]?.html || d.h,
+        extraCss: decodedPages?.[0]?.extraCss || extraCss,
+        pages: decodedPages,
         packages: [],
         customCdns: [],
         mockRoutes: [],
         activeFile: 'index.html',
-        files: { 'index.html': d.h, 'styles.css': fullCss },
+        files: { 'index.html': decodedPages?.[0]?.html || d.h, 'styles.css': fullCss },
       };
     }
 
@@ -317,18 +326,27 @@ export async function decodeSharedHash(rawHash = window.location.hash || '', raw
       const customPalette = d.cp && typeof d.cp === 'object' ? d.cp : null;
       const extraCss = typeof d.x === 'string' ? d.x : '';
       const fullCss = `${buildBaseSiteCss(remixId, customPalette).trim()}${extraCss ? `\n\n${extraCss}` : ''}\n`;
+      const decodedPages = Array.isArray(d.pg) && d.pg.length
+        ? d.pg.map(([filename, title, htmlStr, pCss]) => ({
+            filename: String(filename || 'index.html'),
+            title: String(title || 'Sayfa'),
+            html: String(htmlStr || ''),
+            extraCss: String(pCss || ''),
+          }))
+        : null;
       return {
         kind: 'visual',
         name: d.n || 'TUVAL Görsel Site',
         remixId,
         customPalette,
-        html: d.h,
-        extraCss,
+        html: decodedPages?.[0]?.html || d.h,
+        extraCss: decodedPages?.[0]?.extraCss || extraCss,
+        pages: decodedPages,
         packages: [],
         customCdns: [],
         mockRoutes: [],
         activeFile: 'index.html',
-        files: { 'index.html': d.h, 'styles.css': fullCss },
+        files: { 'index.html': decodedPages?.[0]?.html || d.h, 'styles.css': fullCss },
       };
     }
 
@@ -373,14 +391,16 @@ export async function buildVisualShareUrl({
   customPalette = null,
   html = '',
   extraCss = '',
+  pages = null,
   appendedBlocks = [],
   viewMode = 'preview',
 }) {
   const base = getBasePath();
   const modeQs = viewMode === 'preview' ? 'view=preview' : 'mode=visual';
+  const hasMultiPages = Array.isArray(pages) && pages.length > 1;
 
-  // Strategy 1 & 2: Try Template-Delta encoding!
-  if (tplId && !customPalette) {
+  // Strategy 1 & 2: Try Template-Delta encoding (single page only)!
+  if (tplId && !customPalette && !hasMultiPages) {
     const res = computeTemplateDelta({ tplId, remixId, name, html, extraCss, appendedBlocks });
     if (res) {
       if (res.isExactUnmodified) {
@@ -393,10 +413,18 @@ export async function buildVisualShareUrl({
     }
   }
 
-  // Strategy 3: Full DEFLATE-RAW (#zv=) — ~2× smaller than LZString!
+  // Strategy 3: Full DEFLATE-RAW (#zv=) — ~2× smaller than LZString! Includes all pages for multi-page sites!
   const payload = { n: name || 'TUVAL Site', r: remixId, h: minifyHtmlForUrl(html) };
   if (customPalette && customPalette.accent) payload.cp = customPalette;
   if (extraCss && extraCss.trim()) payload.x = extraCss.trim();
+  if (hasMultiPages) {
+    payload.pg = pages.map((p) => [
+      p.filename || 'index.html',
+      p.title || 'Sayfa',
+      minifyHtmlForUrl(p.html || ''),
+      (p.extraCss || '').trim(),
+    ]);
+  }
   const json = JSON.stringify(payload);
   const def = await deflateToB64Url(json);
   if (def) {

@@ -4,7 +4,7 @@
 // 3D Perspective Tilt Cards, and Interactive Canvas Particles across Live Preview, /s/ Links & .ZIP!
 
 const INTERACTIVE_TRIGGER_RE =
-  /tv-slider-cmp|tv-tabs|tv-billing-switch|tv-carousel|tv-countdown|tv-dialog|tv-reveal|tv-anim-|data-tv-|data-href=|<form\b/i;
+  /tv-slider-cmp|tv-tabs|tv-billing-switch|tv-carousel|tv-countdown|tv-dialog|tv-reveal|tv-anim-|data-tv-|data-href=|tuval-multipage-bundle|<form\b/i;
 
 export const TUVAL_INTERACTIVE_RUNTIME_CODE = `(function(){
   if (window.__tuvalRuntimeInit) return;
@@ -358,6 +358,174 @@ export const TUVAL_INTERACTIVE_RUNTIME_CODE = `(function(){
       };
       requestAnimationFrame(draw);
     });
+  }
+
+  // 14. Connected Filterable Gallery ([data-tv-filter-group])
+  document.querySelectorAll('[data-tv-filter-group]').forEach(function(group){
+    var btns = Array.prototype.slice.call(group.querySelectorAll('[data-tv-filter-btn]'));
+    var items = Array.prototype.slice.call(group.querySelectorAll('[data-tv-filter-item]'));
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var key = (btn.getAttribute('data-tv-filter-btn') || 'all').toLowerCase();
+        btns.forEach(function(b){ b.classList.toggle('is-active', b === btn); });
+        items.forEach(function(it){
+          var tags = (it.getAttribute('data-tv-filter-item') || '').toLowerCase().split(/[,\\s]+/);
+          var show = key === 'all' || tags.indexOf(key) !== -1;
+          it.classList.toggle('is-hidden', !show);
+        });
+      });
+    });
+  });
+
+  // 15. Connected Live Search ([data-tv-search-group])
+  document.querySelectorAll('[data-tv-search-group]').forEach(function(group){
+    var inp = group.querySelector('[data-tv-search-input]');
+    var items = Array.prototype.slice.call(group.querySelectorAll('[data-tv-search-item]'));
+    if (!inp) return;
+    inp.addEventListener('input', function(){
+      var q = (inp.value || '').trim().toLocaleLowerCase('tr-TR');
+      items.forEach(function(it){
+        var hay = ((it.getAttribute('data-tv-search-item') || '') + ' ' + (it.textContent || '')).toLocaleLowerCase('tr-TR');
+        it.classList.toggle('is-hidden', Boolean(q) && hay.indexOf(q) === -1);
+      });
+    });
+  });
+
+  // 16. Connected Quote / Cart Cross-Block Event Bus ([data-tv-add-quote] <-> [data-tv-quote-bar])
+  var quoteItems = [];
+  var syncQuoteBars = function(){
+    var total = quoteItems.reduce(function(acc, x){ return acc + (x.price || 0); }, 0);
+    var summaryText = quoteItems.length
+      ? quoteItems.map(function(x){ return x.name; }).join(', ')
+      : 'Henüz ürün seçilmedi — yukarıdaki kartlardan ekleyin';
+    document.querySelectorAll('[data-tv-quote-bar]').forEach(function(bar){
+      var cEl = bar.querySelector('[data-tv-quote-count]');
+      var lEl = bar.querySelector('[data-tv-quote-list]');
+      var tEl = bar.querySelector('[data-tv-quote-total]');
+      var sEl = bar.querySelector('[data-tv-quote-send]');
+      if (cEl) cEl.textContent = String(quoteItems.length);
+      if (lEl) lEl.textContent = summaryText;
+      if (tEl) tEl.textContent = 'Toplam: ' + Math.round(total).toLocaleString('tr-TR') + ' ₺';
+      if (sEl) {
+        var wa = (bar.getAttribute('data-tv-wa') || '905550000000').replace(/\\D+/g, '');
+        var msg = 'Merhaba, şu kalemler için teklif/sipariş oluşturmak istiyorum: ' + summaryText + ' (Toplam: ' + Math.round(total).toLocaleString('tr-TR') + ' ₺)';
+        sEl.setAttribute('href', 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg));
+      }
+    });
+  };
+  document.querySelectorAll('[data-tv-add-quote]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var name = btn.getAttribute('data-tv-add-quote') || 'Ürün';
+      var price = parseFloat(btn.getAttribute('data-tv-price') || '0') || 0;
+      quoteItems.push({ name: name, price: price });
+      syncQuoteBars();
+      var orig = btn.textContent;
+      btn.textContent = '✓ Eklendi (' + quoteItems.length + ')';
+      setTimeout(function(){ btn.textContent = orig; }, 900);
+    });
+  });
+  document.querySelectorAll('[data-tv-quote-clear]').forEach(function(btn){
+    btn.addEventListener('click', function(){ quoteItems = []; syncQuoteBars(); });
+  });
+
+  // 17. Multi-Step Interactive Form Wizard ([data-tv-wizard])
+  document.querySelectorAll('[data-tv-wizard]').forEach(function(wiz){
+    var panes = Array.prototype.slice.call(wiz.querySelectorAll('[data-tv-step-pane]'));
+    var dots = Array.prototype.slice.call(wiz.querySelectorAll('[data-tv-step-dot]'));
+    var cur = 0;
+    var showStep = function(n){
+      cur = Math.max(0, Math.min(panes.length - 1, n));
+      panes.forEach(function(p, i){ p.hidden = i !== cur; });
+      dots.forEach(function(d, i){ d.classList.toggle('is-active', i <= cur); });
+    };
+    wiz.querySelectorAll('[data-tv-step-next]').forEach(function(b){ b.addEventListener('click', function(){ showStep(cur + 1); }); });
+    wiz.querySelectorAll('[data-tv-step-prev]').forEach(function(b){ b.addEventListener('click', function(){ showStep(cur - 1); }); });
+    showStep(0);
+  });
+
+  // 18. Interactive Action Triggers (Copy Pill, Toast, Visitor Theme Switch, Scroll Progress Bar)
+  document.querySelectorAll('[data-tv-copy]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var val = el.getAttribute('data-tv-copy') || el.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(function(){});
+      }
+      var prev = el.textContent;
+      el.textContent = '✓ Kopyalandı: ' + val;
+      setTimeout(function(){ el.textContent = prev; }, 1400);
+    });
+  });
+  document.querySelectorAll('[data-tv-toast]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var msg = el.getAttribute('data-tv-toast') || 'İşlem tamamlandı ✓';
+      var t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483640;padding:10px 18px;border-radius:99px;background:#0f172a;color:#fff;font-weight:700;font-size:0.86rem;box-shadow:0 12px 32px rgba(0,0,0,0.35);';
+      document.body.appendChild(t);
+      setTimeout(function(){ t.remove(); }, 2200);
+    });
+  });
+  document.querySelectorAll('[data-tv-theme-toggle]').forEach(function(el){
+    el.addEventListener('click', function(){
+      document.documentElement.classList.toggle('tv-site-dark');
+    });
+  });
+  var spBar = document.querySelector('[data-tv-scroll-progress]');
+  if (spBar) {
+    var updSp = function(){
+      var h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      spBar.style.width = Math.min(100, Math.max(0, (window.scrollY / h) * 100)).toFixed(1) + '%';
+    };
+    window.addEventListener('scroll', updSp, { passive: true });
+    updSp();
+  }
+
+  // 19. Seamless Client-Side Virtual Multi-Page Router (for single-doc ?view=preview multi-page sites!)
+  var mpNode = document.getElementById('tuval-multipage-bundle');
+  if (mpNode && !window.__tuvalMpRouterBound) {
+    window.__tuvalMpRouterBound = true;
+    try {
+      var mpPages = JSON.parse(mpNode.textContent || '{}');
+      var navigateVirtual = function(href){
+        if (!href) return false;
+        var clean = String(href).replace(/^\\.\\//, '').split('#')[0].split('?')[0];
+        var hashPart = String(href).indexOf('#') !== -1 ? '#' + String(href).split('#')[1] : '';
+        if (!clean || !mpPages[clean]) return false;
+        var pg = mpPages[clean];
+        var styleEl = document.getElementById('tuval-mp-extra-css');
+        if (!styleEl) {
+          styleEl = document.createElement('style');
+          styleEl.id = 'tuval-mp-extra-css';
+          document.head.appendChild(styleEl);
+        }
+        styleEl.textContent = pg.extraCss || '';
+        var keepScript = mpNode;
+        var keepRuntime = document.querySelector('script[data-tuval-runtime]');
+        document.body.innerHTML = pg.html || '';
+        document.body.appendChild(keepScript);
+        if (pg.title) document.title = pg.title;
+        window.scrollTo(0, 0);
+        if (hashPart) {
+          var targetEl = document.querySelector(hashPart);
+          if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+        }
+        if (keepRuntime) {
+          window.__tuvalRuntimeInit = false;
+          var ns = document.createElement('script');
+          ns.setAttribute('data-tuval-runtime', '1');
+          ns.textContent = keepRuntime.textContent;
+          document.body.appendChild(ns);
+        }
+        return true;
+      };
+      document.addEventListener('click', function(e){
+        var el = e.target && e.target.closest ? e.target.closest('a[href],[data-href]') : null;
+        if (!el) return;
+        var href = el.getAttribute('href') || el.getAttribute('data-href') || '';
+        if (/^(https?:|mailto:|tel:|#)/i.test(href)) return;
+        if (navigateVirtual(href)) e.preventDefault();
+      });
+    } catch(err){}
   }
 })();`;
 
