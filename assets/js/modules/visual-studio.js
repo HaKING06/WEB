@@ -2260,8 +2260,8 @@ export function createVisualStudio({
           ${(() => {
             const curPosMode = String(style.position || 'static');
             const isAbsPos = curPosMode === 'absolute';
-            const absLeftPct = Math.max(0, Math.min(95, Math.round(parseFloat(String(style.left || '10').replace('%', '')) || 10)));
-            const absTopPx = Math.max(0, Math.min(1200, parsePx(style.top, 24)));
+            const absLeftPct = Math.max(0, Math.min(95, parsePx(style.left, 0)));
+            const absTopPx = Math.max(0, Math.min(1200, parsePx(style.top, 0)));
             const padT = parsePx(style['padding-top'] || cs?.paddingTop, 0);
             const padR = parsePx(style['padding-right'] || cs?.paddingRight, 0);
             const padB = parsePx(style['padding-bottom'] || cs?.paddingBottom, 0);
