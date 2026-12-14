@@ -1140,13 +1140,27 @@ export function createVisualStudio({
     const st = comp.getStyle?.() || {};
     const curTr = parseTranslateXY(st.transform || '');
     const curDeg = parseRotateDeg(st.transform || '');
-    // Clear brittle horizontal translateX & stale absolute positioning so alignment matches 100% identically on 820px Studio and 1440px/1920px Live Preview!
+
+    // If element is intentionally in Free Absolute positioning mode, align proportionally inside its parent section!
     if (st.position === 'absolute') {
-      comp.removeStyle('position');
-      comp.removeStyle('left');
-      comp.removeStyle('top');
       comp.removeStyle('right');
+      if (mode === 'left') {
+        comp.addStyle({ left: '4%', transform: curDeg ? `rotate(${curDeg}deg)` : 'none' });
+      } else if (mode === 'center') {
+        comp.addStyle({ left: '50%', transform: `translateX(-50%)${curDeg ? ` rotate(${curDeg}deg)` : ''}` });
+      } else if (mode === 'right') {
+        comp.removeStyle('left');
+        comp.addStyle({ right: '4%', transform: curDeg ? `rotate(${curDeg}deg)` : 'none' });
+      } else if (mode === 'full') {
+        comp.addStyle({ left: '0%', width: '100%', 'max-width': '100%', transform: curDeg ? `rotate(${curDeg}deg)` : 'none' });
+      }
+      renderEasyInspector(comp);
+      updateSelectionQuickbar(comp);
+      markDirty(false);
+      showToast(mode === 'center' ? 'Serbest öğe %50 tam ortalandı ≡' : 'Serbest konum hizalandı ✓');
+      return;
     }
+
     if (curTr.x !== 0) setTransformXYDeg(comp, 0, curTr.y, curDeg);
 
     const parent = comp.parent?.();
@@ -2240,19 +2254,50 @@ export function createVisualStudio({
 
         <div class="ei-field">
           <div class="ei-row-between">
-            <span>İnce Kaydır, Döndür &amp; Katman</span>
+            <span>Konum Modu &amp; Hassas Yerleşim</span>
             <button type="button" class="ei-mini-link" data-ei-nudge="reset">Sıfırla</button>
           </div>
-          <div class="ei-nudge-pad">
-            <button type="button" class="ei-nudge-btn" data-ei-nudge="left" title="Sola 8px kaydır">← Sol</button>
-            <button type="button" class="ei-nudge-btn" data-ei-nudge="up" title="Yukarı 8px kaydır">↑</button>
-            <button type="button" class="ei-nudge-btn" data-ei-nudge="down" title="Aşağı 8px kaydır">↓</button>
-            <button type="button" class="ei-nudge-btn" data-ei-nudge="right" title="Sağa 8px kaydır">Sağ →</button>
-          </div>
-          <div class="ei-row-between" style="margin-top:4px;"><span>Yatay (X)</span><code id="ei-tx-val">${tx}px</code></div>
-          <input id="ei-tx-range" type="range" min="-260" max="260" step="2" value="${Math.max(-260, Math.min(260, tx))}">
-          <div class="ei-row-between"><span>Dikey (Y)</span><code id="ei-ty-val">${ty}px</code></div>
-          <input id="ei-ty-range" type="range" min="-160" max="160" step="2" value="${Math.max(-160, Math.min(160, ty))}">
+          ${(() => {
+            const curPosMode = String(style.position || 'static');
+            const isAbsPos = curPosMode === 'absolute';
+            const absLeftPct = Math.max(0, Math.min(95, Math.round(parseFloat(String(style.left || '10').replace('%', '')) || 10)));
+            const absTopPx = Math.max(0, Math.min(1200, parsePx(style.top, 24)));
+            const padT = parsePx(style['padding-top'] || cs?.paddingTop, 0);
+            const padR = parsePx(style['padding-right'] || cs?.paddingRight, 0);
+            const padB = parsePx(style['padding-bottom'] || cs?.paddingBottom, 0);
+            const padL = parsePx(style['padding-left'] || cs?.paddingLeft, 0);
+            const curZIdx = parseInt(style['z-index'] || '0', 10) || 0;
+            return `<div class="ei-mini-grid-4" style="margin-bottom:5px;">
+              <button type="button" class="ei-seg${!['absolute', 'sticky', 'fixed'].includes(curPosMode) ? ' is-active' : ''}" data-ei-posmode="static" title="Normal duyarlı akış düzeni">Akış</button>
+              <button type="button" class="ei-seg${isAbsPos ? ' is-active' : ''}" data-ei-posmode="absolute" title="Bölüm içinde %X / Ypx serbest konumlandırma">Serbest %</button>
+              <button type="button" class="ei-seg${curPosMode === 'sticky' ? ' is-active' : ''}" data-ei-posmode="sticky" title="Kaydırırken üstte yapışık kalır">Yapışkan</button>
+              <button type="button" class="ei-seg${curPosMode === 'fixed' ? ' is-active' : ''}" data-ei-posmode="fixed" title="Ekranın köşesinde sabit yüzer">Sabit</button>
+            </div>
+            ${
+              isAbsPos
+                ? `<div class="ei-row-between"><span>Yatay Konum (Oransal %)</span><code id="ei-abs-left-val">${absLeftPct}%</code></div>
+                   <input id="ei-abs-left-range" type="range" min="0" max="92" step="1" value="${absLeftPct}">
+                   <div class="ei-row-between"><span>Dikey Konum (Üst)</span><code id="ei-abs-top-val">${absTopPx}px</code></div>
+                   <input id="ei-abs-top-range" type="range" min="0" max="800" step="4" value="${Math.min(800, absTopPx)}">`
+                : `<div class="ei-nudge-pad">
+                     <button type="button" class="ei-nudge-btn" data-ei-nudge="left" title="Sola 8px kaydır">← Sol</button>
+                     <button type="button" class="ei-nudge-btn" data-ei-nudge="up" title="Yukarı 8px kaydır">↑</button>
+                     <button type="button" class="ei-nudge-btn" data-ei-nudge="down" title="Aşağı 8px kaydır">↓</button>
+                     <button type="button" class="ei-nudge-btn" data-ei-nudge="right" title="Sağa 8px kaydır">Sağ →</button>
+                   </div>
+                   <div class="ei-row-between" style="margin-top:4px;"><span>Yatay Kaydır (X)</span><code id="ei-tx-val">${tx}px</code></div>
+                   <input id="ei-tx-range" type="range" min="-260" max="260" step="2" value="${Math.max(-260, Math.min(260, tx))}">
+                   <div class="ei-row-between"><span>Dikey Kaydır (Y)</span><code id="ei-ty-val">${ty}px</code></div>
+                   <input id="ei-ty-range" type="range" min="-160" max="160" step="2" value="${Math.max(-160, Math.min(160, ty))}">`
+            }
+            <div class="ei-row-between" style="margin-top:4px;"><span>4 Yön İç Boşluk (Padding px)</span><code>Z:${curZIdx}</code></div>
+            <div class="ei-pad-box-grid">
+              <label class="ei-pad-cell"><small>Üst</small><input id="ei-pt-num" type="number" min="0" max="160" value="${padT}"></label>
+              <label class="ei-pad-cell"><small>Sağ</small><input id="ei-pr-num" type="number" min="0" max="160" value="${padR}"></label>
+              <label class="ei-pad-cell"><small>Alt</small><input id="ei-pb-num" type="number" min="0" max="160" value="${padB}"></label>
+              <label class="ei-pad-cell"><small>Sol</small><input id="ei-pl-num" type="number" min="0" max="160" value="${padL}"></label>
+            </div>`;
+          })()}
           <div class="ei-row-between"><span>Döndür (Açı)</span><code id="ei-rot-val">${rotDeg}°</code></div>
           <input id="ei-rot-range" type="range" min="-45" max="45" step="1" value="${Math.max(-45, Math.min(45, rotDeg))}">
           <div class="ei-mini-grid-2" style="margin-top:4px;">
@@ -2842,7 +2887,29 @@ export function createVisualStudio({
     bar.hidden = false;
   };
 
-  // TUVAL v16.2 — Framer / Canva-Style Floating Quick-Bar right above any selected element!
+  // TUVAL v20.0 — Framer / Canva-Style Floating Quick-Bar with Direct Drag-to-Move & Magnetic Center Snap!
+  const ensureDragSnapOverlays = () => {
+    const stage = document.querySelector('.artboard-stage');
+    if (!stage) return null;
+    let snapV = document.getElementById('tuval-drag-snap-v');
+    if (!snapV) {
+      snapV = document.createElement('div');
+      snapV.id = 'tuval-drag-snap-v';
+      snapV.className = 'tv-drag-snap-v';
+      snapV.hidden = true;
+      stage.appendChild(snapV);
+    }
+    let pill = document.getElementById('tuval-drag-coord-pill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'tuval-drag-coord-pill';
+      pill.className = 'tv-drag-coord-pill';
+      pill.hidden = true;
+      stage.appendChild(pill);
+    }
+    return { stage, snapV, pill };
+  };
+
   const ensureSelectionQuickbar = () => {
     const stage = document.querySelector('.artboard-stage');
     if (!stage) return null;
@@ -2853,15 +2920,108 @@ export function createVisualStudio({
       qb.className = 'tv-sel-quickbar';
       qb.hidden = true;
       qb.innerHTML = `
+        <button type="button" class="tv-sq-btn tv-sq-drag" id="tuval-sq-drag-handle" title="Tut ve tuvalde istediğin yere serbestçe sürükle (ortada mıknatıslı hizalar)">✥ Taşı</button>
+        <span class="tv-sq-sep"></span>
         <button type="button" class="tv-sq-btn" data-sq-align="left" title="Sola Hizala">⇤</button>
-        <button type="button" class="tv-sq-btn" data-sq-align="center" title="Tam Ortala (Canlı 1440px uyumlu)">≡ Orta</button>
+        <button type="button" class="tv-sq-btn" data-sq-align="center" title="Tam Ortala">≡</button>
         <button type="button" class="tv-sq-btn" data-sq-align="right" title="Sağa Hizala">⇥</button>
         <button type="button" class="tv-sq-btn" data-sq-align="full" title="Tam Genişlik (%100)">↔</button>
         <span class="tv-sq-sep"></span>
         <button type="button" class="tv-sq-btn" data-sq-step="-10" title="Daralt (-%10)">−</button>
         <span class="tv-sq-dim" id="tuval-sq-dim">100%</span>
-        <button type="button" class="tv-sq-btn" data-sq-step="10" title="Genişlet (+%10)">+</button>`;
+        <button type="button" class="tv-sq-btn" data-sq-step="10" title="Genişlet (+%10)">+</button>
+        <span class="tv-sq-sep"></span>
+        <button type="button" class="tv-sq-btn" data-sq-act="copy-comp" title="Kopyala (Sayfalar Arası · Ctrl+C)">⧉</button>
+        <button type="button" class="tv-sq-btn is-danger" data-sq-act="del" title="Sil (Del)">✕</button>`;
       stage.appendChild(qb);
+
+      // Direct Pointer Drag-to-Move with Live Magnetic Center Snap!
+      qb.querySelector('#tuval-sq-drag-handle')?.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0) return;
+        const sel = editor?.getSelected?.();
+        const frameEl = editor?.Canvas?.getFrameEl?.();
+        if (!sel || sel.get?.('type') === 'wrapper' || !frameEl) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        ensureUniqueComponentId(sel);
+        const ov = ensureDragSnapOverlays();
+        const fRect = frameEl.getBoundingClientRect();
+        const sRect = stage.getBoundingClientRect();
+        const scaleX = fRect.width / Math.max(1, frameEl.offsetWidth || fRect.width);
+        const scaleY = fRect.height / Math.max(1, frameEl.offsetHeight || fRect.height);
+        const startX = ev.clientX;
+        const startY = ev.clientY;
+        const st = sel.getStyle?.() || {};
+        const isAbs = st.position === 'absolute';
+        const elDom = sel.getEl?.();
+        const hostDom = elDom?.offsetParent || elDom?.parentElement;
+        const hostW = Math.max(120, hostDom?.getBoundingClientRect?.().width || 800);
+        const startLeftPct = isAbs ? parseFloat(String(st.left || '10').replace('%', '')) || 10 : 0;
+        const startTopPx = isAbs ? parsePx(st.top, 20) : 0;
+        const startTr = parseTranslateXY(st.transform || '');
+        const startDeg = parseRotateDeg(st.transform || '');
+        if (!isAbs) ensureTransformableDisplay(sel);
+        const elW = elDom?.getBoundingClientRect?.().width || 120;
+
+        const onMove = (me) => {
+          me.preventDefault();
+          const dx = (me.clientX - startX) / scaleX;
+          const dy = (me.clientY - startY) / scaleY;
+          let snapHit = false;
+          let coordText = '';
+          if (isAbs) {
+            const rawPct = Math.max(0, Math.min(94, startLeftPct + (dx / hostW) * 100));
+            const elHalfPct = ((elW / 2) / hostW) * 100;
+            const centerPct = rawPct + elHalfPct;
+            let finalPct = Math.round(rawPct * 10) / 10;
+            if (Math.abs(centerPct - 50) < 2.2) {
+              finalPct = Math.max(0, Math.round((50 - elHalfPct) * 10) / 10);
+              snapHit = true;
+            }
+            const finalTop = Math.max(0, Math.round(startTopPx + dy));
+            sel.addStyle({ left: `${finalPct}%`, top: `${finalTop}px` });
+            coordText = snapHit ? `X: Orta (${finalPct}%) · Y: ${finalTop}px` : `X: ${finalPct}% · Y: ${finalTop}px`;
+          } else {
+            let nx = Math.round(startTr.x + dx);
+            const ny = Math.round(startTr.y + dy);
+            if (Math.abs(nx) < 8) {
+              nx = 0;
+              snapHit = true;
+            }
+            setTransformXYDeg(sel, nx, ny, startDeg);
+            coordText = snapHit ? `X: 0px (Orta) · Y: ${ny}px` : `X: ${nx}px · Y: ${ny}px`;
+          }
+          if (ov) {
+            ov.snapV.hidden = !snapHit;
+            if (snapHit) {
+              const centerScreenX = fRect.left - sRect.left + fRect.width / 2;
+              ov.snapV.style.left = `${Math.round(centerScreenX)}px`;
+            }
+            ov.pill.textContent = coordText;
+            ov.pill.style.left = `${Math.max(12, Math.min(sRect.width - 170, me.clientX - sRect.left + 14))}px`;
+            ov.pill.style.top = `${Math.max(10, me.clientY - sRect.top - 34)}px`;
+            ov.pill.hidden = false;
+          }
+          updateSelectionQuickbar(sel);
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove, true);
+          window.removeEventListener('pointerup', onUp, true);
+          window.removeEventListener('pointercancel', onUp, true);
+          if (ov) {
+            ov.snapV.hidden = true;
+            ov.pill.hidden = true;
+          }
+          renderEasyInspector(sel);
+          markDirty(false);
+        };
+
+        window.addEventListener('pointermove', onMove, true);
+        window.addEventListener('pointerup', onUp, true);
+        window.addEventListener('pointercancel', onUp, true);
+      });
+
       qb.addEventListener('click', (e) => {
         e.stopPropagation();
         const sel = editor?.getSelected?.();
@@ -2927,7 +3087,7 @@ export function createVisualStudio({
     let topY = fRect.top - sRect.top + eRect.top * scaleY - 38;
     if (topY < 8) topY = fRect.top - sRect.top + eRect.bottom * scaleY + 8;
     if (topY > sRect.height - 38) topY = Math.max(8, sRect.height - 42);
-    const clampedX = Math.max(10, Math.min(sRect.width - 265, leftX));
+    const clampedX = Math.max(10, Math.min(sRect.width - 340, leftX));
 
     const alignState = getElementAlignState(comp);
     qb.querySelectorAll('[data-sq-align]').forEach((b) => b.classList.toggle('is-active', b.dataset.sqAlign === alignState));
@@ -5158,6 +5318,54 @@ export function createVisualStudio({
         return;
       }
 
+      // TUVAL v20.0: 1-Click CSS Position Mode Switcher (Akış / Serbest % / Yapışkan / Sabit)
+      const posBtn = e.target.closest('[data-ei-posmode]');
+      if (posBtn) {
+        const mode = posBtn.dataset.eiPosmode;
+        ensureUniqueComponentId(comp);
+        if (mode === 'static') {
+          ['position', 'left', 'top', 'right', 'bottom', 'z-index'].forEach((k) => comp.removeStyle(k));
+          setTranslateXY(comp, 0, 0);
+          showToast('Normal duyarlı akış konumuna dönüldü ✓');
+        } else if (mode === 'absolute') {
+          const parent = comp.parent?.();
+          if (parent && parent.get?.('type') !== 'wrapper') {
+            ensureUniqueComponentId(parent);
+            const pPos = parent.getStyle?.()?.position;
+            if (!pPos || pPos === 'static') parent.addStyle({ position: 'relative' });
+          }
+          const elDom = comp.getEl?.();
+          const pDom = elDom?.offsetParent || elDom?.parentElement;
+          let leftPct = 10;
+          let topPx = 24;
+          if (elDom && pDom) {
+            const er = elDom.getBoundingClientRect();
+            const pr = pDom.getBoundingClientRect();
+            if (pr.width > 60) leftPct = Math.max(0, Math.min(88, Math.round(((er.left - pr.left) / pr.width) * 1000) / 10));
+            topPx = Math.max(0, Math.round(er.top - pr.top));
+          }
+          comp.removeStyle('right');
+          comp.removeStyle('bottom');
+          comp.addStyle({ position: 'absolute', left: `${leftPct}%`, top: `${topPx}px`, 'z-index': '12' });
+          showToast('Serbest (%) konum aktif — ✥ Taşı ile tuvalde özgürce sürükle!');
+        } else if (mode === 'sticky') {
+          comp.removeStyle('left');
+          comp.removeStyle('right');
+          comp.removeStyle('bottom');
+          comp.addStyle({ position: 'sticky', top: '24px', 'z-index': '25' });
+          showToast('Yapışkan (Sticky) konum aktif — kaydırırken ekranda sabit kalır ✓');
+        } else if (mode === 'fixed') {
+          comp.removeStyle('left');
+          comp.removeStyle('top');
+          comp.addStyle({ position: 'fixed', right: '20px', bottom: '20px', 'z-index': '60' });
+          showToast('Sabit (Fixed) yüzen konum aktif ✓');
+        }
+        renderEasyInspector(comp);
+        updateSelectionQuickbar(comp);
+        markDirty(false);
+        return;
+      }
+
       // 1-Click Element Style Presets (Button, Card, Heading, Image Shapes & Photo Filters)
       const presetBtn = e.target.closest('[data-ei-preset]');
       if (presetBtn) {
@@ -5849,6 +6057,30 @@ export function createVisualStudio({
         }
         const lbl = document.getElementById('ei-prog-val');
         if (lbl) lbl.textContent = `%${pct}`;
+        markDirty(false);
+      } else if (t.id === 'ei-abs-left-range') {
+        ensureUniqueComponentId(comp);
+        const pct = Math.max(0, Math.min(95, Number(t.value) || 0));
+        comp.removeStyle('right');
+        comp.addStyle({ position: 'absolute', left: `${pct}%` });
+        const lbl = document.getElementById('ei-abs-left-val');
+        if (lbl) lbl.textContent = `${pct}%`;
+        updateSelectionQuickbar(comp);
+        markDirty(false);
+      } else if (t.id === 'ei-abs-top-range') {
+        ensureUniqueComponentId(comp);
+        const px = Math.max(0, Math.min(1200, Number(t.value) || 0));
+        comp.addStyle({ position: 'absolute', top: `${px}px` });
+        const lbl = document.getElementById('ei-abs-top-val');
+        if (lbl) lbl.textContent = `${px}px`;
+        updateSelectionQuickbar(comp);
+        markDirty(false);
+      } else if (['ei-pt-num', 'ei-pr-num', 'ei-pb-num', 'ei-pl-num'].includes(t.id)) {
+        ensureUniqueComponentId(comp);
+        const map = { 'ei-pt-num': 'padding-top', 'ei-pr-num': 'padding-right', 'ei-pb-num': 'padding-bottom', 'ei-pl-num': 'padding-left' };
+        const px = Math.max(0, Math.min(200, Number(t.value) || 0));
+        comp.addStyle({ [map[t.id]]: `${px}px` });
+        updateSelectionQuickbar(comp);
         markDirty(false);
       } else if (t.id === 'ei-tx-range') {
         const cur = parseTranslateXY(comp.getStyle()?.transform || comp.getEl()?.ownerDocument?.defaultView?.getComputedStyle(comp.getEl())?.transform || '');

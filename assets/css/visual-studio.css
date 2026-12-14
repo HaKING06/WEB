@@ -2569,3 +2569,77 @@
 .vblock-cats #vblock-cat-saved-btn {
   grid-column: span 3;
 }
+
+/* TUVAL v20.0 — Direct Drag Handle, Magnetic Center Snap Line & 4-Side Padding Box */
+.tv-sq-drag {
+  cursor: grab !important;
+  background: linear-gradient(180deg, rgba(100, 136, 255, 0.28), rgba(76, 116, 255, 0.16)) !important;
+  color: #dbe7ff !important;
+  border: 1px solid rgba(100, 136, 255, 0.42) !important;
+  padding: 0 7px !important;
+}
+.tv-sq-drag:active {
+  cursor: grabbing !important;
+}
+.tv-sq-btn.is-danger:hover {
+  background: rgba(239, 68, 68, 0.25) !important;
+  color: #fca5a5 !important;
+}
+.tv-drag-snap-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, #a855f7 15%, #4c74ff 50%, #a855f7 85%, transparent);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.75);
+  z-index: 80;
+  pointer-events: none;
+}
+.tv-drag-snap-v[hidden] {
+  display: none !important;
+}
+.tv-drag-coord-pill {
+  position: absolute;
+  z-index: 85;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(12, 13, 20, 0.94);
+  color: #e2e8f0;
+  border: 1px solid rgba(129, 140, 248, 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.tv-drag-coord-pill[hidden] {
+  display: none !important;
+}
+.ei-pad-box-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.ei-pad-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ei-pad-cell small {
+  font-size: 0.6rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.ei-pad-cell input {
+  width: 100%;
+  height: 25px;
+  padding: 0 4px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-editor);
+  color: var(--ink);
+}

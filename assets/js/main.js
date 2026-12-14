@@ -249,9 +249,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch {}
   });
   let lastPreviewProject = shared;
-  document.getElementById('lp-edit-btn')?.addEventListener('click', () => {
-    exitStandalonePreview(lastPreviewProject);
-  });
 
   const injectCssSnippet = (snippet, label = 'CSS') => {
     const cssFile = Object.keys(state.files).find((f) => f.endsWith('.css')) || 'styles.css';
@@ -1436,8 +1433,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (shortRes.shortened) {
         shareQrDesc.innerHTML =
           (viewMode === 'preview'
-            ? `Domain veya hosting olmadan <strong>kendi web siteni anında bu <code>web.haking.tr/s/...</code> linkiyle yayınlayabilir</strong>, Instagram biyona, CV'ne veya müşterine gönderebilirsin!`
-            : 'Bu <code>web.haking.tr/s/...</code> kısa bağlantısını açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
+            ? `Domain veya hosting olmadan <strong>salt-okunur canlı web siteni bu <code>web.haking.tr/s/...</code> linkiyle paylaş</strong> — ziyaretçiler sitene müdahale edemez, sadece canlı olarak görüntüler!`
+            : 'Bu <code>web.haking.tr/s/...</code> stüdyo bağlantısını açan kişi projenin <strong>birebir düzenlenebilir kopyasını</strong> doğrudan TUVAL stüdyosunda açar.') +
           (pageCnt > 1 && viewMode === 'preview'
             ? `<br><br><strong style="color:var(--run);">✓ ${pageCnt} sayfanın tamamı ve sayfa geçiş butonları bu canlı linkte çalışır!</strong>`
             : shortRes.withPhotos

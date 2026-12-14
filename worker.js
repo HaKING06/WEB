@@ -303,7 +303,7 @@ async function handleShortResolveGet(request, rawPath, env, ctx) {
   // Fast Path: Cloudflare Global Edge Cache (<10ms worldwide!)
   const edgeCache = typeof caches !== 'undefined' ? caches.default : null;
   const cachePath = segments.length > 1 ? `/s/${cleanId}/${reqPage}` : `/s/${cleanId}`;
-  const cacheKey = new Request(`${origin}${cachePath}${isCleanQuery ? '?clean=1' : ''}`, { method: 'GET' });
+  const cacheKey = new Request(`${origin}${cachePath}?v=20${isCleanQuery ? '&clean=1' : ''}`, { method: 'GET' });
   if (edgeCache && request.method === 'GET') {
     try {
       const cached = await edgeCache.match(cacheKey);
@@ -363,13 +363,9 @@ async function handleShortResolveGet(request, rawPath, env, ctx) {
       pageHtml = rewriteMultiPageLinks(pageHtml, cleanId, pageKeys);
     }
     const hideBadge = Boolean(record.c || isCleanQuery);
-    const studioBack =
-      typeof record.u === 'string' && ALLOWED_ORIGIN_RE.test(record.u)
-        ? record.u.replace('?view=preview', '?mode=visual')
-        : `${origin}/`;
     const badgeHtml = hideBadge
       ? ''
-      : `<div id="tuval-s-badge" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border-radius:99px;background:rgba(14,15,20,.92);color:#f3f5f9;border:1px solid rgba(255,255,255,.16);font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.42);backdrop-filter:blur(10px)"><span>TUVAL · web.haking.tr</span><a href="${studioBack.replace(/"/g, '&quot;')}" style="color:#fff;background:#4c74ff;padding:5px 10px;border-radius:99px;text-decoration:none;font-size:11px;font-weight:700">Stüdyoda Aç</a><button onclick="this.parentElement.remove()" aria-label="Kapat" style="border:0;background:transparent;color:#848d9f;cursor:pointer;font-size:14px;padding:0 3px">✕</button></div>`;
+      : `<div id="tuval-s-badge" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border-radius:99px;background:rgba(12,13,18,.92);color:#f3f5f9;border:1px solid rgba(255,255,255,.15);font:600 12px/1 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.42);backdrop-filter:blur(12px)"><a href="${origin}/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;color:#f3f5f9;text-decoration:none"><span style="width:7px;height:7px;border-radius:50%;background:#4c74ff;box-shadow:0 0 8px #4c74ff;display:inline-block"></span><span><strong>TUVAL</strong> ile yapıldı</span><span style="color:#fff;background:linear-gradient(180deg,#6488ff,#4c74ff);padding:4px 9px;border-radius:99px;font-size:11px;font-weight:700">Ücretsiz Site Kur →</span></a><button onclick="this.parentElement.remove()" aria-label="Kapat" style="border:0;background:transparent;color:#848d9f;cursor:pointer;font-size:14px;padding:0 3px">✕</button></div>`;
     const finalHtml = badgeHtml
       ? /<\/body>/i.test(pageHtml)
         ? pageHtml.replace(/<\/body>/i, `${badgeHtml}</body>`)

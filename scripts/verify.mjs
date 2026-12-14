@@ -271,4 +271,4 @@ for (const js of ownJs) {
     errors.forEach((e) => console.error('  X', e));
     process.exit(1);
   }
-  console.log(`VERIFIED TUVAL v19.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | 4 XML sitemaps (${sitemapLocs.length} URLs) | 0 errors`);
+  console.log(`VERIFIED TUVAL v20.0 | ${requiredFiles.length + sablonPages.length + makalePages.length} verified files | ${indexableHtmls.length} SEO pages | 4 XML sitemaps (${sitemapLocs.length} URLs) | 0 errors`);
